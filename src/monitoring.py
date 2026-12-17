@@ -89,5 +89,3 @@ def numeric_prediction_drift(reference, current) -> dict:
         "ks_statistic": float(ks.statistic),
         "ks_pvalue": float(ks.pvalue),
     }
-
-[executed on device: Mohamostafa (0a5c184f-9492-4628-9884-2bb8017d1dfd)]

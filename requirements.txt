@@ -12,5 +12,3 @@ jupyterlab>=4.0
 ipykernel>=6.25
 nbconvert>=7.0
 tabulate>=0.9
-
-[executed on device: Mohamostafa (0a5c184f-9492-4628-9884-2bb8017d1dfd)]

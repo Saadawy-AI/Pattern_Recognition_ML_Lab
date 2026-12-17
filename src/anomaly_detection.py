@@ -45,5 +45,3 @@ def detect_anomalies(
     result["anomaly_score"] = anomaly_scores
     result = result.sort_values("anomaly_score", ascending=False, ignore_index=True)
     return result, model
-
-[executed on device: Mohamostafa (0a5c184f-9492-4628-9884-2bb8017d1dfd)]
