@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -46,6 +47,37 @@ class AlgorithmExperimentUtilityTests(unittest.TestCase):
         frame = pd.DataFrame({"Horizontal_Distance_To_Hydrology": [3.0]})
         with self.assertRaisesRegex(ValueError, "Missing hydrology distance columns"):
             HydrologyFeatureEngineer().fit(frame)
+
+    def test_smoke_mode_can_run_multiple_parameter_draws(self):
+        X, y = make_regression(n_samples=180, n_features=5, noise=8.0, random_state=7)
+        frame = pd.DataFrame(X, columns=[f"x{i}" for i in range(X.shape[1])])
+        target = pd.Series(y)
+        X_train, X_validation = frame.iloc[:120], frame.iloc[120:]
+        y_train, y_validation = target.iloc[:120], target.iloc[120:]
+        specifications = [{
+            "name": "Ridge multi-draw",
+            "estimator": Pipeline([
+                ("scale", StandardScaler()),
+                ("model", Ridge()),
+            ]),
+            "parameters": {"model__alpha": [0.01, 0.1, 1.0, 10.0]},
+            "sample_size": 120,
+            "n_iter": 4,
+        }]
+
+        with patch.dict("os.environ", {
+            "FORESTIQ_NOTEBOOK_SMOKE": "1",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS": "2",
+        }):
+            summary, trials, _, _, _ = run_supervised_variants(
+                X_train, y_train, X_validation, y_validation, specifications,
+                task="regression", scoring="neg_root_mean_squared_error",
+                cv_splits=5, n_iter=4, n_jobs=1,
+            )
+
+        self.assertEqual(len(trials), 2)
+        self.assertEqual(trials["params"].nunique(), 2)
+        self.assertEqual(int(summary.iloc[0]["cv_splits"]), 2)
 
     def test_classification_variants_use_cv_and_validation_selection(self):
         X, y = make_classification(

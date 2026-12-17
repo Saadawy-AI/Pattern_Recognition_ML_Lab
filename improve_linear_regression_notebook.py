@@ -148,7 +148,7 @@ from src.algorithm_experiment_utils import (
 RANDOM_STATE = 42
 FAST_DEMO = os.getenv("FORESTIQ_NOTEBOOK_SMOKE", "0").strip() == "1"
 CV_SPLITS = 2 if FAST_DEMO else 5
-SEARCH_ITERATIONS = 1 if FAST_DEMO else 4
+SEARCH_ITERATIONS = max(1, int(os.getenv("FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS", "1").strip())) if FAST_DEMO else 4
 EVALUATION_ROWS = 500 if FAST_DEMO else 10_000
 ARTIFACT_DIR = Path("artifacts_smoke") if FAST_DEMO else Path("artifacts")
 MODEL_DIR = ARTIFACT_DIR / "models"
@@ -336,7 +336,7 @@ specifications = [
     {
         "name": "SGD Linear Regressor",
         "estimator": make_regression_pipeline(
-            SGDRegressor(max_iter=4_000, tol=1e-3, random_state=RANDOM_STATE)
+            SGDRegressor(max_iter=4_000, tol=1e-2, early_stopping=True, n_iter_no_change=5, random_state=RANDOM_STATE)
         ),
         "parameters": {
             **common_transform_parameters,

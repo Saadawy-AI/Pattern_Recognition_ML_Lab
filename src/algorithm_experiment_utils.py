@@ -96,8 +96,14 @@ def run_supervised_variants(
     fast_smoke = os.getenv("FORESTIQ_NOTEBOOK_SMOKE", "0").strip() == "1"
     if fast_smoke:
         cv_splits = min(cv_splits, 2)
-        n_iter = 1
-        print("FAST SMOKE MODE: training caps, CV folds and search draws are reduced for validation only.")
+        smoke_iterations = max(
+            1, int(os.getenv("FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS", "1").strip())
+        )
+        n_iter = smoke_iterations
+        print(
+            "FAST SMOKE MODE: reduced training sample and CV folds; "
+            f"{smoke_iterations} parameter draw(s) per family."
+        )
 
     summaries = []
     trial_frames = []
@@ -125,7 +131,7 @@ def run_supervised_variants(
                 X_fit, y_fit = X_train.copy(), y_train.copy()
             cv = KFold(n_splits=cv_splits, shuffle=True, random_state=random_state)
 
-        search_iterations = 1 if fast_smoke else int(spec.get("n_iter", n_iter))
+        search_iterations = n_iter if fast_smoke else int(spec.get("n_iter", n_iter))
         search_iterations = max(1, search_iterations)
         search = RandomizedSearchCV(
             estimator=estimator,
