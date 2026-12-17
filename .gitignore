@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -9,6 +10,9 @@ venv/
 # Jupyter / Colab execution
 .ipynb_checkpoints/
 colab_execution/
+notebook_smoke_outputs/
+artifacts_smoke/
+*_smoke.ipynb
 
 # Downloaded dataset cache (recreated automatically)
 data/cache/

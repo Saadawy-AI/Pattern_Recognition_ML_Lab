@@ -11,22 +11,23 @@ An end-to-end machine-learning benchmark and interactive analytics platform for 
 
 ## Learning tasks and algorithms
 
-| Task | Algorithms | Target / purpose |
+| Task | Estimator families / algorithm variants | Target / purpose |
 |---|---|---|
-| Regression | Linear Regression + Ridge tuning | Predict Elevation |
-| Classification | Logistic Regression, Linear SVM, KNN, Gaussian Naive Bayes, Decision Tree | Predict Cover_Type |
-| Clustering | K-Means | Discover groups without labels |
+| Regression | OLS, Ridge, Lasso, Elastic Net, SGD Regressor | Predict Elevation |
+| Classification | Logistic (LBFGS, SAGA, SGD), SVM (LinearSVC, SGD-Hinge, RBF, Nystroem-RBF), KNN (Brute, KD Tree, Ball Tree), Naive Bayes (Gaussian, Multinomial, Complement, Bernoulli), Decision Trees (CART, ExtraTree) | Predict Cover_Type |
+| Clustering | KMeans, MiniBatchKMeans, BisectingKMeans | Discover groups without labels |
 
 Leakage prevention: regression excludes Elevation and Cover_Type from predictors; classification excludes Elevation; K-Means excludes both targets. Scaling, feature selection and PCA are fitted inside supervised training/CV pipelines.
 
 ## Repository structure
 
-- notebooks/ — algorithm notebooks, EDA, comparison and advanced experiments.
+- notebooks/ — comprehensive algorithm notebooks, EDA, comparison and advanced experiments.
 - 00_Colab_Run_All.ipynb — master Google Colab controller.
 - artifacts/models/ — trained model bundles used by dashboard inference and explanations.
 - artifacts/metrics/ — measured benchmark and experiment metrics.
 - dashboard/app.py and streamlit_app.py — Streamlit application and cloud entry point.
-- src/ — reusable feature engineering, imbalance handling, automated data cleaning, monitoring, XAI, model advisor, anomaly detection, streaming inference and performance benchmarking modules.
+- src/ — reusable feature engineering, imbalance handling, automated data cleaning, monitoring, XAI, model advisor, anomaly detection, streaming inference, performance benchmarking and multi-family experiment utilities.
+- generate_algorithm_notebooks.py — reproducibly generates the seven comprehensive algorithm notebooks.
 - CONTRIBUTING.md and TEAM_CONTRIBUTIONS.md — team workflow and a truthful contribution-record template.
 - tests/ — unit, structure and Streamlit smoke tests.
 - reports/ — report template, execution log and submission checklist.
@@ -36,20 +37,37 @@ Leakage prevention: regression excludes Elevation and Cover_Type from predictors
 
 1. Open 00_Colab_Run_All.ipynb in Google Colab.
 2. Upload Pattern_Recognition_ML_Lab_Source.zip when prompted.
-3. Run all cells. The controller executes EDA, the seven original model notebooks, Model Comparison and Advanced Experiments.
+3. Run all cells. The controller executes EDA, all seven comprehensive multi-variant algorithm notebooks, Model Comparison and Advanced Experiments.
 4. Download Pattern_Recognition_ML_Lab_Colab_Results.zip containing trained models, actual metrics and executed notebooks.
 5. Extract the generated models into artifacts/models/ and metrics into artifacts/metrics/ before running the complete dashboard if those artifacts are not already present.
 
-The original supervised hyperparameter searches use five-fold cross-validation. Never replace reported values with estimates; use the metrics exported by the notebooks.
+The six supervised algorithm notebooks compare multiple estimator families and parameter settings using five-fold cross-validation on training data only. Each family is selected using an independent validation slice; the final model is evaluated on a separate held-out test slice. K-Means compares several clustering implementations and cluster-count settings using held-out silhouette validation because clustering has no supervised labels.
+
+Use the `generate_algorithm_notebooks.py` script to regenerate the seven algorithm notebooks. Set `FORESTIQ_NOTEBOOK_SMOKE=1` only for a reduced local smoke run; it uses fewer samples, two CV folds and one parameter draw, and writes to `artifacts_smoke/`. Do not use smoke outputs as final experimental results. The full notebooks default to five-fold CV and write to `artifacts/`.
+
+Never replace reported values with estimates; use the metrics exported by a completed full run of the notebooks.
 
 ## Benchmark protocol
 
 - Classification uses stratified train/validation/test splits and a common stratified 10,000-row validation and test evaluation slice.
-- Logistic Regression, Linear SVM and KNN use stratified training subsets sized for practical compute. Naive Bayes and Decision Tree use the full training partition.
-- Classification reports Accuracy, Macro Precision, Macro Recall, Macro F1, per-class metrics and confusion matrices.
-- Regression reports MAE, MSE, RMSE and R².
-- Clustering reports Inertia, Silhouette, Davies-Bouldin and Calinski-Harabasz. Classification accuracy is not used as a clustering metric.
-- Random seed: 42. Sample caps and runtime differences must be considered when interpreting comparisons.
+- Each supervised notebook compares multiple estimator families with RandomizedSearchCV and five-fold CV. Validation data selects the family; the final test slice is untouched until that selection is complete.
+- Practical training caps vary by family: linear regression variants 80,000 rows; logistic regression variants 50,000; LinearSVC/SGD-SVM 35,000; exact RBF SVC 4,000; Nystroem-RBF SVM 25,000; KNN 9,000; Naive Bayes 100,000; Decision Tree variants 120,000.
+- Every family summary records its training row count, CV score, validation score, tuning time and selected parameters. The full set of sampled CV parameter trials is also exported. These differing caps must be considered when comparing accuracy and runtime.
+- Classification reports Accuracy, Macro Precision, Macro Recall, Macro F1, per-class reports, confusion matrices, and score-based ROC/Precision–Recall curves when the estimator exposes usable decision scores.
+- Regression reports MAE, MSE, RMSE and R² plus residual diagnostics.
+- Clustering compares KMeans, MiniBatchKMeans and BisectingKMeans over several cluster-count/initialisation settings using a held-out validation silhouette. It reports Inertia, Silhouette, Davies-Bouldin and Calinski-Harabasz. External ARI/NMI against Cover_Type are diagnostic only and are not used for selecting the clustering model.
+- Random seed: 42. All final scores must come from a completed full Colab run.
+
+## Algorithm notebook outputs
+
+Each supervised notebook saves one selected model bundle and one consolidated per-algorithm metrics row for the existing model comparison dashboard. Additional exports are kept in separate files so they do not interfere with the seven-row consolidated metric table:
+
+- `<algorithm>_variants.csv` — validation-selected winner from each estimator family.
+- `<algorithm>_cv_trials.csv` — every sampled parameter configuration and CV result.
+- `<algorithm>_class_report.csv` and `<algorithm>_feature_importance.csv` — classification diagnostics.
+- `artifacts/predictions/` — row-level held-out test predictions and K-Means assignments.
+
+The K-Means notebook writes `kmeans_variants.csv`, a cluster profile table, external diagnostic metrics and stability ARI. PCA is used only for visualisation; clustering itself uses the full scaled feature space.
 
 ## Advanced experiments
 

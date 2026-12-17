@@ -11,7 +11,12 @@
 - [x] Feature selection and PCA inside training/CV pipelines.
 - [x] Stratified classification split and stratified evaluation sample.
 - [x] Five-fold cross-validation for supervised model searches.
-- [x] Task-appropriate metrics, class-wise reports and confusion matrices.
+- [x] Multiple estimator families compared for each of the seven algorithms.
+- [x] Multiple hyperparameter values sampled for every supervised estimator family.
+- [x] Independent validation-based estimator-family selection before final test evaluation.
+- [x] Export of per-family comparison tables and sampled CV parameter-trial tables.
+- [x] Unsupervised K-Means family and parameter comparison using held-out silhouette selection.
+- [x] Task-appropriate metrics, class-wise reports, ROC/PR diagnostics and confusion matrices.
 - [x] Streamlit dashboard with batch CSV prediction, model inference and clustering.
 - [x] Automatic data cleaning and imputation with per-column audit and downloadable clean data.
 - [x] Manual single-observation prediction form.
@@ -47,7 +52,7 @@
 - [ ] Scheduled monitoring, historical drift persistence and alerts are not implemented.
 - [ ] Live stream is a replay simulator; external Kafka/IoT ingestion is not connected.
 - [ ] SHAP explanations need to be exercised against all selected models and reviewed for interpretation.
-- [ ] Run the full 10_Advanced_Experiments.ipynb in Colab and review its generated CSV outputs.
+- [ ] Run the full updated 00_Colab_Run_All.ipynb in Colab, completing all expanded estimator-family searches and 10_Advanced_Experiments.ipynb; review all generated CV trials, variant comparisons and final metrics.
 
 ## Final submission preparation
 - [ ] Capture screenshots of the dashboard and key notebook results.

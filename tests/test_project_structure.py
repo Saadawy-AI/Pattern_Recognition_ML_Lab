@@ -28,8 +28,13 @@ class ProjectStructureTests(unittest.TestCase):
     def test_supervised_notebooks_use_five_fold_cv(self):
         for name in ["01_Linear_Regression.ipynb","02_Logistic_Regression.ipynb","03_SVM.ipynb",
                      "04_KNN.ipynb","05_Naive_Bayes.ipynb","06_Decision_Tree.ipynb"]:
-            text=(ROOT/"notebooks"/name).read_text(encoding="utf-8")
-            self.assertIn("cv=5",text)
+            notebook=json.loads((ROOT/"notebooks"/name).read_text(encoding="utf-8"))
+            source="\n".join("".join(cell.get("source",[])) for cell in notebook["cells"] if cell["cell_type"]=="code")
+            self.assertIn("CV_SPLITS = 2 if FAST_DEMO else 5",source)
+            self.assertIn("cv_splits=CV_SPLITS",source)
+            self.assertIn("run_supervised_variants",source)
+            self.assertIn("_cv_trials.csv",source)
+            self.assertIn("_variants.csv",source)
     def test_dashboard_exists(self):
         self.assertTrue((ROOT/"dashboard"/"app.py").is_file())
     def test_cloud_deployment_files_exist(self):
@@ -66,8 +71,23 @@ class ProjectStructureTests(unittest.TestCase):
     def test_required_advanced_modules_exist(self):
         for name in ["feature_engineering.py","imbalance.py","monitoring.py","advanced_experiments.py",
                      "explainability.py","model_advisor.py","anomaly_detection.py","data_cleaning.py",
-                     "performance.py","streaming.py"]:
+                     "performance.py","streaming.py","algorithm_experiment_utils.py"]:
             self.assertTrue((ROOT/"src"/name).exists(), name)
+
+    def test_algorithm_notebooks_cover_multiple_estimator_families(self):
+        names=["01_Linear_Regression.ipynb","02_Logistic_Regression.ipynb","03_SVM.ipynb",
+               "04_KNN.ipynb","05_Naive_Bayes.ipynb","06_Decision_Tree.ipynb"]
+        for name in names:
+            notebook=json.loads((ROOT/"notebooks"/name).read_text(encoding="utf-8"))
+            source="\n".join("".join(cell.get("source",[])) for cell in notebook["cells"] if cell["cell_type"]=="code")
+            self.assertIn("specifications =",source,name)
+            self.assertIn("run_supervised_variants",source,name)
+            self.assertIn("classification_holdout_metrics" if name!="01_Linear_Regression.ipynb" else "regression_holdout_metrics",
+                          source,name)
+        kmeans=json.loads((ROOT/"notebooks"/"07_KMeans.ipynb").read_text(encoding="utf-8"))
+        kmeans_source="\n".join("".join(cell.get("source",[])) for cell in kmeans["cells"] if cell["cell_type"]=="code")
+        for estimator in ["KMeans","MiniBatchKMeans","BisectingKMeans","ParameterSampler"]:
+            self.assertIn(estimator,kmeans_source)
 
     def test_dashboard_has_all_advanced_pages(self):
         app=(ROOT/"dashboard"/"app.py").read_text(encoding="utf-8")
