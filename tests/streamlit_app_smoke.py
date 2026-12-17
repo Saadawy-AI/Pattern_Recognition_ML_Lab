@@ -1,3 +1,4 @@
+
 """Offline UI smoke test for all ForestIQ pages and core inference actions."""
 import os
 from pathlib import Path
@@ -11,14 +12,17 @@ os.environ["FORESTIQ_SMOKE_TEST"] = "1"
 pages = [
     "Overview",
     "Dataset Explorer",
+    "Data Quality Studio",
     "Model Arena",
     "Model Advisor",
     "Explainability & Importance",
     "Anomaly Detection",
     "Algorithm Guide",
     "Prediction Studio",
+    "Live Prediction Stream",
     "Clustering Studio",
     "Experiment Monitor",
+    "Performance Lab",
     "Model Monitoring",
 ]
 
@@ -34,7 +38,28 @@ for page in pages:
         assert len(at.button) >= 1, "Prediction button was not rendered."
         at.button[0].click().run(timeout=120)
         assert not at.exception, [error.message for error in at.exception]
-        print("Prediction inference: PASS", flush=True)
+        print("Batch prediction inference: PASS", flush=True)
+        source_radio = next(item for item in at.radio if item.label == "Prediction input")
+        source_radio.set_value("Manual single-row form").run(timeout=120)
+        assert not at.exception, [error.message for error in at.exception]
+        submit_manual = next((item for item in at.button if item.label == "Save manual observation"), None)
+        assert submit_manual is not None, "Manual input form submit button was not rendered."
+        submit_manual.click().run(timeout=120)
+        assert not at.exception, [error.message for error in at.exception]
+        generate_manual = next((item for item in at.button if item.label == "✨ Generate predictions"), None)
+        assert generate_manual is not None, "Manual prediction action was not rendered."
+        generate_manual.click().run(timeout=120)
+        assert not at.exception, [error.message for error in at.exception]
+        print("Manual single-row prediction: PASS", flush=True)
+
+    if page == "Live Prediction Stream":
+        print("Live stream page render: PASS (scoring logic is unit-tested)", flush=True)
+
+    if page == "Performance Lab":
+        assert len(at.button) >= 1, "Performance benchmark action was not rendered."
+        at.button[0].click().run(timeout=120)
+        assert not at.exception, [error.message for error in at.exception]
+        print("Local performance benchmark: PASS", flush=True)
 
     if page == "Clustering Studio":
         assert len(at.button) >= 1, "Clustering button was not rendered."

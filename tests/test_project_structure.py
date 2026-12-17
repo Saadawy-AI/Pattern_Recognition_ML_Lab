@@ -1,3 +1,4 @@
+
 import json
 import unittest
 from pathlib import Path
@@ -64,13 +65,19 @@ class ProjectStructureTests(unittest.TestCase):
 
     def test_required_advanced_modules_exist(self):
         for name in ["feature_engineering.py","imbalance.py","monitoring.py","advanced_experiments.py",
-                     "explainability.py","model_advisor.py","anomaly_detection.py"]:
+                     "explainability.py","model_advisor.py","anomaly_detection.py","data_cleaning.py",
+                     "performance.py","streaming.py"]:
             self.assertTrue((ROOT/"src"/name).exists(), name)
 
     def test_dashboard_has_all_advanced_pages(self):
         app=(ROOT/"dashboard"/"app.py").read_text(encoding="utf-8")
-        for page in ["Model Advisor","Explainability & Importance","Anomaly Detection","Model Monitoring"]:
+        for page in ["Data Quality Studio","Model Advisor","Explainability & Importance","Anomaly Detection",
+                     "Prediction Studio","Live Prediction Stream","Performance Lab","Model Monitoring"]:
             self.assertIn(page, app)
+
+    def test_team_collaboration_templates_exist(self):
+        self.assertTrue((ROOT/"CONTRIBUTING.md").is_file())
+        self.assertTrue((ROOT/"TEAM_CONTRIBUTIONS.md").is_file())
 
     def test_cloud_entrypoint_and_workflow_exist(self):
         self.assertTrue((ROOT/"streamlit_app.py").exists())

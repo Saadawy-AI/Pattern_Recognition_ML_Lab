@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,9 @@ from src.monitoring import feature_drift_report, categorical_prediction_drift, n
 from src.explainability import permutation_importance_report, shap_local_explanation, local_perturbation_explanation
 from src.model_advisor import rank_classification_models
 from src.anomaly_detection import detect_anomalies
+from src.data_cleaning import clean_feature_frame
+from src.performance import benchmark_model_artifact, predict_in_batches
+from src.streaming import score_stream_batch, append_stream_history
 
 ARTIFACTS = ROOT / "artifacts"
 METRICS_DIR = ARTIFACTS / "metrics"
@@ -126,6 +130,60 @@ def task_metrics(task):
         return pd.DataFrame()
     return metrics[metrics["task"].astype(str).str.lower()==task].copy()
 
+@st.fragment(run_every="2s")
+def render_live_stream_fragment(model, stream_frame, batch_size, signature):
+    """Auto-refreshing, replayable stream simulation bounded to a rolling window."""
+    if st.session_state.get("forestiq_stream_signature") != signature:
+        st.session_state["forestiq_stream_signature"] = signature
+        st.session_state["forestiq_stream_active"] = False
+        st.session_state["forestiq_stream_cursor"] = 0
+        st.session_state["forestiq_stream_cycle"] = 0
+        st.session_state["forestiq_stream_sequence"] = 1
+        st.session_state["forestiq_stream_history"] = pd.DataFrame()
+
+    start_col, pause_col, reset_col = st.columns(3)
+    if start_col.button("▶ Start stream", key="forestiq_stream_start"):
+        st.session_state["forestiq_stream_active"] = True
+    if pause_col.button("Ⅱ Pause stream", key="forestiq_stream_pause"):
+        st.session_state["forestiq_stream_active"] = False
+    if reset_col.button("↺ Reset stream", key="forestiq_stream_reset"):
+        st.session_state["forestiq_stream_cursor"] = 0
+        st.session_state["forestiq_stream_cycle"] = 0
+        st.session_state["forestiq_stream_sequence"] = 1
+        st.session_state["forestiq_stream_history"] = pd.DataFrame()
+
+    if st.session_state.get("forestiq_stream_active", False):
+        cursor = int(st.session_state.get("forestiq_stream_cursor", 0))
+        cycle = int(st.session_state.get("forestiq_stream_cycle", 0))
+        if cursor >= len(stream_frame):
+            cursor = 0
+            cycle += 1
+            st.session_state["forestiq_stream_cycle"] = cycle
+        batch = stream_frame.iloc[cursor:cursor + batch_size]
+        sequence_start = int(st.session_state.get("forestiq_stream_sequence", 1))
+        scored = score_stream_batch(model, batch, sequence_start=sequence_start)
+        st.session_state["forestiq_stream_history"] = append_stream_history(
+            st.session_state.get("forestiq_stream_history"), scored, max_rows=200
+        )
+        st.session_state["forestiq_stream_cursor"] = cursor + len(batch)
+        st.session_state["forestiq_stream_sequence"] = int(st.session_state.get("forestiq_stream_sequence", 1)) + len(batch)
+
+    history = st.session_state.get("forestiq_stream_history", pd.DataFrame())
+    active = st.session_state.get("forestiq_stream_active", False)
+    a, b, c = st.columns(3)
+    a.metric("Stream status", "RUNNING" if active else "PAUSED")
+    b.metric("Rows scored", f"{len(history):,}" if history is not None else "0")
+    c.metric("Playback cycle", int(st.session_state.get("forestiq_stream_cycle", 0)) + 1)
+    if history is not None and not history.empty:
+        distribution = history["prediction"].value_counts().rename_axis("Prediction").reset_index(name="Rows")
+        chart = px.bar(distribution, x="Prediction", y="Rows", color="Prediction", title="Prediction distribution · rolling window")
+        st.plotly_chart(chart_style(chart, 300), use_container_width=True)
+        st.dataframe(history.iloc[::-1].head(30), use_container_width=True)
+        st.download_button("⬇ Download recent stream window", history.to_csv(index=False), "forest_live_stream_window.csv", "text/csv")
+    else:
+        st.info("Press Start stream. A new prediction window will be processed automatically every two seconds.")
+
+
 metrics = load_metrics()
 if not metrics.empty:
     metrics.columns = [str(c).strip() for c in metrics.columns]
@@ -134,12 +192,12 @@ with st.sidebar:
     st.markdown("<div style='font-family:Space Grotesk;font-size:1.45rem;font-weight:800'>🌲 Forest<span style='color:#5eead4'>IQ</span></div>", unsafe_allow_html=True)
     st.caption("PATTERN RECOGNITION LAB")
     st.markdown("---")
-    page = st.radio("WORKSPACE", ["Overview","Dataset Explorer","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Clustering Studio","Experiment Monitor","Model Monitoring"])
+    page = st.radio("WORKSPACE", ["Overview","Dataset Explorer","Data Quality Studio","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Live Prediction Stream","Clustering Studio","Experiment Monitor","Performance Lab","Model Monitoring"])
     st.markdown("---")
     st.markdown("**DATASET**")
     st.caption("UCI Forest CoverType · Auto-loaded")
     st.caption("581,012 rows · 54 predictors · 7 classes")
-    st.caption("No manual dataset upload required")
+    st.caption("Manual, CSV and replayable live-stream inputs supported")
     count = len(list(MODELS_DIR.glob("*.joblib"))) if MODELS_DIR.exists() else 0
     st.markdown("---")
     st.caption(f"🧠 {count}/7 trained model artifacts")
@@ -414,10 +472,11 @@ elif page == "Anomaly Detection":
             if source == "Upload CSV":
                 upload = st.file_uploader("Upload a numeric CSV with the 54 model feature columns", type=["csv"], key="anomaly_csv")
                 if upload is not None:
-                    current = validate_feature_frame(pd.read_csv(upload), feature_names)
-                    if len(current) > 50000:
-                        raise ValueError("Anomaly detection uploads are limited to 50,000 rows.")
-                    st.success(f"Validated {len(current):,} candidate observations.")
+                    current, cleaning_audit, cleaning_summary = clean_feature_frame(pd.read_csv(upload), feature_names)
+                    st.success(f"Cleaned {len(current):,} candidate observations · {cleaning_summary['cells_imputed']:,} cells imputed · {cleaning_summary['duplicates_removed']:,} duplicates removed.")
+                    with st.expander("View automatic cleaning audit"):
+                        st.json(cleaning_summary)
+                        st.dataframe(cleaning_audit, use_container_width=True)
                 else:
                     st.info("Upload a feature CSV to start anomaly detection.")
             else:
@@ -465,7 +524,7 @@ elif page == "Algorithm Guide":
                     st.dataframe(rows,use_container_width=True)
 
 elif page == "Prediction Studio":
-    section("INFERENCE WORKSPACE","Prediction Studio","Run single/batch predictions from a reproducible dataset sample or an uploaded feature CSV.")
+    section("INFERENCE WORKSPACE","Prediction Studio","Run batch predictions, upload a CSV, or enter one terrain observation manually.")
     model_map={
       "Elevation · Linear Regression":("linear_regression.joblib","Regression"),
       "Cover Type · Decision Tree":("decision_tree.joblib","Classification"),
@@ -486,20 +545,59 @@ elif page == "Prediction Studio":
             st.write(f"{len(features)} input features")
             st.code(", ".join(features))
 
-        source=st.radio("Prediction input",["Built-in dataset sample","Upload CSV"],horizontal=True,key="prediction_source")
+        source=st.radio("Prediction input",["Built-in dataset sample","Upload CSV","Manual single-row form"],horizontal=True,key="prediction_source")
         feature_frame=None
         try:
             if source=="Upload CSV":
                 uploaded=st.file_uploader("Upload a CSV containing the model's numeric feature columns",type=["csv"],key="prediction_csv")
                 if uploaded is not None:
                     raw=pd.read_csv(uploaded)
-                    feature_frame=validate_feature_frame(raw,features)
-                    if len(feature_frame)>50000:
-                        raise ValueError("CSV uploads are limited to 50,000 rows per prediction batch.")
-                    st.success(f"Validated {len(feature_frame):,} rows and {len(features)} required features.")
+                    feature_frame, cleaning_audit, cleaning_summary = clean_feature_frame(raw, features)
+                    st.success(f"Cleaned {len(feature_frame):,} rows · {cleaning_summary['cells_imputed']:,} cells imputed · {cleaning_summary['duplicates_removed']:,} duplicates removed.")
+                    with st.expander("View automatic cleaning audit"):
+                        st.json(cleaning_summary)
+                        st.dataframe(cleaning_audit, use_container_width=True)
                     st.dataframe(feature_frame.head(20),use_container_width=True)
                 else:
-                    st.info("Upload a CSV to enable batch prediction. Extra columns are ignored.")
+                    st.info("Upload a CSV to enable batch prediction. Extra columns are ignored; missing/invalid values are repaired and reported.")
+            elif source=="Manual single-row form":
+                manual_key=f"forestiq_manual_prediction_{choice}"
+                binary_features=[name for name in features if name.startswith(("Wilderness_Area_","Soil_Type_"))]
+                numeric_features=[name for name in features if name not in binary_features]
+                defaults={
+                    "Aspect":(0.0,360.0,180.0,1.0),
+                    "Slope":(0.0,90.0,15.0,1.0),
+                    "Horizontal_Distance_To_Hydrology":(0.0,1400.0,200.0,1.0),
+                    "Vertical_Distance_To_Hydrology":(-200.0,700.0,0.0,1.0),
+                    "Horizontal_Distance_To_Roadways":(0.0,7200.0,1000.0,1.0),
+                    "Hillshade_9am":(0.0,255.0,220.0,1.0),
+                    "Hillshade_Noon":(0.0,255.0,230.0,1.0),
+                    "Hillshade_3pm":(0.0,255.0,140.0,1.0),
+                    "Horizontal_Distance_To_Fire_Points":(0.0,7200.0,1500.0,1.0),
+                }
+                st.markdown("Choose terrain measurements and one wilderness area and soil category.")
+                with st.form(f"manual_prediction_form_{choice}"):
+                    value_columns=st.columns(3)
+                    numeric_values={}
+                    for index,name in enumerate(numeric_features):
+                        low,high,default,step=defaults.get(name,(0.0,10000.0,0.0,1.0))
+                        numeric_values[name]=value_columns[index%3].number_input(name,min_value=low,max_value=high,value=default,step=step,key=f"manual_{choice}_{name}")
+                    wilderness=[name for name in binary_features if name.startswith("Wilderness_Area_")]
+                    soils=[name for name in binary_features if name.startswith("Soil_Type_")]
+                    left,right=st.columns(2)
+                    selected_wilderness=left.selectbox("Wilderness area",wilderness,key=f"manual_wilderness_{choice}")
+                    selected_soil=right.selectbox("Soil type",soils,key=f"manual_soil_{choice}")
+                    submitted=st.form_submit_button("Save manual observation")
+                if submitted:
+                    values={name:0.0 for name in features}
+                    values.update(numeric_values)
+                    values[selected_wilderness]=1.0
+                    values[selected_soil]=1.0
+                    st.session_state[manual_key]=pd.DataFrame([values],columns=features)
+                feature_frame=st.session_state.get(manual_key)
+                if feature_frame is not None:
+                    st.success("Manual observation is ready for inference.")
+                    st.dataframe(feature_frame,use_container_width=True)
             else:
                 with st.spinner("Loading built-in dataset..."):
                     data=load_forest_dataset()
@@ -511,18 +609,22 @@ elif page == "Prediction Studio":
                 st.dataframe(feature_frame.head(20),use_container_width=True)
 
             if feature_frame is not None and st.button("✨ Generate predictions",type="primary"):
-                pred=bundle["model"].predict(feature_frame)
+                pred=predict_in_batches(bundle["model"],feature_frame,batch_size=2048)
                 result=feature_frame.copy()
                 result["prediction"]=pred
                 if task=="Classification" and hasattr(bundle["model"],"predict_proba"):
                     try:
-                        result["confidence"]=bundle["model"].predict_proba(feature_frame).max(axis=1)
+                        confidence=[]
+                        for start in range(0,len(feature_frame),2048):
+                            probabilities=bundle["model"].predict_proba(feature_frame.iloc[start:start+2048])
+                            confidence.extend(np.asarray(probabilities).max(axis=1))
+                        result["confidence"]=confidence
                     except Exception:
                         pass
                 a,b=st.columns(2)
                 a.metric("Predictions generated",f"{len(result):,}")
                 b.metric("Model task",task)
-                st.success("Predictions generated successfully.")
+                st.success("Predictions generated successfully using bounded batches.")
                 st.dataframe(result,use_container_width=True)
                 st.download_button("⬇ Download predictions",result.to_csv(index=False),"forest_predictions.csv","text/csv")
         except Exception as e:
@@ -544,10 +646,11 @@ elif page == "Clustering Studio":
                 uploaded=st.file_uploader("Upload a CSV containing the required numeric feature columns",type=["csv"],key="clustering_csv")
                 if uploaded is not None:
                     raw=pd.read_csv(uploaded)
-                    X=validate_feature_frame(raw,features)
-                    if len(X)>50000:
-                        raise ValueError("CSV uploads are limited to 50,000 rows per clustering batch.")
-                    st.success(f"Validated {len(X):,} rows and {len(features)} required features.")
+                    X, cleaning_audit, cleaning_summary = clean_feature_frame(raw, features)
+                    st.success(f"Cleaned {len(X):,} rows · {cleaning_summary['cells_imputed']:,} cells imputed · {cleaning_summary['duplicates_removed']:,} duplicates removed.")
+                    with st.expander("View automatic cleaning audit"):
+                        st.json(cleaning_summary)
+                        st.dataframe(cleaning_audit, use_container_width=True)
                     st.dataframe(X.head(20),use_container_width=True)
                 else:
                     st.info("Upload a CSV to enable batch cluster assignment. Extra columns are ignored.")
@@ -607,10 +710,11 @@ elif page == "Model Monitoring":
             if source=="Upload current batch CSV":
                 uploaded=st.file_uploader("Upload the current numeric feature batch (same schema as the selected model)",type=["csv"],key="monitor_csv")
                 if uploaded is not None:
-                    current=validate_feature_frame(pd.read_csv(uploaded),features)
-                    if len(current)>50000:
-                        raise ValueError("Monitoring uploads are limited to 50,000 rows.")
-                    st.success(f"Current batch validated: {len(current):,} rows.")
+                    current, cleaning_audit, cleaning_summary = clean_feature_frame(pd.read_csv(uploaded), features)
+                    st.success(f"Current batch cleaned: {len(current):,} rows · {cleaning_summary['cells_imputed']:,} cells imputed.")
+                    with st.expander("View automatic cleaning audit"):
+                        st.json(cleaning_summary)
+                        st.dataframe(cleaning_audit, use_container_width=True)
                 else:
                     st.info("Upload a CSV to calculate drift.")
             else:
@@ -679,5 +783,138 @@ elif page == "Experiment Monitor":
             choice=st.selectbox("Inspect tuned parameters",metrics["algorithm"].dropna().tolist())
             row=metrics[metrics["algorithm"]==choice].iloc[0]
             st.code(str(row.get("best_params","Not recorded")),language="json")
+
+elif page == "Data Quality Studio":
+    section("DATA PREPARATION", "Data Quality Studio", "Upload a feature table, automatically repair common data issues, inspect the audit trail, and export a clean model-ready CSV.")
+    schema_models = {
+        "Classification schema": MODELS_DIR / "decision_tree.joblib",
+        "Regression schema": MODELS_DIR / "linear_regression.joblib",
+        "Clustering schema": MODELS_DIR / "kmeans_bundle.joblib",
+    }
+    schema_choice = st.selectbox("Feature schema", list(schema_models))
+    schema_path = schema_models[schema_choice]
+    if not schema_path.exists():
+        st.error("The selected model bundle is unavailable.")
+    else:
+        expected = load_bundle(str(schema_path))["feature_names"]
+        uploaded = st.file_uploader("Upload a CSV for data-quality checks", type=["csv"], key="quality_studio_csv")
+        if uploaded is not None:
+            try:
+                raw = pd.read_csv(uploaded)
+                cleaned, audit, summary = clean_feature_frame(raw, expected)
+                a, b, c, d = st.columns(4)
+                a.metric("Input rows", f"{summary['rows_before']:,}")
+                b.metric("Clean rows", f"{summary['rows_after']:,}")
+                c.metric("Cells imputed", f"{summary['cells_imputed']:,}")
+                d.metric("Duplicates removed", f"{summary['duplicates_removed']:,}")
+                st.metric("One-hot rows repaired", f"{summary['one_hot_rows_repaired']:,}")
+                st.subheader("Per-feature cleaning audit")
+                st.dataframe(audit, use_container_width=True)
+                st.subheader("Cleaned preview")
+                st.dataframe(cleaned.head(100), use_container_width=True)
+                left, right = st.columns(2)
+                left.download_button("⬇ Download cleaned CSV", cleaned.to_csv(index=False), "forest_cleaned_features.csv", "text/csv")
+                right.download_button("⬇ Download cleaning audit", audit.to_csv(index=False), "forest_cleaning_audit.csv", "text/csv")
+                st.info("The cleaner uses batch medians/modes and documented fallback values. This is appropriate for model-input preparation, but domain experts should review repairs before treating the output as source-of-truth data.")
+            except Exception as exc:
+                st.error(f"Data cleaning failed: {exc}")
+        else:
+            st.info(f"Upload a CSV containing these {len(expected)} required columns. Additional columns are ignored. The cleaner reports every repaired field.")
+
+elif page == "Live Prediction Stream":
+    section("CONTINUOUS INFERENCE", "Live Prediction Stream", "Watch new rows arrive in two-second windows and get predictions automatically.")
+    stream_models = {
+        "Cover Type · Decision Tree": "decision_tree.joblib",
+        "Cover Type · Logistic Regression": "logistic_regression.joblib",
+        "Cover Type · Linear SVM": "svm.joblib",
+        "Cover Type · KNN": "knn.joblib",
+        "Cover Type · Gaussian Naive Bayes": "naive_bayes.joblib",
+        "Elevation · Linear Regression": "linear_regression.joblib",
+    }
+    stream_available = {name: MODELS_DIR / filename for name, filename in stream_models.items() if (MODELS_DIR / filename).exists()}
+    if not stream_available:
+        st.error("No trained models are available for streaming inference.")
+    else:
+        stream_choice = st.selectbox("Streaming model", list(stream_available), key="live_stream_model")
+        stream_bundle = load_bundle(str(stream_available[stream_choice]))
+        stream_features = stream_bundle["feature_names"]
+        source = st.radio("Stream source", ["Built-in dataset playback", "Upload CSV playback"], horizontal=True, key="live_stream_source")
+        stream_frame = None
+        stream_source_signature = source
+        if source == "Upload CSV playback":
+            stream_upload = st.file_uploader("Upload CSV rows to replay as a stream", type=["csv"], key="live_stream_upload")
+            if stream_upload is not None:
+                try:
+                    stream_frame, stream_audit, stream_summary = clean_feature_frame(pd.read_csv(stream_upload), stream_features)
+                    stream_source_signature = f"{source}|{stream_upload.name}|{stream_upload.size}"
+                    st.caption(f"{len(stream_frame):,} cleaned records ready · {stream_summary['cells_imputed']:,} cells imputed.")
+                    with st.expander("Stream input cleaning audit"):
+                        st.json(stream_summary)
+                        st.dataframe(stream_audit, use_container_width=True)
+                except Exception as exc:
+                    st.error(f"Could not prepare stream input: {exc}")
+        else:
+            try:
+                with st.spinner("Preparing a reproducible stream source..."):
+                    stream_data = load_forest_dataset()
+                stream_rows = st.slider("Rows in stream playback", 100, min(5000, len(stream_data)), 1000, step=100, key="live_stream_rows")
+                stream_seed = st.number_input("Playback seed", 0, 999999, 42, key="live_stream_seed")
+                stream_frame = stream_data.sample(n=stream_rows, random_state=int(stream_seed))[stream_features].reset_index(drop=True)
+                stream_source_signature = f"{source}|{stream_seed}|{stream_rows}"
+            except Exception as exc:
+                st.error(f"Could not prepare built-in stream: {exc}")
+
+        if stream_frame is not None and not stream_frame.empty:
+            batch_size = st.slider("Rows processed per two-second tick", 1, 100, 20, key="live_stream_batch")
+            signature = f"{stream_choice}|{stream_source_signature}|{len(stream_frame)}"
+            st.caption("This is an auto-refreshing playback simulator using the selected dataset/CSV. It demonstrates continuous inference but is not connected to an external Kafka, IoT or production event broker.")
+            render_live_stream_fragment(stream_bundle["model"], stream_frame, batch_size, signature)
+
+elif page == "Performance Lab":
+    section("RUNTIME EVALUATION", "Performance Lab", "Measure model loading, batch latency, p95 latency, throughput and artifact size on this machine.")
+    performance_models = {
+        "Decision Tree": "decision_tree.joblib",
+        "Logistic Regression": "logistic_regression.joblib",
+        "Linear SVM": "svm.joblib",
+        "KNN": "knn.joblib",
+        "Gaussian Naive Bayes": "naive_bayes.joblib",
+        "Linear Regression": "linear_regression.joblib",
+    }
+    performance_available = {name: MODELS_DIR / filename for name, filename in performance_models.items() if (MODELS_DIR / filename).exists()}
+    if performance_available:
+        selected_model = st.selectbox("Model to benchmark", list(performance_available), key="performance_model")
+        performance_path = performance_available[selected_model]
+        performance_bundle = load_bundle(str(performance_path))
+        performance_features = performance_bundle["feature_names"]
+        try:
+            with st.spinner("Preparing deterministic benchmark rows..."):
+                performance_data = load_forest_dataset()
+            test_rows = min(2048, len(performance_data))
+            performance_frame = performance_data.sample(n=test_rows, random_state=42)[performance_features].reset_index(drop=True)
+            repeats = st.slider("Repeated timing runs", 3, 10, 5, key="performance_repeats")
+            st.caption(f"Benchmark input: {len(performance_frame):,} rows · {len(performance_features)} features · local warm inference.")
+            if st.button("Run performance benchmark", type="primary"):
+                with st.spinner("Measuring model load and batch inference..."):
+                    report, details = benchmark_model_artifact(
+                        performance_path, performance_frame,
+                        batch_sizes=(1, 32, 256, 1024, 2048), repeats=int(repeats)
+                    )
+                a, b = st.columns(2)
+                a.metric("Artifact size", f"{details['artifact_size_mb']:.2f} MB")
+                b.metric("Model load time", f"{details['model_load_ms']:.1f} ms")
+                st.subheader("Measured latency and throughput")
+                st.dataframe(report, use_container_width=True)
+                latency_chart = px.line(report, x="batch_size", y="median_latency_ms", markers=True, title="Median inference latency by batch size")
+                st.plotly_chart(chart_style(latency_chart, 320), use_container_width=True)
+                throughput_chart = px.line(report, x="batch_size", y="throughput_rows_per_second", markers=True, title="Measured throughput by batch size")
+                st.plotly_chart(chart_style(throughput_chart, 320), use_container_width=True)
+                st.download_button("⬇ Download benchmark report", report.to_csv(index=False), "forest_performance_benchmark.csv", "text/csv")
+                best = report.sort_values("throughput_rows_per_second", ascending=False).iloc[0]
+                st.success(f"Highest measured throughput in this run: {best['throughput_rows_per_second']:,.1f} rows/second at batch size {int(best['batch_size']):,}.")
+                st.warning("Results depend on the current machine, CPU load, library versions and sample. They are local microbenchmarks, not cloud capacity or SLA guarantees.")
+        except Exception as exc:
+            st.error(f"Performance benchmark failed: {exc}")
+    else:
+        st.error("No model artifacts found.")
 
 st.markdown("<div style='text-align:center;color:#94a3b8;font-size:.78rem;padding:26px 0 0'>ForestIQ · Pattern Recognition Lab · UCI Forest CoverType</div>",unsafe_allow_html=True)

@@ -1,3 +1,4 @@
+
 # ForestIQ — Pattern Recognition ML Lab
 
 An end-to-end machine-learning benchmark and interactive analytics platform for regression, seven-class classification and unsupervised clustering using the UCI Forest CoverType dataset.
@@ -25,7 +26,8 @@ Leakage prevention: regression excludes Elevation and Cover_Type from predictors
 - artifacts/models/ — trained model bundles used by dashboard inference and explanations.
 - artifacts/metrics/ — measured benchmark and experiment metrics.
 - dashboard/app.py and streamlit_app.py — Streamlit application and cloud entry point.
-- src/ — reusable feature engineering, imbalance, monitoring, XAI, model advisor and anomaly detection modules.
+- src/ — reusable feature engineering, imbalance handling, automated data cleaning, monitoring, XAI, model advisor, anomaly detection, streaming inference and performance benchmarking modules.
+- CONTRIBUTING.md and TEAM_CONTRIBUTIONS.md — team workflow and a truthful contribution-record template.
 - tests/ — unit, structure and Streamlit smoke tests.
 - reports/ — report template, execution log and submission checklist.
 - DEPLOYMENT_GUIDE.md — Streamlit Community Cloud and Docker deployment instructions.
@@ -70,17 +72,20 @@ Dashboard pages:
 
 1. Overview — project snapshot and benchmark highlights.
 2. Dataset Explorer — data preview, distributions, correlations and CSV export.
-3. Model Arena — compare classification, regression and clustering metrics.
-4. Model Advisor — automatically ranks the measured classifiers using a transparent weighted score. Choose balanced performance, minority-class recall or accuracy as the objective.
-5. Explainability & Importance — global permutation feature importance, local model-agnostic SHAP explanations and a fast feature-perturbation sensitivity view.
-6. Anomaly Detection — reference-trained Isolation Forest flags unusual observations in a built-in sample or uploaded CSV.
-7. Algorithm Guide — algorithm descriptions and recorded metrics.
-8. Prediction Studio — regression/classification predictions from built-in samples or CSV uploads.
-9. Clustering Studio — K-Means cluster assignment from samples or CSV uploads.
-10. Experiment Monitor — training sample sizes, search time, fit time and tuned parameters.
-11. Model Monitoring — on-demand feature and prediction drift.
+3. Data Quality Studio — automatic type coercion, missing/infinite/out-of-range repair, duplicate removal, one-hot consistency repair and downloadable audit.
+4. Model Arena — compare classification, regression and clustering metrics.
+5. Model Advisor — ranks measured classifiers using balanced performance, minority-class recall or overall accuracy.
+6. Explainability & Importance — global permutation importance, local model-agnostic SHAP explanations and feature-perturbation sensitivity.
+7. Anomaly Detection — reference-trained Isolation Forest flags unusual observations.
+8. Algorithm Guide — algorithm descriptions and recorded metrics.
+9. Prediction Studio — regression/classification predictions from dataset samples, cleaned CSV uploads or a manual single-row form.
+10. Live Prediction Stream — automatically scores replayed dataset/CSV rows in two-second windows with start, pause, reset and rolling history.
+11. Clustering Studio — K-Means cluster assignment from samples or cleaned CSV uploads.
+12. Experiment Monitor — training sample sizes, search time, fit time and tuned parameters.
+13. Performance Lab — local artifact-load, latency, p95 and throughput microbenchmarks at multiple batch sizes.
+14. Model Monitoring — on-demand feature and prediction drift.
 
-Prediction, clustering and anomaly uploads accept up to 50,000 rows and require the 54 numeric model feature columns. Extra target columns are ignored and missing, non-numeric or infinite values are rejected. Results can be exported as CSV.
+Prediction, clustering, anomaly detection, monitoring and stream-playback CSV inputs accept up to 50,000 rows and require the selected model's feature columns. Extra columns are ignored. The shared cleaner coerces numeric values, imputes missing/non-numeric/infinite/domain-invalid cells, repairs soil/wilderness one-hot groups, optionally removes duplicate rows and exposes a per-feature audit. Download cleaned data and cleaning reports before using them downstream. Results can be exported as CSV.
 
 ### Interpretation notes
 
@@ -106,6 +111,14 @@ The dashboard smoke suite runs in offline test mode with a deterministic synthet
     docker compose up --build -d
 
 Open http://localhost:8501. Dataset cache persists in a Docker volume. See DOCKER_GUIDE.md.
+
+## Data cleaning, streaming and performance notes
+
+The automatic cleaner is a model-input preparation step, not a substitute for expert review of original source records. It uses the uploaded batch's median/mode when possible and documented defaults when an entire feature column is unusable. It reports imputation, duplicate-removal and one-hot-repair counts. For scientific reporting, retain the raw upload as the source of truth.
+
+The Live Prediction Stream is a replay simulator that auto-processes a selected dataset/CSV every two seconds. It demonstrates continuous inference and bounded rolling history; it is not a Kafka/IoT connector or a production ingestion service.
+
+The Performance Lab reports local model-load time, artifact size, repeated inference latency, p95 latency and rows/second for several batch sizes. The dashboard also uses cached model/dataset loading and chunked prediction for large batches. Benchmark values are machine-dependent microbenchmarks, not production SLAs.
 
 ## Online deployment
 

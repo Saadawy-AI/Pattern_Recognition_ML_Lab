@@ -1,3 +1,4 @@
+
 # Final Submission Checklist
 
 ## Core requirements
@@ -11,7 +12,12 @@
 - [x] Stratified classification split and stratified evaluation sample.
 - [x] Five-fold cross-validation for supervised model searches.
 - [x] Task-appropriate metrics, class-wise reports and confusion matrices.
-- [x] Streamlit dashboard with batch CSV prediction and clustering.
+- [x] Streamlit dashboard with batch CSV prediction, model inference and clustering.
+- [x] Automatic data cleaning and imputation with per-column audit and downloadable clean data.
+- [x] Manual single-observation prediction form.
+- [x] Auto-refreshing simulated prediction stream with start/pause/reset and bounded history.
+- [x] Local performance benchmark for model-load time, artifact size, latency, p95 and throughput.
+- [x] Chunked inference for large uploaded batches.
 - [x] Modular functions, modules and unit tests.
 - [x] Colab controller to run notebooks and collect results.
 
@@ -29,19 +35,25 @@
 - [x] Isolation Forest anomaly detection using a separate reference population.
 - [x] On-demand feature/prediction drift monitoring.
 - [x] Interactive Plotly charts, batch CSV uploads and downloadable outputs.
+- [x] Shared data-cleaning module for prediction, clustering, monitoring, anomaly detection and stream playback.
+- [x] Two-second replay stream simulator and rolling prediction history.
+- [x] Model inference benchmarking and bounded batch prediction helpers.
 - [x] Cloud-ready Streamlit entry point, Docker packaging and GitHub Actions CI.
+- [x] Contribution workflow and team contribution-record templates.
 
 ## Production deployment caveats
 - [ ] Publish the Streamlit app and verify its live public URL. This requires the repository owner to authorize Streamlit Community Cloud or configure another cloud provider.
 - [ ] Configure managed cloud secrets, HTTPS and access controls before public business use.
 - [ ] Scheduled monitoring, historical drift persistence and alerts are not implemented.
+- [ ] Live stream is a replay simulator; external Kafka/IoT ingestion is not connected.
 - [ ] SHAP explanations need to be exercised against all selected models and reviewed for interpretation.
 - [ ] Run the full 10_Advanced_Experiments.ipynb in Colab and review its generated CSV outputs.
 
 ## Final submission preparation
 - [ ] Capture screenshots of the dashboard and key notebook results.
-- [ ] Add team member names and truthful individual contributions.
-- [ ] Add a GitHub README/team collaboration record and invite all members to contribute.
+- [ ] Fill TEAM_CONTRIBUTIONS.md with verified member names, GitHub usernames and evidence.
+- [x] Add CONTRIBUTING.md and TEAM_CONTRIBUTIONS.md templates to the repository.
+- [ ] Repository owner must invite the actual teammates through GitHub Collaborators; invitations cannot be sent until their usernames are known.
 - [ ] Prepare and review the final PDF report.
 - [ ] Test the dashboard after extracting the latest Colab results ZIP.
 

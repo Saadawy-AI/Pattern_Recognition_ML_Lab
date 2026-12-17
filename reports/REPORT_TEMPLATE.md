@@ -1,3 +1,4 @@
+
 # Pattern Recognition Lab — Final Report
 
 **Project:** A Comprehensive Machine Learning Benchmarking & Interactive Analytics Platform  
@@ -40,9 +41,9 @@ Regression errors are measured in the Elevation target's units. K-Means internal
 
 ## 5. Interactive platform and additional features
 
-The Streamlit application provides dataset exploration, task-specific model comparison, algorithm descriptions, batch CSV prediction, CSV-based cluster assignment, downloadable outputs and experiment timing inspection. Uploaded CSV files are validated against each model's required numeric feature schema; missing, non-numeric and infinite values are rejected, extra columns are ignored, and each batch is limited to 50,000 rows.
+The 14-section Streamlit application provides dataset exploration, task-specific model comparison, algorithm descriptions, batch CSV prediction, a manual single-observation form, CSV-based cluster assignment, downloadable outputs and experiment timing inspection. Uploaded feature tables pass through an auditable cleaning stage that converts numeric strings, imputes missing/non-numeric/infinite/domain-invalid cells, repairs soil/wilderness one-hot groups, optionally removes duplicates and exports a per-feature cleaning report. The upload limit is 50,000 rows.
 
-Additional features include five-fold hyperparameter search, feature selection, PCA experiments, Macro-F1/class-wise reporting, computational benchmarking and a Colab controller that executes all notebooks and packages the outputs.
+Additional features include five-fold hyperparameter search, feature selection, PCA experiments, Macro-F1/class-wise reporting, global and local explainability, anomaly detection, a two-second replayable prediction-stream simulator, local model-load/latency/throughput benchmarking, cached artifacts, chunked batch inference and a Colab controller that executes all notebooks and packages the outputs.
 
 ## 6. Conclusion and limitations
 
@@ -53,7 +54,7 @@ The classification comparison should be interpreted with the different training 
 ## 7. Advanced experiments
 The advanced experiment notebook compares all five classifier baselines with training-only random oversampling, reports per-class outcomes, compares original and engineered terrain features, and evaluates Decision Tree stability across three stratified training subsamples. Populate this section with values from ADVANCED_BASELINE_IMBALANCE.csv, FEATURE_ENGINEERING_ABLATION.csv and ROBUSTNESS_SUMMARY.csv after running the updated Colab controller. Do not infer improvements from the presence of these experiments; use the measured results.
 
-The dashboard's Model Monitoring page provides on-demand feature and prediction drift screening. It does not claim live production accuracy monitoring without labeled outcomes or persisted history.
+The dashboard's Model Monitoring page provides on-demand feature and prediction drift screening; scheduled monitoring, persisted historical snapshots and alerts are not implemented. Live Prediction Stream replays a selected dataset/CSV every two seconds to demonstrate continuous inference, but it is not connected to Kafka, IoT devices or a production event broker. Performance Lab values are local microbenchmarks rather than cloud capacity or SLA guarantees. Team members and their contributions must be verified and recorded in TEAM_CONTRIBUTIONS.md before submission.
 
 ## 8. References
 
