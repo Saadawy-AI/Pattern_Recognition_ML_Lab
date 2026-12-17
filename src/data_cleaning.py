@@ -23,14 +23,16 @@ def clean_feature_frame(
     frame: pd.DataFrame,
     expected_features: list[str],
     *,
-    drop_duplicates: bool = True,
+    drop_duplicates: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """Return a cleaned feature table, per-column audit and summary.
 
     Text-to-number failures, missing values, infinities and domain-invalid
     values are imputed using a batch median/mode or a documented fallback.
     Binary indicators are restricted to 0/1. Complete soil and wilderness
-    one-hot groups are repaired to one active category per row.
+    one-hot groups are repaired to one active category per row. Exact duplicate
+    rows are preserved by default because repeated observations may be valid
+    prediction events; pass drop_duplicates=True to remove them intentionally.
     """
     if not isinstance(frame, pd.DataFrame):
         raise TypeError("Input must be a pandas DataFrame.")

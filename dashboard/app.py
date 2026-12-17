@@ -797,11 +797,12 @@ elif page == "Data Quality Studio":
         st.error("The selected model bundle is unavailable.")
     else:
         expected = load_bundle(str(schema_path))["feature_names"]
+        remove_duplicates = st.checkbox("Remove exact duplicate feature rows", value=False, help="Disabled by default to preserve legitimate repeated observations.")
         uploaded = st.file_uploader("Upload a CSV for data-quality checks", type=["csv"], key="quality_studio_csv")
         if uploaded is not None:
             try:
                 raw = pd.read_csv(uploaded)
-                cleaned, audit, summary = clean_feature_frame(raw, expected)
+                cleaned, audit, summary = clean_feature_frame(raw, expected, drop_duplicates=remove_duplicates)
                 a, b, c, d = st.columns(4)
                 a.metric("Input rows", f"{summary['rows_before']:,}")
                 b.metric("Clean rows", f"{summary['rows_after']:,}")

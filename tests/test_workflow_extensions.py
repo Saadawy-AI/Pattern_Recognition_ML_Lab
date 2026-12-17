@@ -48,10 +48,17 @@ class WorkflowExtensionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             clean_feature_frame(pd.DataFrame({"Aspect": [1]}), self.features)
 
-    def test_cleaner_can_drop_duplicates(self):
+    def test_cleaner_preserves_duplicates_by_default(self):
         row = {"Aspect": 30, "Slope": 5, "Wilderness_Area_0": 1,
                "Wilderness_Area_1": 0, "Soil_Type_0": 1, "Soil_Type_1": 0}
         clean, _, summary = clean_feature_frame(pd.DataFrame([row, row]), self.features)
+        self.assertEqual(len(clean), 2)
+        self.assertEqual(summary["duplicates_removed"], 0)
+
+    def test_cleaner_can_drop_duplicates(self):
+        row = {"Aspect": 30, "Slope": 5, "Wilderness_Area_0": 1,
+               "Wilderness_Area_1": 0, "Soil_Type_0": 1, "Soil_Type_1": 0}
+        clean, _, summary = clean_feature_frame(pd.DataFrame([row, row]), self.features, drop_duplicates=True)
         self.assertEqual(len(clean), 1)
         self.assertEqual(summary["duplicates_removed"], 1)
 
