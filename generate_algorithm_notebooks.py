@@ -807,6 +807,6 @@ if controller_path.exists():
     print("Updated master Colab controller overview.")
 print("All seven algorithm notebooks rebuilt.")
 
-# Re-apply the documented 24-stage lifecycle after regenerating core experiments.
+# Apply the cleaned lifecycle map, data audit, EDA and baseline cells after rebuilding core experiments.
 import runpy
-runpy.run_path(str(ROOT / "enrich_algorithm_notebooks.py"))
+runpy.run_path(str(ROOT / "improve_notebook_cells.py"))

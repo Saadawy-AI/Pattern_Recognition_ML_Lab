@@ -27,7 +27,9 @@ Leakage prevention: regression excludes Elevation and Cover_Type from predictors
 - artifacts/metrics/ — measured benchmark and experiment metrics.
 - dashboard/app.py and streamlit_app.py — Streamlit application and cloud entry point.
 - src/ — reusable feature engineering, imbalance handling, automated data cleaning, monitoring, XAI, model advisor, anomaly detection, streaming inference, performance benchmarking and multi-family experiment utilities.
-- generate_algorithm_notebooks.py — reproducibly generates the seven comprehensive algorithm notebooks.
+- generate_algorithm_notebooks.py — reproducibly generates the seven algorithm notebooks.
+- improve_notebook_cells.py — applies the shared lifecycle map, data-quality audit, EDA and task-appropriate baseline cells.
+- run_notebook_smoke.py — executes all seven notebooks in reduced smoke mode and stores executed copies in an ignored output folder.
 - CONTRIBUTING.md and TEAM_CONTRIBUTIONS.md — team workflow and a truthful contribution-record template.
 - tests/ — unit, structure and Streamlit smoke tests.
 - reports/ — report template, execution log and submission checklist.
@@ -43,7 +45,9 @@ Leakage prevention: regression excludes Elevation and Cover_Type from predictors
 
 The six supervised algorithm notebooks compare multiple estimator families and parameter settings using five-fold cross-validation on training data only. Each family is selected using an independent validation slice; the final model is evaluated on a separate held-out test slice. K-Means compares several clustering implementations and cluster-count settings using held-out silhouette validation because clustering has no supervised labels.
 
-Use the `generate_algorithm_notebooks.py` script to regenerate the seven algorithm notebooks. Set `FORESTIQ_NOTEBOOK_SMOKE=1` only for a reduced local smoke run; it uses fewer samples, two CV folds and one parameter draw, and writes to `artifacts_smoke/`. Do not use smoke outputs as final experimental results. The full notebooks default to five-fold CV and write to `artifacts/`.
+Each algorithm notebook starts with a compact 24-stage lifecycle map, followed by the actual algorithm-specific experiment cells. Redundant per-notebook package installation and duplicate placeholder lifecycle cells have been removed. The data setup includes executable quality checks and EDA; each task has a measured dummy baseline before tuned model selection. Data integration is explicitly documented as not applicable to the current single-source dataset, while production deployment and monitoring are documented as operational responsibilities rather than falsely simulated.
+
+Use the `generate_algorithm_notebooks.py` script to regenerate the seven algorithm notebooks. The generator automatically applies the cleaned lifecycle and diagnostic cells. Run `python run_notebook_smoke.py` for a reduced local execution check; it sets `FORESTIQ_NOTEBOOK_SMOKE=1` automatically. It uses fewer samples, two CV folds and one parameter draw, and writes to `artifacts_smoke/`. Do not use smoke outputs as final experimental results. The full notebooks default to five-fold CV and write to `artifacts/`.
 
 Never replace reported values with estimates; use the metrics exported by a completed full run of the notebooks.
 

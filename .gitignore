@@ -1,4 +1,3 @@
-
 # Python
 __pycache__/
 *.py[cod]
@@ -11,6 +10,7 @@ venv/
 .ipynb_checkpoints/
 colab_execution/
 notebook_smoke_outputs/
+notebook_lifecycle_smoke/
 artifacts_smoke/
 *_smoke.ipynb
 

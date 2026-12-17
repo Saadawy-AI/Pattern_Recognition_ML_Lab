@@ -53,16 +53,18 @@ class ProjectStructureTests(unittest.TestCase):
         aggregate=next(i for i,s in enumerate(sources) if "all_metrics = pd.concat" in s)
         summary=next(i for i,s in enumerate(sources) if "summary_lines =" in s)
         self.assertLessEqual(aggregate, summary)
-    def test_notebook_installers_pin_sklearn(self):
-        installer_count=0
+    def test_notebook_dependencies_are_installed_once_by_colab_controller(self):
+        controller=json.loads((ROOT/"00_Colab_Run_All.ipynb").read_text(encoding="utf-8"))
+        controller_source="\n".join("".join(c.get("source",[])) for c in controller["cells"] if c["cell_type"]=="code")
+        requirements=(ROOT/"requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("pip', 'install'", controller_source)
+        self.assertIn("requirements.txt", controller_source)
+        self.assertIn("scikit-learn==1.6.1", requirements)
         for path in (ROOT/"notebooks").glob("*.ipynb"):
-            nb=json.loads(path.read_text(encoding="utf-8"))
-            source="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
-            pip_lines=[line for line in source.splitlines() if "%pip" in line and "scikit-learn" in line]
-            for line in pip_lines:
-                installer_count += 1
-                self.assertIn("scikit-learn==1.6.1", line)
-        self.assertGreaterEqual(installer_count, 1)
+            notebook=json.loads(path.read_text(encoding="utf-8"))
+            source="\n".join("".join(c.get("source",[])) for c in notebook["cells"] if c["cell_type"]=="code")
+            self.assertNotIn("%pip", source, path.name)
+
     def test_colab_controller_runs_advanced_experiments(self):
         nb=json.loads((ROOT/"00_Colab_Run_All.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
