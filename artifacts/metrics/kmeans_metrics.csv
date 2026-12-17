@@ -1,0 +1,2 @@
+algorithm,task,rows,n_clusters,inertia,silhouette,davies_bouldin,calinski_harabasz,fit_seconds
+K-Means,clustering,150000,8,6395714.786918751,0.13906227152612138,2.436391112989013,692.6324497759649,5.261106717000075

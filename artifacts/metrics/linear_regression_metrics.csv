@@ -1,0 +1,2 @@
+algorithm,task,train_rows,validation_rows,test_rows,MAE,MSE,RMSE,R2,baseline_fit_seconds,cv_rmse,tuning_seconds,prediction_seconds,best_params
+Linear Regression + Ridge tuning,regression,406708,87152,87152,104.73788396058866,17184.63078028055,131.09016278989262,0.7789623318669964,0.9385061290000749,130.4909095915822,20.79567341799998,0.02030964799996582,"{""model__alpha"": 4.676478725076045, ""select"": ""passthrough""}"

@@ -1,0 +1,657 @@
+from pathlib import Path
+import sys
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import json
+import os
+import time
+import joblib
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+from sklearn.datasets import fetch_covtype
+from src.data_validation import validate_feature_frame
+from src.monitoring import feature_drift_report, categorical_prediction_drift, numeric_prediction_drift
+from src.explainability import permutation_importance_report, shap_local_explanation, local_perturbation_explanation
+from src.model_advisor import rank_classification_models
+from src.anomaly_detection import detect_anomalies
+
+ARTIFACTS = ROOT / "artifacts"
+METRICS_DIR = ARTIFACTS / "metrics"
+MODELS_DIR = ARTIFACTS / "models"
+DATA_CACHE = ROOT / "data" / "cache"
+
+st.set_page_config(page_title="ForestIQ | Pattern Recognition Lab", page_icon="🌲", layout="wide", initial_sidebar_state="expanded")
+
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--pine:#173f35;--forest:#246b52;--leaf:#3f8f68;--mint:#dcefe4;--gold:#d5a84f;--ink:#1d3029;--muted:#718078;--line:#e3ebe5;--paper:#ffffff}
+html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
+.stApp{background:radial-gradient(ellipse at 8% 0%,#edf5ed 0%,transparent 38%),linear-gradient(145deg,#f5f7f1 0%,#f8faf7 55%,#edf3ec 100%);color:var(--ink)}
+.block-container{padding-top:1.45rem;padding-bottom:2.8rem;max-width:1500px}
+[data-testid="stSidebar"]{background:linear-gradient(180deg,#142f29 0%,#1c4939 58%,#245a43 100%)}
+[data-testid="stSidebar"] *{color:#edf7ef!important}
+[data-testid="stSidebar"] hr{border-color:#426a55}
+[data-testid="stSidebar"] [data-testid="stRadio"] label{padding:5px 8px;border-radius:9px}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover{background:rgba(220,239,228,.12)}
+[data-testid="stMetric"]{background:var(--paper);border:1px solid var(--line);padding:18px 19px;border-radius:17px;box-shadow:0 8px 25px rgba(30,65,46,.06)}
+[data-testid="stMetricLabel"]{color:var(--muted)!important;font-weight:600}
+[data-testid="stMetricValue"]{color:var(--pine)!important;font-family:'Space Grotesk',sans-serif}
+.stButton>button,.stDownloadButton>button{border:0;border-radius:11px;font-weight:700;background:linear-gradient(105deg,#246b52,#3f8f68);color:white;padding:.58rem 1.1rem;box-shadow:0 5px 14px rgba(36,107,82,.17)}
+.stButton>button:hover,.stDownloadButton>button:hover{color:white;border:0;filter:brightness(1.07);box-shadow:0 7px 18px rgba(36,107,82,.23)}
+.stButton>button:focus,.stDownloadButton>button:focus{outline:2px solid #d5a84f}
+div[data-testid="stFileUploader"]{background:#fff;border:1px dashed #a9c5b1;border-radius:15px;padding:12px}
+div[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif!important;color:var(--pine)}
+.hero{padding:32px 36px;border-radius:24px;color:white;background:linear-gradient(112deg,#173f35 0%,#246b52 58%,#58936b 100%);box-shadow:0 17px 42px rgba(23,63,53,.18);margin:0 0 23px 0;border:1px solid rgba(255,255,255,.12)}
+.hero h1{color:#fff!important;font-size:2.3rem;margin:0;letter-spacing:-1px}
+.hero p{color:#e0eee4;font-size:1rem;margin:.6rem 0 0 0;max-width:760px;line-height:1.65}
+.eyebrow{color:#f0d28d;text-transform:uppercase;letter-spacing:2px;font-size:.72rem;font-weight:800;margin-bottom:10px}
+.kicker{color:#347b58;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.7px;margin-bottom:4px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 8px 25px rgba(30,65,46,.045)}
+.panel h3{margin-top:0;color:var(--pine)}
+.muted{color:var(--muted);font-size:.88rem}
+.pill{display:inline-block;padding:6px 11px;border-radius:30px;background:#e3f1e5;color:#205c43;font-size:.75rem;font-weight:800;margin-right:6px;border:1px solid #cfe5d3}
+.stAlert{border-radius:13px}
+footer{visibility:hidden}
+</style>
+""", unsafe_allow_html=True)
+
+@st.cache_data(show_spinner=False)
+def load_forest_dataset():
+    # Lightweight deterministic data keeps UI smoke tests offline and reproducible.
+    if os.environ.get("FORESTIQ_SMOKE_TEST") == "1":
+        bundle = joblib.load(MODELS_DIR / "decision_tree.joblib")
+        feature_names = bundle["feature_names"]
+        rng = np.random.default_rng(42)
+        frame = pd.DataFrame(rng.normal(size=(512, len(feature_names))), columns=feature_names)
+        for name in feature_names:
+            if name.startswith(("Wilderness_Area_", "Soil_Type_")):
+                frame[name] = rng.integers(0, 2, size=len(frame))
+        frame.insert(0, "Elevation", rng.integers(1800, 4000, size=len(frame)))
+        frame["Cover_Type"] = rng.integers(1, 8, size=len(frame))
+        return frame
+
+    DATA_CACHE.mkdir(parents=True, exist_ok=True)
+    # A short retry handles two local Streamlit workers starting the first download together.
+    for attempt in range(3):
+        try:
+            bunch = fetch_covtype(data_home=str(DATA_CACHE), download_if_missing=True, as_frame=True)
+            break
+        except FileExistsError:
+            if attempt == 2:
+                raise
+            time.sleep(1)
+    frame = bunch.data.copy()
+    frame["Cover_Type"] = bunch.target.astype(int)
+    return frame
+
+@st.cache_data
+def load_metrics():
+    consolidated = METRICS_DIR / "ALL_MODEL_METRICS.csv"
+    if consolidated.exists():
+        return pd.read_csv(consolidated)
+    files = sorted(p for p in METRICS_DIR.glob("*.csv") if p.name != "ALL_MODEL_METRICS.csv") if METRICS_DIR.exists() else []
+    frames = []
+    for p in files:
+        try:
+            frames.append(pd.read_csv(p))
+        except Exception:
+            pass
+    return pd.concat(frames, ignore_index=True, sort=False) if frames else pd.DataFrame()
+
+@st.cache_resource
+def load_bundle(path):
+    return joblib.load(path)
+
+def section(kicker, title, subtitle=""):
+    st.markdown(f"<div class='kicker'>{kicker}</div>", unsafe_allow_html=True)
+    st.title(title)
+    if subtitle:
+        st.markdown(f"<p class='muted'>{subtitle}</p>", unsafe_allow_html=True)
+
+def chart_style(fig, height=380):
+    fig.update_layout(height=height, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="DM Sans",color="#334155"), margin=dict(l=15,r=15,t=55,b=20),
+        legend_title_text="", xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#edf1f7"))
+    return fig
+
+def task_metrics(task):
+    if metrics.empty or "task" not in metrics:
+        return pd.DataFrame()
+    return metrics[metrics["task"].astype(str).str.lower()==task].copy()
+
+metrics = load_metrics()
+if not metrics.empty:
+    metrics.columns = [str(c).strip() for c in metrics.columns]
+
+with st.sidebar:
+    st.markdown("<div style='font-family:Space Grotesk;font-size:1.45rem;font-weight:800'>🌲 Forest<span style='color:#5eead4'>IQ</span></div>", unsafe_allow_html=True)
+    st.caption("PATTERN RECOGNITION LAB")
+    st.markdown("---")
+    page = st.radio("WORKSPACE", ["Overview","Dataset Explorer","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Clustering Studio","Experiment Monitor","Model Monitoring"])
+    st.markdown("---")
+    st.markdown("**DATASET**")
+    st.caption("UCI Forest CoverType · Auto-loaded")
+    st.caption("581,012 rows · 54 predictors · 7 classes")
+    st.caption("No manual dataset upload required")
+    count = len(list(MODELS_DIR.glob("*.joblib"))) if MODELS_DIR.exists() else 0
+    st.markdown("---")
+    st.caption(f"🧠 {count}/7 trained model artifacts")
+    st.caption("ForestIQ · Interactive ML workspace")
+
+if page == "Overview":
+    st.markdown("""
+    <div class="hero">
+      <div class="eyebrow">Machine Learning · Benchmarking · Analytics</div>
+      <h1>ForestIQ Pattern Recognition Lab</h1>
+      <p>Explore terrain data, compare machine-learning algorithms, inspect experiments,
+      and generate predictions through one unified interactive workspace.</p>
+      <div style="margin-top:17px"><span class="pill">Regression</span><span class="pill">Classification</span><span class="pill">Clustering</span></div>
+    </div>""", unsafe_allow_html=True)
+    a,b,c,d=st.columns(4)
+    a.metric("Dataset records","581,012")
+    b.metric("Input predictors","54")
+    c.metric("Cover classes","7")
+    d.metric("Algorithms benchmarked","7")
+    left,right=st.columns([1.15,.85],gap="large")
+    with left:
+        st.markdown("""<div class="panel"><h3>🌿 Three machine-learning perspectives</h3>
+        <p><b>Regression</b> estimates Elevation from terrain and wilderness features.</p>
+        <p><b>Classification</b> predicts one of seven forest-cover types using five algorithms.</p>
+        <p><b>Clustering</b> discovers structure in feature space using K-Means without target labels.</p>
+        <p class="muted">The official dataset is downloaded automatically on first use and cached locally.</p></div>""",unsafe_allow_html=True)
+    with right:
+        st.markdown("""<div class="panel"><h3>🏆 Benchmark highlights</h3>
+        <div style="font-size:2rem;font-weight:800;color:#246b52">89.70%</div><b>Decision Tree accuracy</b>
+        <hr><div style="font-size:2rem;font-weight:800;color:#b88732">0.779</div><b>Regression R²</b></div>""",unsafe_allow_html=True)
+    cls=task_metrics("classification")
+    if not cls.empty:
+        fig=px.bar(cls.sort_values("f1_macro"),x="f1_macro",y="algorithm",orientation="h",color="f1_macro",
+            color_continuous_scale=["#dcefe4","#246b52"],text=cls.sort_values("f1_macro")["f1_macro"].map(lambda x:f"{x:.1%}"),
+            title="Classification benchmark · Macro F1")
+        fig.update_layout(coloraxis_showscale=False,xaxis_tickformat=".0%")
+        st.plotly_chart(chart_style(fig,350),use_container_width=True)
+    st.info("Evaluation uses task-appropriate metrics. K-Means is assessed with unsupervised clustering measures, not classification accuracy.")
+
+elif page == "Dataset Explorer":
+    section("DATA WORKSPACE","Dataset Explorer","The Forest CoverType dataset loads automatically. No upload is needed.")
+    try:
+        with st.spinner("Loading Forest CoverType dataset. First use downloads and caches the official data..."):
+            df=load_forest_dataset()
+        a,b,c,d=st.columns(4)
+        a.metric("Observations",f"{len(df):,}")
+        b.metric("Columns",f"{len(df.columns):,}")
+        c.metric("Predictors","54")
+        d.metric("Missing values",f"{int(df.isna().sum().sum()):,}")
+        st.success("Dataset ready · Cached locally for future launches.")
+        st.dataframe(df.head(100),use_container_width=True)
+        numeric=df.select_dtypes(include=np.number).columns.tolist()
+        l,r=st.columns(2)
+        with l:
+            feature=st.selectbox("Feature distribution",numeric,index=0)
+            fig=px.histogram(df.sample(min(30000,len(df)),random_state=42),x=feature,nbins=45,color_discrete_sequence=["#3f8f68"])
+            st.plotly_chart(chart_style(fig),use_container_width=True)
+        with r:
+            defaults=[x for x in ["Elevation","Aspect","Slope","Horizontal_Distance_To_Hydrology","Horizontal_Distance_To_Roadways","Horizontal_Distance_To_Fire_Points","Cover_Type"] if x in numeric]
+            chosen=st.multiselect("Correlation features",numeric,default=defaults)
+            if len(chosen)>=2:
+                corr=df[chosen].sample(min(50000,len(df)),random_state=42).corr()
+                fig=px.imshow(corr,text_auto=".2f",color_continuous_scale="RdBu_r",zmin=-1,zmax=1)
+                st.plotly_chart(chart_style(fig),use_container_width=True)
+        counts=df["Cover_Type"].value_counts().sort_index().rename_axis("Cover Type").reset_index(name="Observations")
+        fig=px.bar(counts,x="Cover Type",y="Observations",color="Cover Type",text_auto=",",title="Seven forest-cover classes")
+        st.plotly_chart(chart_style(fig,330),use_container_width=True)
+        st.download_button("⬇ Download dataset CSV",df.to_csv(index=False),"covtype_dataset.csv","text/csv")
+    except Exception as e:
+        st.error(f"Dataset could not be loaded: {e}")
+        st.info("Check internet access for the first download. The downloaded dataset is cached under data/cache.")
+
+elif page == "Model Arena":
+    section("PERFORMANCE","Model Arena","Compare models using metrics designed for each learning task.")
+    if metrics.empty:
+        st.warning("No metrics file found in artifacts/metrics.")
+    else:
+        label=st.segmented_control("Select task",["Classification","Regression","Clustering"],default="Classification")
+        key={"Classification":"classification","Regression":"regression","Clustering":"clustering"}[label]
+        view=task_metrics(key)
+        if view.empty:
+            st.info("No results for this task.")
+        elif key=="classification":
+            sort=st.selectbox("Rank by",["f1_macro","accuracy","precision_macro","recall_macro","cv_f1_macro"])
+            view=view.sort_values(sort,ascending=False)
+            best=view.iloc[0]
+            a,b,c,d=st.columns(4)
+            a.metric("Top model",best["algorithm"])
+            b.metric("Accuracy",f"{best['accuracy']:.2%}")
+            c.metric("Macro F1",f"{best['f1_macro']:.2%}")
+            d.metric("CV Macro F1",f"{best['cv_f1_macro']:.2%}")
+            fig=px.bar(view.sort_values(sort),x=sort,y="algorithm",orientation="h",color="algorithm",text=sort,title=f"Classification ranking · {sort}")
+            fig.update_traces(texttemplate="%{text:.3f}",textposition="outside")
+            st.plotly_chart(chart_style(fig,420),use_container_width=True)
+            cols=[x for x in ["algorithm","accuracy","precision_macro","recall_macro","f1_macro","validation_f1_macro","cv_f1_macro","train_rows","test_rows"] if x in view]
+            st.dataframe(view[cols],use_container_width=True)
+        elif key=="regression":
+            row=view.iloc[0]
+            a,b,c=st.columns(3)
+            a.metric("R²",f"{row['R2']:.3f}")
+            b.metric("RMSE",f"{row['RMSE']:.2f}")
+            c.metric("MAE",f"{row['MAE']:.2f}")
+            fig=px.bar(pd.DataFrame({"Metric":["MAE","RMSE"],"Value":[row["MAE"],row["RMSE"]]}),x="Metric",y="Value",color="Metric",text_auto=".2f")
+            st.plotly_chart(chart_style(fig,320),use_container_width=True)
+            st.dataframe(view,use_container_width=True)
+        else:
+            row=view.iloc[0]
+            a,b,c,d=st.columns(4)
+            a.metric("Clusters",int(row["n_clusters"]))
+            b.metric("Silhouette",f"{row['silhouette']:.3f}")
+            c.metric("Davies–Bouldin",f"{row['davies_bouldin']:.3f}")
+            d.metric("Fit time",f"{row['fit_seconds']:.2f}s")
+            st.dataframe(view,use_container_width=True)
+            st.caption("Silhouette: higher is better. Davies–Bouldin: lower is better. Current metrics are calculated on the clustering training sample.")
+        st.download_button("⬇ Export task metrics",view.to_csv(index=False),f"{key}_metrics.csv","text/csv")
+
+
+elif page == "Model Advisor":
+    section("DECISION SUPPORT", "Model Advisor", "Automatically rank trained classifiers using the benchmark's recorded validation, cross-validation and held-out metrics.")
+    if metrics.empty:
+        st.warning("No benchmark metrics are available. Run the Colab controller and add the generated metrics first.")
+    else:
+        objective = st.selectbox("What matters most?", ["Balanced performance", "Prioritize minority classes", "Prioritize overall accuracy"])
+        ranking = rank_classification_models(metrics, objective=objective)
+        if ranking.empty:
+            st.info("No classification benchmark rows were found.")
+        else:
+            best = ranking.iloc[0]
+            a, b, c = st.columns(3)
+            a.metric("Recommended model", str(best["algorithm"]))
+            b.metric("Recommendation score", f"{best['recommendation_score']:.1%}")
+            c.metric("Macro F1", f"{float(best.get('f1_macro', float('nan'))):.1%}")
+            st.success(f"Recommendation: **{best['algorithm']}** for the selected objective. This is computed from saved benchmark metrics, not from a new training run.")
+            chart = px.bar(ranking.sort_values("recommendation_score"), x="recommendation_score", y="algorithm", orientation="h", color="recommendation_score", text="recommendation_score", title=f"Classifier ranking · {objective}", color_continuous_scale=["#dcefe4", "#246b52"])
+            chart.update_traces(texttemplate="%{text:.1%}", textposition="outside")
+            chart.update_layout(coloraxis_showscale=False, xaxis_tickformat=".0%")
+            st.plotly_chart(chart_style(chart, 380), use_container_width=True)
+            display = [name for name in ["rank", "algorithm", "recommendation_score", "accuracy", "precision_macro", "recall_macro", "f1_macro", "validation_f1_macro", "cv_f1_macro", "train_rows"] if name in ranking.columns]
+            st.dataframe(ranking[display], use_container_width=True)
+            st.caption("The score is a transparent weighted ranking of existing benchmark metrics. It is not a meta-model and does not guarantee the same ranking on a different dataset.")
+            st.download_button("⬇ Download recommendation ranking", ranking.to_csv(index=False), "model_recommendations.csv", "text/csv")
+
+elif page == "Explainability & Importance":
+    section("MODEL TRANSPARENCY", "Explainability & Feature Importance", "Measure global feature importance on labeled evaluation data and explain an individual prediction.")
+    model_choices = {
+        "Decision Tree": ("decision_tree.joblib", "classification", "Cover_Type"),
+        "Logistic Regression": ("logistic_regression.joblib", "classification", "Cover_Type"),
+        "Linear SVM": ("svm.joblib", "classification", "Cover_Type"),
+        "KNN": ("knn.joblib", "classification", "Cover_Type"),
+        "Gaussian Naive Bayes": ("naive_bayes.joblib", "classification", "Cover_Type"),
+        "Linear Regression": ("linear_regression.joblib", "regression", "Elevation"),
+    }
+    available = {name: values for name, values in model_choices.items() if (MODELS_DIR / values[0]).exists()}
+    if not available:
+        st.error("No model bundles are available.")
+    else:
+        selected = st.selectbox("Model to explain", list(available), key="explain_model")
+        filename, task, target_name = available[selected]
+        bundle = load_bundle(str(MODELS_DIR / filename))
+        features = bundle["feature_names"]
+        try:
+            with st.spinner("Loading labeled evaluation data..."):
+                dataset = load_forest_dataset()
+            sample_size = min(700, len(dataset))
+            evaluation = dataset.sample(n=sample_size, random_state=42)
+            X_eval = validate_feature_frame(evaluation, features)
+            y_eval = evaluation[target_name].astype(int if task == "classification" else float)
+            st.caption(f"Evaluation sample: {len(X_eval):,} rows · {len(features)} features · target: {target_name}. Permutation importance uses true target labels.")
+            st.subheader("Global feature importance")
+            repeats = st.select_slider("Permutation repeats", options=[2, 3, 5], value=3)
+            if st.button("Calculate permutation importance", type="primary"):
+                with st.spinner("Permuting features and measuring the change in model score..."):
+                    importance = permutation_importance_report(bundle["model"], X_eval, y_eval, task=task, n_repeats=int(repeats), random_state=42)
+                st.session_state["forestiq_importance"] = importance
+                st.session_state["forestiq_importance_model"] = selected
+            importance = st.session_state.get("forestiq_importance")
+            if importance is not None and st.session_state.get("forestiq_importance_model") == selected:
+                top = importance.head(20).sort_values("importance_mean")
+                chart = px.bar(top, x="importance_mean", y="feature", orientation="h", error_x="importance_std", title="Top 20 permutation importances", color="importance_mean", color_continuous_scale=["#dcefe4", "#246b52"])
+                chart.update_layout(coloraxis_showscale=False)
+                st.plotly_chart(chart_style(chart, 520), use_container_width=True)
+                st.dataframe(importance, use_container_width=True)
+                st.download_button("⬇ Download feature importance", importance.to_csv(index=False), f"{selected.lower().replace(' ', '_')}_feature_importance.csv", "text/csv")
+
+            st.divider()
+            st.subheader("Local explanation for one prediction")
+            row_index = st.slider("Choose evaluation row", 0, len(X_eval) - 1, 0, key="shap_row")
+            row = X_eval.iloc[[row_index]]
+            background = X_eval.drop(index=X_eval.index[row_index]).sample(n=min(30, max(1, len(X_eval) - 1)), random_state=7)
+            predicted = bundle["model"].predict(row)[0]
+            st.metric("Model prediction", str(predicted))
+            left, right = st.columns(2)
+            with left:
+                if st.button("Generate SHAP explanation"):
+                    try:
+                        with st.spinner("Calculating model-agnostic SHAP values..."):
+                            shap_report, predicted_label, target_label = shap_local_explanation(bundle["model"], background, row)
+                        st.session_state["forestiq_shap"] = shap_report
+                        st.session_state["forestiq_shap_model"] = selected
+                        st.session_state["forestiq_shap_target"] = target_label
+                        st.success(f"SHAP explanation calculated for {target_label}: {predicted_label}.")
+                    except ImportError as exc:
+                        st.warning(str(exc))
+                    except Exception as exc:
+                        st.error(f"SHAP explanation failed: {exc}")
+            with right:
+                if st.button("Generate quick sensitivity explanation"):
+                    sensitivity = local_perturbation_explanation(bundle["model"], background, row)
+                    st.session_state["forestiq_sensitivity"] = sensitivity
+                    st.session_state["forestiq_sensitivity_model"] = selected
+
+            shap_report = st.session_state.get("forestiq_shap")
+            if shap_report is not None and st.session_state.get("forestiq_shap_model") == selected:
+                st.caption("SHAP values show feature contributions relative to the selected background sample. For multiclass outputs, the explained output is the predicted class probability.")
+                chart = px.bar(shap_report.head(20).sort_values("shap_value"), x="shap_value", y="feature", orientation="h", title="SHAP contribution for the selected prediction", color="shap_value", color_continuous_scale=["#c65b54", "#dcefe4", "#246b52"])
+                st.plotly_chart(chart_style(chart, 520), use_container_width=True)
+                st.dataframe(shap_report, use_container_width=True)
+                st.download_button("⬇ Download SHAP values", shap_report.to_csv(index=False), "local_shap_explanation.csv", "text/csv")
+
+            sensitivity = st.session_state.get("forestiq_sensitivity")
+            if sensitivity is not None and st.session_state.get("forestiq_sensitivity_model") == selected:
+                st.caption("Sensitivity analysis: each feature is replaced individually with its reference median/mode. This is not an additive explanation and correlated features can affect interpretation.")
+                chart = px.bar(sensitivity.head(20).sort_values("score_change_when_replaced"), x="score_change_when_replaced", y="feature", orientation="h", title="Change in model output after replacing one feature")
+                st.plotly_chart(chart_style(chart, 500), use_container_width=True)
+                st.dataframe(sensitivity, use_container_width=True)
+        except Exception as exc:
+            st.error(f"Explainability workspace failed: {exc}")
+
+elif page == "Anomaly Detection":
+    section("UNSUPERVISED QUALITY CHECK", "Anomaly Detection", "Find unusual terrain observations using a reference-trained Isolation Forest.")
+    st.caption("The detector is fitted only on the reference population. The uploaded/current batch is scored afterward and is not used to redefine normal behavior.")
+    path = MODELS_DIR / "decision_tree.joblib"
+    if not path.exists():
+        st.error("The model bundle is missing, so the canonical 54-feature schema is unavailable.")
+    else:
+        feature_names = load_bundle(str(path))["feature_names"]
+        contamination = st.slider("Expected anomaly fraction", min_value=0.005, max_value=0.10, value=0.02, step=0.005, format="%.3f")
+        source = st.radio("Current batch", ["Built-in demonstration sample", "Upload CSV"], horizontal=True, key="anomaly_source")
+        try:
+            with st.spinner("Loading the reference terrain population..."):
+                data = load_forest_dataset()
+            reference_count = min(10000, max(1, int(len(data) * 0.70)))
+            reference_source = data.sample(n=reference_count, random_state=42)
+            current_pool = data.drop(index=reference_source.index)
+            reference = validate_feature_frame(reference_source, feature_names)
+            current = None
+            if source == "Upload CSV":
+                upload = st.file_uploader("Upload a numeric CSV with the 54 model feature columns", type=["csv"], key="anomaly_csv")
+                if upload is not None:
+                    current = validate_feature_frame(pd.read_csv(upload), feature_names)
+                    if len(current) > 50000:
+                        raise ValueError("Anomaly detection uploads are limited to 50,000 rows.")
+                    st.success(f"Validated {len(current):,} candidate observations.")
+                else:
+                    st.info("Upload a feature CSV to start anomaly detection.")
+            else:
+                if current_pool.empty:
+                    raise ValueError("Not enough rows to create a separate current batch.")
+                current = current_pool.sample(n=min(2000, len(current_pool)), random_state=2026)[feature_names].copy()
+                st.caption("A disjoint held-out sample is scored against the reference population.")
+
+            if current is not None and st.button("Detect unusual observations", type="primary"):
+                with st.spinner("Fitting Isolation Forest on the reference sample and scoring the current batch..."):
+                    results, detector = detect_anomalies(reference, current, contamination=float(contamination), random_state=42)
+                anomaly_count = int((results["anomaly_label"] == -1).sum())
+                a, b, c = st.columns(3)
+                a.metric("Rows scored", f"{len(results):,}")
+                b.metric("Potential anomalies", f"{anomaly_count:,}")
+                c.metric("Anomaly share", f"{anomaly_count / len(results):.1%}")
+                counts = results["anomaly_status"].value_counts().rename_axis("Status").reset_index(name="Rows")
+                chart = px.bar(counts, x="Status", y="Rows", color="Status", text="Rows", title="Normal vs unusual observations", color_discrete_map={"Normal": "#3f8f68", "Anomaly": "#c65b54"})
+                st.plotly_chart(chart_style(chart, 330), use_container_width=True)
+                st.subheader("Highest anomaly scores")
+                st.dataframe(results.head(100), use_container_width=True)
+                st.download_button("⬇ Download anomaly report", results.to_csv(index=False), "forest_anomaly_report.csv", "text/csv")
+                st.info("Isolation Forest flags statistical outliers relative to this reference sample. An anomaly is not automatically an incorrect record or a harmful event; review it in context.")
+        except Exception as exc:
+            st.error(f"Anomaly detection failed: {exc}")
+
+elif page == "Algorithm Guide":
+    section("LEARN THE MODELS","Algorithm Guide","A concise guide to the seven algorithms used in the experiments.")
+    guide={
+      "Linear Regression + Ridge":("Regression","Estimates Elevation as a continuous value. Ridge regularization controls coefficient magnitude.","MAE · RMSE · R²","Linear Regression + Ridge tuning"),
+      "Logistic Regression":("Classification","Linear probabilistic classifier for the seven cover classes.","Accuracy · Macro F1","Logistic Regression"),
+      "Linear SVM":("Classification","Learns a maximum-margin linear decision boundary; trained on a stratified subset.","Accuracy · Macro F1","Linear SVM"),
+      "KNN":("Classification","Predicts from nearby training observations. Feature scaling is important.","Accuracy · Macro F1","KNN"),
+      "Gaussian Naive Bayes":("Classification","Uses Gaussian likelihoods with a conditional-independence assumption.","Accuracy · Macro F1","Gaussian Naive Bayes"),
+      "Decision Tree":("Classification","Learns nonlinear, feature-based decision rules.","Accuracy · Macro F1","Decision Tree"),
+      "K-Means":("Clustering","Partitions observations into centroid-based groups without using class labels.","Silhouette · Davies–Bouldin","K-Means")
+    }
+    for name,(task,desc,ev,metric_name) in guide.items():
+        with st.expander(f"{name} · {task}",expanded=name=="Decision Tree"):
+            st.write(desc)
+            st.caption(f"Evaluation: {ev}")
+            if not metrics.empty and "algorithm" in metrics:
+                rows=metrics[metrics["algorithm"].astype(str).eq(metric_name)]
+                if not rows.empty:
+                    st.dataframe(rows,use_container_width=True)
+
+elif page == "Prediction Studio":
+    section("INFERENCE WORKSPACE","Prediction Studio","Run single/batch predictions from a reproducible dataset sample or an uploaded feature CSV.")
+    model_map={
+      "Elevation · Linear Regression":("linear_regression.joblib","Regression"),
+      "Cover Type · Decision Tree":("decision_tree.joblib","Classification"),
+      "Cover Type · Logistic Regression":("logistic_regression.joblib","Classification"),
+      "Cover Type · Linear SVM":("svm.joblib","Classification"),
+      "Cover Type · KNN":("knn.joblib","Classification"),
+      "Cover Type · Gaussian Naive Bayes":("naive_bayes.joblib","Classification")
+    }
+    available={k:(MODELS_DIR/v[0],v[1]) for k,v in model_map.items() if (MODELS_DIR/v[0]).exists()}
+    if not available:
+        st.error("No trained models found in artifacts/models.")
+    else:
+        choice=st.selectbox("Choose model",list(available))
+        path,task=available[choice]
+        bundle=load_bundle(str(path))
+        features=bundle["feature_names"]
+        with st.expander("Model input features"):
+            st.write(f"{len(features)} input features")
+            st.code(", ".join(features))
+
+        source=st.radio("Prediction input",["Built-in dataset sample","Upload CSV"],horizontal=True,key="prediction_source")
+        feature_frame=None
+        try:
+            if source=="Upload CSV":
+                uploaded=st.file_uploader("Upload a CSV containing the model's numeric feature columns",type=["csv"],key="prediction_csv")
+                if uploaded is not None:
+                    raw=pd.read_csv(uploaded)
+                    feature_frame=validate_feature_frame(raw,features)
+                    if len(feature_frame)>50000:
+                        raise ValueError("CSV uploads are limited to 50,000 rows per prediction batch.")
+                    st.success(f"Validated {len(feature_frame):,} rows and {len(features)} required features.")
+                    st.dataframe(feature_frame.head(20),use_container_width=True)
+                else:
+                    st.info("Upload a CSV to enable batch prediction. Extra columns are ignored.")
+            else:
+                with st.spinner("Loading built-in dataset..."):
+                    data=load_forest_dataset()
+                max_rows=min(500,len(data))
+                size=st.slider("Number of rows to predict",1,max_rows,min(25,max_rows),key="prediction_sample_size")
+                seed=st.number_input("Sample seed",0,999999,42,key="prediction_seed")
+                feature_frame=data.sample(n=size,random_state=int(seed))[features].copy()
+                st.caption("A reproducible sample is selected automatically.")
+                st.dataframe(feature_frame.head(20),use_container_width=True)
+
+            if feature_frame is not None and st.button("✨ Generate predictions",type="primary"):
+                pred=bundle["model"].predict(feature_frame)
+                result=feature_frame.copy()
+                result["prediction"]=pred
+                if task=="Classification" and hasattr(bundle["model"],"predict_proba"):
+                    try:
+                        result["confidence"]=bundle["model"].predict_proba(feature_frame).max(axis=1)
+                    except Exception:
+                        pass
+                a,b=st.columns(2)
+                a.metric("Predictions generated",f"{len(result):,}")
+                b.metric("Model task",task)
+                st.success("Predictions generated successfully.")
+                st.dataframe(result,use_container_width=True)
+                st.download_button("⬇ Download predictions",result.to_csv(index=False),"forest_predictions.csv","text/csv")
+        except Exception as e:
+            st.error(f"Prediction input or inference failed: {e}")
+
+elif page == "Clustering Studio":
+    section("UNSUPERVISED LEARNING","Clustering Studio","Assign rows from the built-in dataset or an uploaded feature CSV to the fitted K-Means clusters.")
+    path=MODELS_DIR/"kmeans_bundle.joblib"
+    if not path.exists():
+        st.error("K-Means bundle not found.")
+    else:
+        bundle=load_bundle(str(path))
+        features=bundle["feature_names"]
+        st.markdown(f"<div class='panel'><h3>Cluster model ready</h3><p>Clusters: <b>{bundle['model'].n_clusters}</b> · Features: <b>{len(features)}</b></p></div>",unsafe_allow_html=True)
+        source=st.radio("Clustering input",["Built-in dataset sample","Upload CSV"],horizontal=True,key="clustering_source")
+        try:
+            X=None
+            if source=="Upload CSV":
+                uploaded=st.file_uploader("Upload a CSV containing the required numeric feature columns",type=["csv"],key="clustering_csv")
+                if uploaded is not None:
+                    raw=pd.read_csv(uploaded)
+                    X=validate_feature_frame(raw,features)
+                    if len(X)>50000:
+                        raise ValueError("CSV uploads are limited to 50,000 rows per clustering batch.")
+                    st.success(f"Validated {len(X):,} rows and {len(features)} required features.")
+                    st.dataframe(X.head(20),use_container_width=True)
+                else:
+                    st.info("Upload a CSV to enable batch cluster assignment. Extra columns are ignored.")
+            else:
+                with st.spinner("Loading built-in dataset..."):
+                    df=load_forest_dataset()
+                max_rows=min(10000,len(df))
+                min_rows=min(100,max_rows)
+                default_rows=min(2000,max_rows)
+                size=st.slider("Rows to cluster",min_rows,max_rows,default_rows,step=max(1,min_rows),key="cluster_sample_size")
+                seed=st.number_input("Sample seed",0,999999,42,key="cluster_seed")
+                X=df.sample(n=size,random_state=int(seed))[features]
+                st.dataframe(X.head(20),use_container_width=True)
+
+            if X is not None and st.button("🧩 Assign clusters",type="primary"):
+                scaled=bundle["scaler"].transform(X)
+                labels=bundle["model"].predict(scaled)
+                result=X.copy()
+                result["cluster"]=labels
+                counts=pd.Series(labels).value_counts().sort_index().rename_axis("Cluster").reset_index(name="Rows")
+                a,b=st.columns(2)
+                a.metric("Rows assigned",f"{len(result):,}")
+                b.metric("Clusters represented",int(pd.Series(labels).nunique()))
+                fig=px.bar(counts,x="Cluster",y="Rows",color="Cluster",text="Rows",title="Cluster distribution")
+                st.plotly_chart(chart_style(fig,340),use_container_width=True)
+                st.dataframe(result.head(100),use_container_width=True)
+                st.download_button("⬇ Download cluster assignments",result.to_csv(index=False),"cluster_assignments.csv","text/csv")
+        except Exception as e:
+            st.error(f"Clustering input or assignment failed: {e}")
+
+elif page == "Model Monitoring":
+    section("MODEL HEALTH","Model Monitoring","On-demand feature drift and prediction drift checks between a reference sample and a current batch.")
+    monitor_models={
+      "Elevation · Linear Regression":("linear_regression.joblib","Regression"),
+      "Cover Type · Decision Tree":("decision_tree.joblib","Classification"),
+      "Cover Type · Logistic Regression":("logistic_regression.joblib","Classification"),
+      "Cover Type · Linear SVM":("svm.joblib","Classification"),
+      "Cover Type · KNN":("knn.joblib","Classification"),
+      "Cover Type · Gaussian Naive Bayes":("naive_bayes.joblib","Classification")
+    }
+    available={name:(MODELS_DIR/filename,task) for name,(filename,task) in monitor_models.items() if (MODELS_DIR/filename).exists()}
+    if not available:
+        st.error("No model artifacts are available for monitoring.")
+    else:
+        selected=st.selectbox("Model to monitor",list(available),key="monitor_model")
+        model_path,task=available[selected]
+        bundle=load_bundle(str(model_path))
+        features=bundle["feature_names"]
+        st.caption("Monitoring is performed on demand. It does not yet run as a scheduled production service or persist historical snapshots.")
+        source=st.radio("Current batch source",["Built-in reference dataset sample","Upload current batch CSV"],horizontal=True,key="monitor_source")
+        try:
+            with st.spinner("Preparing the reference dataset sample..."):
+                frame=load_forest_dataset()
+            ref_size=min(5000,len(frame))
+            reference=frame.sample(n=ref_size,random_state=42)[features].copy()
+            current=None
+            if source=="Upload current batch CSV":
+                uploaded=st.file_uploader("Upload the current numeric feature batch (same schema as the selected model)",type=["csv"],key="monitor_csv")
+                if uploaded is not None:
+                    current=validate_feature_frame(pd.read_csv(uploaded),features)
+                    if len(current)>50000:
+                        raise ValueError("Monitoring uploads are limited to 50,000 rows.")
+                    st.success(f"Current batch validated: {len(current):,} rows.")
+                else:
+                    st.info("Upload a CSV to calculate drift.")
+            else:
+                current_size=min(2500,len(frame))
+                current=frame.sample(n=current_size,random_state=2026)[features].copy()
+                st.caption("A second reproducible sample is used as a demonstration current batch.")
+
+            if current is not None:
+                drift=feature_drift_report(reference,current)
+                reference_predictions=bundle["model"].predict(reference)
+                current_predictions=bundle["model"].predict(current)
+                st.subheader("Feature drift")
+                high=int((drift["drift_level"]=="High").sum()) if not drift.empty else 0
+                moderate=int((drift["drift_level"]=="Moderate").sum()) if not drift.empty else 0
+                a,b,c=st.columns(3)
+                a.metric("Features checked",len(drift))
+                b.metric("Moderate drift",moderate)
+                c.metric("High drift",high)
+                if not drift.empty:
+                    fig=px.bar(drift.head(15).sort_values("psi"),x="psi",y="feature",orientation="h",color="drift_level",
+                        title="Top feature PSI scores",color_discrete_map={"Low":"#3f8f68","Moderate":"#d5a84f","High":"#c65b54"})
+                    fig.add_vline(x=0.10,line_dash="dash",line_color="#d5a84f")
+                    fig.add_vline(x=0.20,line_dash="dash",line_color="#c65b54")
+                    st.plotly_chart(chart_style(fig,420),use_container_width=True)
+                    st.dataframe(drift,use_container_width=True)
+                    st.download_button("⬇ Download feature drift report",drift.to_csv(index=False),"feature_drift_report.csv","text/csv")
+                st.subheader("Prediction drift")
+                if task=="Classification":
+                    psi,prediction_table=categorical_prediction_drift(reference_predictions,current_predictions)
+                    status="High" if psi>=0.20 else ("Moderate" if psi>=0.10 else "Low")
+                    a,b=st.columns(2)
+                    a.metric("Prediction PSI",f"{psi:.4f}")
+                    b.metric("Prediction drift level",status)
+                    fig=px.bar(prediction_table.melt(id_vars="prediction",var_name="Batch",value_name="Share"),
+                        x="prediction",y="Share",color="Batch",barmode="group",title="Predicted class distribution")
+                    st.plotly_chart(chart_style(fig,340),use_container_width=True)
+                    st.dataframe(prediction_table,use_container_width=True)
+                else:
+                    output_drift=numeric_prediction_drift(reference_predictions,current_predictions)
+                    psi=output_drift["psi"]
+                    status="High" if psi>=0.20 else ("Moderate" if psi>=0.10 else "Low")
+                    a,b,c=st.columns(3)
+                    a.metric("Prediction PSI",f"{psi:.4f}")
+                    b.metric("KS statistic",f"{output_drift['ks_statistic']:.4f}")
+                    c.metric("Drift level",status)
+                st.info("PSI guide: < 0.10 low, 0.10–0.20 moderate, ≥ 0.20 high. These are screening heuristics, not proof of model degradation. Without ground-truth labels, predictive accuracy and concept drift cannot be measured.")
+        except Exception as e:
+            st.error(f"Monitoring failed: {e}")
+
+elif page == "Experiment Monitor":
+    section("REPRODUCIBILITY","Experiment Monitor","Inspect sample sizes, tuning effort, and model execution cost.")
+    if metrics.empty:
+        st.info("No experiment metrics available.")
+    else:
+        preferred=["algorithm","task","train_rows","validation_rows","test_rows","test_pool_rows","rows","tuning_seconds","fit_seconds","baseline_fit_seconds","prediction_seconds","cv_f1_macro","cv_rmse","best_params"]
+        cols=[x for x in preferred if x in metrics.columns]
+        st.dataframe(metrics[cols],use_container_width=True)
+        timecols=[x for x in ["tuning_seconds","fit_seconds","baseline_fit_seconds","prediction_seconds"] if x in metrics.columns]
+        if timecols:
+            tidy=metrics.melt(id_vars=["algorithm"],value_vars=timecols,var_name="Phase",value_name="Seconds").dropna()
+            if not tidy.empty:
+                fig=px.bar(tidy,x="algorithm",y="Seconds",color="Phase",barmode="group",title="Runtime by model and phase")
+                st.plotly_chart(chart_style(fig,420),use_container_width=True)
+        st.warning("Classification models used different training sample sizes; test metrics use a stratified 10,000-row slice. K-Means metrics are in-sample on the clustering training sample.")
+        if "best_params" in metrics:
+            choice=st.selectbox("Inspect tuned parameters",metrics["algorithm"].dropna().tolist())
+            row=metrics[metrics["algorithm"]==choice].iloc[0]
+            st.code(str(row.get("best_params","Not recorded")),language="json")
+
+st.markdown("<div style='text-align:center;color:#94a3b8;font-size:.78rem;padding:26px 0 0'>ForestIQ · Pattern Recognition Lab · UCI Forest CoverType</div>",unsafe_allow_html=True)

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Jupyter / Colab execution
+.ipynb_checkpoints/
+colab_execution/
+
+# Downloaded dataset cache (recreated automatically)
+data/cache/
+data/raw/*
+data/processed/*
+
+# Personal and build files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.zip
+
+# Keep trained artifacts: dashboard needs them for inference

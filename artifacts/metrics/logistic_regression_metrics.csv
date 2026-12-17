@@ -1,0 +1,2 @@
+algorithm,task,train_rows,validation_rows,test_rows,test_pool_rows,accuracy,precision_macro,recall_macro,f1_macro,validation_f1_macro,cv_f1_macro,tuning_seconds,prediction_seconds,best_params
+Logistic Regression,classification,150000,10000,10000,87152,0.6382,0.5204183048576064,0.45410786089723526,0.4610525001801672,0.44402443625627186,0.47111233368495953,134.90680883899995,0.011372738999966714,"{""select"": ""passthrough"", ""pca"": ""passthrough"", ""model__class_weight"": null, ""model__C"": 10}"

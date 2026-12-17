@@ -1,0 +1,20 @@
+services:
+  forestiq:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: forestiq:latest
+    container_name: forestiq-dashboard
+    environment:
+      PORT: "8501"
+    ports:
+      - "8501:8501"
+    volumes:
+      - forestiq_dataset_cache:/app/data/cache
+    restart: unless-stopped
+    init: true
+
+volumes:
+  forestiq_dataset_cache:
+
+[executed on device: Mohamostafa (0a5c184f-9492-4628-9884-2bb8017d1dfd)]

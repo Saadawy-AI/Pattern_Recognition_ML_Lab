@@ -1,0 +1,4 @@
+algorithm,task,train_rows,validation_rows,test_rows,test_pool_rows,accuracy,precision_macro,recall_macro,f1_macro,validation_f1_macro,cv_f1_macro,tuning_seconds,prediction_seconds,best_params
+Decision Tree,classification,406708,10000,10000,87152,0.897,0.8616886533358544,0.8295686708102951,0.8445925613236522,0.8598813398229327,0.8422611748641874,207.24709385300002,0.005170278999912625,"{""select"": ""passthrough"", ""model__min_samples_split"": 2, ""model__min_samples_leaf"": 2, ""model__max_depth"": null, ""model__criterion"": ""gini"", ""model__class_weight"": null}"
+
+[executed on device: Mohamostafa (0a5c184f-9492-4628-9884-2bb8017d1dfd)]
