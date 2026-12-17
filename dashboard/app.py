@@ -13,6 +13,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from sklearn.datasets import fetch_covtype
+from sklearn.model_selection import train_test_split
 from src.data_validation import validate_feature_frame
 from src.monitoring import feature_drift_report, categorical_prediction_drift, numeric_prediction_drift
 from src.explainability import permutation_importance_report, shap_local_explanation, local_perturbation_explanation
@@ -300,10 +301,35 @@ elif page == "Explainability & Importance":
         bundle = load_bundle(str(MODELS_DIR / filename))
         features = bundle["feature_names"]
         try:
-            with st.spinner("Loading labeled evaluation data..."):
+            with st.spinner("Preparing a leakage-safe held-out test sample..."):
                 dataset = load_forest_dataset()
-            sample_size = min(700, len(dataset))
-            evaluation = dataset.sample(n=sample_size, random_state=42)
+            # Reproduce the benchmark's deterministic 70/15/15 split using row
+            # indices, then draw explanations only from the untouched test pool.
+            # This keeps feature-importance evaluation independent of model fitting.
+            all_indices = np.arange(len(dataset))
+            all_targets = dataset[target_name].to_numpy()
+            stratify_all = all_targets if task == "classification" else None
+            _, temporary_indices = train_test_split(
+                all_indices, test_size=0.30, random_state=42, stratify=stratify_all
+            )
+            stratify_temporary = all_targets[temporary_indices] if task == "classification" else None
+            _, test_indices = train_test_split(
+                temporary_indices, test_size=0.50, random_state=42,
+                stratify=stratify_temporary,
+            )
+            stratify_test = all_targets[test_indices] if task == "classification" else None
+            if task == "classification":
+                # Leave at least one held-out example per class in tiny smoke-test
+                # datasets so stratified sampling remains valid.
+                minimum_remainder = np.unique(all_targets[test_indices]).size
+                sample_size = min(700, max(1, len(test_indices) - minimum_remainder))
+            else:
+                sample_size = min(700, max(1, len(test_indices) - 1))
+            evaluation_indices, _ = train_test_split(
+                test_indices, train_size=sample_size, random_state=42,
+                stratify=stratify_test,
+            )
+            evaluation = dataset.iloc[evaluation_indices]
             X_eval = validate_feature_frame(evaluation, features)
             y_eval = evaluation[target_name].astype(int if task == "classification" else float)
             st.caption(f"Evaluation sample: {len(X_eval):,} rows · {len(features)} features · target: {target_name}. Permutation importance uses true target labels.")
