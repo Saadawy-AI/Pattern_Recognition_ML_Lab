@@ -323,7 +323,7 @@ Five-fold CV uses negative RMSE. A separate validation slice selects the family;
 supervised_notebook(
     "01_Linear_Regression.ipynb", "01 — Linear Regression and Regularised Linear Models",
     "Regression task: estimate Elevation from the remaining terrain/cartographic inputs.",
-    reg_theory, "Linear Regression Family (OLS / Ridge / Lasso / Elastic Net / SGD)",
+    reg_theory, "Linear Regression",
     "linear_regression", "linear_regression", REG_SPLIT,
     r'''from scipy.stats import loguniform
 from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet, SGDRegressor
@@ -375,7 +375,7 @@ Search C, class weights, l1_ratio and regularisation strength; compare all featu
 supervised_notebook(
     "02_Logistic_Regression.ipynb", "02 — Logistic Regression: Solvers, Penalties and Feature Representations",
     "Seven-class Cover_Type classification using terrain predictors, excluding Elevation.",
-    log_theory, "Logistic Regression Family (LBFGS / SAGA / SGD)",
+    log_theory, "Logistic Regression",
     "logistic_regression", "logistic_regression", CLASS_SPLIT,
     r'''from scipy.stats import loguniform
 from sklearn.linear_model import LogisticRegression, SGDClassifier
@@ -422,7 +422,7 @@ Search C, class weighting, SGD alpha/penalty, RBF gamma and Nystroem components.
 supervised_notebook(
     "03_SVM.ipynb", "03 — Support Vector Machines: Linear, Stochastic and Kernel Variants",
     "Seven-class classification using linear and non-linear maximum-margin estimators.",
-    svm_theory, "Support Vector Machines (Linear / RBF / Approximate RBF)",
+    svm_theory, "Linear SVM",
     "svm", "svm", CLASS_SPLIT,
     r'''from scipy.stats import loguniform
 from sklearn.svm import LinearSVC, SVC
@@ -477,7 +477,7 @@ KNN retains the reference rows and can be expensive at prediction time. Inspect 
 supervised_notebook(
     "04_KNN.ipynb", "04 — K-Nearest Neighbors: Distances and Search Structures",
     "Seven-class classification using neighborhood-based voting.",
-    knn_theory, "K-Nearest Neighbors (Brute / KD Tree / Ball Tree)",
+    knn_theory, "KNN",
     "knn", "knn", CLASS_SPLIT,
     r'''from sklearn.neighbors import KNeighborsClassifier
 REDUCTION_OPTIONS = ["passthrough", SelectKBest(score_func=f_classif, k=30),
@@ -519,7 +519,7 @@ Search var_smoothing, alpha, fit_prior, norm and binarize. These are different s
 supervised_notebook(
     "05_Naive_Bayes.ipynb", "05 — Naive Bayes: Gaussian, Multinomial, Complement and Bernoulli",
     "Seven-class classification comparing the main Naive Bayes likelihood families.",
-    nb_theory, "Naive Bayes (Gaussian / Multinomial / Complement / Bernoulli)",
+    nb_theory, "Gaussian Naive Bayes",
     "naive_bayes", "naive_bayes", CLASS_SPLIT,
     r'''from scipy.stats import loguniform
 from sklearn.naive_bayes import GaussianNB, MultinomialNB, BernoulliNB, ComplementNB
@@ -561,7 +561,7 @@ Optional SelectKBest is fitted inside each CV fold. Outputs include class report
 supervised_notebook(
     "06_Decision_Tree.ipynb", "06 — Decision Trees: CART, Extra Trees and Pruning",
     "Seven-class classification using interpretable tree-based decision boundaries.",
-    tree_theory, "Decision Trees (CART / ExtraTree)",
+    tree_theory, "Decision Tree",
     "decision_tree", "decision_tree", CLASS_SPLIT,
     r'''from sklearn.tree import DecisionTreeClassifier, ExtraTreeClassifier
 FEATURE_OPTIONS = ["sqrt", "log2", None]
@@ -721,7 +721,7 @@ stability_pairs = [
     for i in range(len(stability_predictions)) for j in range(i + 1, len(stability_predictions))
 ]
 metrics = {
-    "algorithm": "K-Means family comparison", "task": "clustering",
+    "algorithm": "K-Means", "task": "clustering",
     "selected_variant": selected_variant, "rows": int(len(X_cluster)),
     "train_rows": int(len(X_train)), "validation_rows": int(len(X_validation)),
     "n_clusters": int(best_model.n_clusters), "inertia": float(best_model.inertia_),

@@ -506,13 +506,13 @@ elif page == "Anomaly Detection":
 elif page == "Algorithm Guide":
     section("LEARN THE MODELS","Algorithm Guide","A concise guide to the seven algorithms used in the experiments.")
     guide={
-      "Linear Regression + Ridge":("Regression","Estimates Elevation as a continuous value. Ridge regularization controls coefficient magnitude.","MAE · RMSE · R²","Linear Regression + Ridge tuning"),
-      "Logistic Regression":("Classification","Linear probabilistic classifier for the seven cover classes.","Accuracy · Macro F1","Logistic Regression"),
-      "Linear SVM":("Classification","Learns a maximum-margin linear decision boundary; trained on a stratified subset.","Accuracy · Macro F1","Linear SVM"),
-      "KNN":("Classification","Predicts from nearby training observations. Feature scaling is important.","Accuracy · Macro F1","KNN"),
-      "Gaussian Naive Bayes":("Classification","Uses Gaussian likelihoods with a conditional-independence assumption.","Accuracy · Macro F1","Gaussian Naive Bayes"),
-      "Decision Tree":("Classification","Learns nonlinear, feature-based decision rules.","Accuracy · Macro F1","Decision Tree"),
-      "K-Means":("Clustering","Partitions observations into centroid-based groups without using class labels.","Silhouette · Davies–Bouldin","K-Means")
+      "Linear Regression Family":("Regression","Compares OLS, Ridge, Lasso, Elastic Net and SGD linear models for Elevation prediction.","MAE · RMSE · R²","Linear Regression"),
+      "Logistic Regression":("Classification","Compares multinomial LBFGS/L2, SAGA/Elastic Net and SGD log-loss classifiers.","Accuracy · Macro F1","Logistic Regression"),
+      "SVM Family":("Classification","Compares LinearSVC, SGD hinge, exact RBF SVC and an approximate Nystroem-RBF model.","Accuracy · Macro F1","Linear SVM"),
+      "KNN":("Classification","Compares Brute, KD Tree and Ball Tree search structures with tuned neighbor count, distance and weighting.","Accuracy · Macro F1","KNN"),
+      "Naive Bayes Family":("Classification","Compares Gaussian, Multinomial, Complement and Bernoulli likelihood assumptions.","Accuracy · Macro F1","Gaussian Naive Bayes"),
+      "Decision Tree Family":("Classification","Compares CART trees and randomized ExtraTree models with depth, leaf-size and pruning searches.","Accuracy · Macro F1","Decision Tree"),
+      "K-Means Family":("Clustering","Compares KMeans, MiniBatchKMeans and BisectingKMeans using validation silhouette without target labels.","Silhouette · Davies–Bouldin","K-Means")
     }
     for name,(task,desc,ev,metric_name) in guide.items():
         with st.expander(f"{name} · {task}",expanded=name=="Decision Tree"):
