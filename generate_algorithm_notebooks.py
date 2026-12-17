@@ -806,3 +806,7 @@ if controller_path.exists():
     controller_path.write_text(json.dumps(controller, ensure_ascii=False, indent=1), encoding="utf-8")
     print("Updated master Colab controller overview.")
 print("All seven algorithm notebooks rebuilt.")
+
+# Re-apply the documented 24-stage lifecycle after regenerating core experiments.
+import runpy
+runpy.run_path(str(ROOT / "enrich_algorithm_notebooks.py"))

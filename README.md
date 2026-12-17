@@ -147,3 +147,26 @@ A live hosted URL is not included yet. Deploy by connecting this repository in S
 ## Dataset citation
 
 Blackard, J. A., & Dean, D. J. (1999). Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables. Computers and Electronics in Agriculture, 24(3), 131–151. UCI Machine Learning Repository, Covertype.
+
+## End-to-End ML Lifecycle in Every Algorithm Notebook
+
+Each of the seven algorithm notebooks now contains a structured 24-stage lifecycle:
+Problem Definition, Data Collection, Data Integration, Data Understanding, EDA,
+Data Quality Assessment, Data Cleaning, Data Preprocessing, Data Splitting,
+Feature Engineering, Feature Extraction, Feature Selection, Dimensionality
+Reduction, Imbalance Handling, Baseline Modeling, Model Selection, Model
+Training, Cross-Validation, Hyperparameter Optimization, Model Evaluation,
+Robustness Validation, Model Serialization, Deployment, and Monitoring.
+
+The lifecycle cells include executable dataset/schema audits, missingness and
+duplicate checks, target distribution and baseline diagnostics, feature-schema
+inspection, and operational deployment/monitoring checklists. Existing model
+experiment cells compare multiple estimator families and parameter settings.
+For supervised algorithms, each family has its own randomized search with
+five-fold CV in full mode and validation-based family selection before a
+single final test evaluation. K-Means compares KMeans, MiniBatchKMeans and
+BisectingKMeans using held-out silhouette, internal cluster metrics and
+multi-seed stability diagnostics. Some stages (such as multi-source integration
+or production monitoring) are documented as operational procedures because
+the current UCI benchmark is a static single-source dataset and no live
+production telemetry source is connected.
