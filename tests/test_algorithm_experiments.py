@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.algorithm_experiment_utils import (
+    HydrologyFeatureEngineer,
     run_supervised_variants,
     classification_holdout_metrics,
     regression_holdout_metrics,
@@ -22,6 +23,30 @@ from src.algorithm_experiment_utils import (
 
 
 class AlgorithmExperimentUtilityTests(unittest.TestCase):
+    def test_hydrology_feature_engineer_adds_euclidean_distance(self):
+        frame = pd.DataFrame({
+            "Horizontal_Distance_To_Hydrology": [3.0, 5.0],
+            "Vertical_Distance_To_Hydrology": [4.0, 12.0],
+            "other_feature": [10.0, 20.0],
+        })
+        transformer = HydrologyFeatureEngineer()
+        transformed = transformer.fit_transform(frame)
+
+        np.testing.assert_allclose(
+            transformed["Euclidean_Distance_To_Hydrology"].to_numpy(),
+            np.array([5.0, 13.0]),
+        )
+        self.assertEqual(
+            list(transformer.get_feature_names_out()),
+            list(frame.columns) + ["Euclidean_Distance_To_Hydrology"],
+        )
+        self.assertEqual(len(transformed), len(frame))
+
+    def test_hydrology_feature_engineer_rejects_missing_columns(self):
+        frame = pd.DataFrame({"Horizontal_Distance_To_Hydrology": [3.0]})
+        with self.assertRaisesRegex(ValueError, "Missing hydrology distance columns"):
+            HydrologyFeatureEngineer().fit(frame)
+
     def test_classification_variants_use_cv_and_validation_selection(self):
         X, y = make_classification(
             n_samples=450, n_features=8, n_informative=6, n_redundant=0,

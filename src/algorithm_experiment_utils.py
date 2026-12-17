@@ -11,6 +11,41 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, KFold, train_test_split
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, mean_absolute_error, mean_squared_error, r2_score
+from sklearn.base import BaseEstimator, TransformerMixin
+
+
+class HydrologyFeatureEngineer(BaseEstimator, TransformerMixin):
+    """Add a deterministic Euclidean distance-to-hydrology feature to a DataFrame."""
+
+    def fit(self, X, y=None):
+        if not isinstance(X, pd.DataFrame):
+            raise TypeError("HydrologyFeatureEngineer expects a pandas DataFrame.")
+        required = {"Horizontal_Distance_To_Hydrology", "Vertical_Distance_To_Hydrology"}
+        missing = required.difference(X.columns)
+        if missing:
+            raise ValueError(f"Missing hydrology distance columns: {sorted(missing)}")
+        self.feature_names_in_ = np.asarray(X.columns, dtype=object)
+        return self
+
+    def transform(self, X):
+        if not isinstance(X, pd.DataFrame):
+            raise TypeError("HydrologyFeatureEngineer expects a pandas DataFrame.")
+        required = {"Horizontal_Distance_To_Hydrology", "Vertical_Distance_To_Hydrology"}
+        missing = required.difference(X.columns)
+        if missing:
+            raise ValueError(f"Missing hydrology distance columns: {sorted(missing)}")
+        transformed = X.copy()
+        transformed["Euclidean_Distance_To_Hydrology"] = np.hypot(
+            transformed["Horizontal_Distance_To_Hydrology"].astype(float),
+            transformed["Vertical_Distance_To_Hydrology"].astype(float),
+        )
+        return transformed
+
+    def get_feature_names_out(self, input_features=None):
+        names = list(input_features if input_features is not None else self.feature_names_in_)
+        if "Euclidean_Distance_To_Hydrology" not in names:
+            names.append("Euclidean_Distance_To_Hydrology")
+        return np.asarray(names, dtype=object)
 
 
 def _jsonable(value: Any) -> str:
@@ -58,7 +93,7 @@ def run_supervised_variants(
     if cv_splits < 2:
         raise ValueError("cv_splits must be at least 2.")
 
-    fast_smoke = os.getenv("FORESTIQ_NOTEBOOK_SMOKE", "0") == "1"
+    fast_smoke = os.getenv("FORESTIQ_NOTEBOOK_SMOKE", "0").strip() == "1"
     if fast_smoke:
         cv_splits = min(cv_splits, 2)
         n_iter = 1

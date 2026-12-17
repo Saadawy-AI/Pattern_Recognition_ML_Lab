@@ -810,3 +810,4 @@ print("All seven algorithm notebooks rebuilt.")
 # Apply the cleaned lifecycle map, data audit, EDA and baseline cells after rebuilding core experiments.
 import runpy
 runpy.run_path(str(ROOT / "improve_notebook_cells.py"))
+runpy.run_path(str(ROOT / "improve_linear_regression_notebook.py"))
