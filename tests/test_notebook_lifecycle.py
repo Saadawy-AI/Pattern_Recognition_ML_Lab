@@ -77,5 +77,42 @@ class NotebookLifecycleTests(unittest.TestCase):
                     self.assertIsNone(cell.get("execution_count"), path.name)
                     self.assertEqual(cell.get("outputs", []), [], path.name)
 
+    def test_svm_notebook_has_distinct_families_feature_pipeline_and_serialization(self):
+        path = ROOT / "notebooks" / "03_SVM.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for variant in [
+            "LinearSVC / Squared Hinge",
+            "SGDClassifier / Hinge",
+            "SVC / Linear Kernel",
+            "SVC / RBF Kernel",
+            "Nystroem RBF + LinearSVC",
+        ]:
+            self.assertIn(variant, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "StandardScaler()",
+            "SelectKBest(score_func=f_classif, k=40)",
+            "PCA(n_components=0.95",
+            "class_weight",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "svm_cv_trials.csv",
+            "svm_variants.csv",
+            "svm.joblib",
+            "roc_auc_ovr_macro",
+            "average_precision_macro",
+            '"feature_names": list(X_train.columns)',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertTrue(all(
+            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ))
+
 if __name__ == "__main__":
     unittest.main()
