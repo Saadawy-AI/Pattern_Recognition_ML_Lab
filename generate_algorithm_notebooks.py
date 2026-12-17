@@ -811,3 +811,4 @@ print("All seven algorithm notebooks rebuilt.")
 import runpy
 runpy.run_path(str(ROOT / "improve_notebook_cells.py"))
 runpy.run_path(str(ROOT / "improve_linear_regression_notebook.py"))
+runpy.run_path(str(ROOT / "improve_logistic_regression_notebook.py"))

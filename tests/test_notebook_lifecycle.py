@@ -40,6 +40,33 @@ class NotebookLifecycleTests(unittest.TestCase):
                 f"{path.name} has no executable baseline",
             )
 
+    def test_logistic_regression_notebook_has_distinct_variants_and_dashboard_bundle(self):
+        path = ROOT / "notebooks" / "02_Logistic_Regression.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for variant in [
+            "Logistic Regression — LBFGS / L2",
+            "Logistic Regression — SAGA / Elastic Net",
+            "Logistic Regression — Liblinear / L2",
+            "SGD Logistic Classifier — Log Loss",
+        ]:
+            self.assertIn(variant, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "VarianceThreshold()",
+            "class_weight",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "logistic_regression_cv_trials.csv",
+            "logistic_regression_variants.csv",
+            "logistic_regression.joblib",
+            '"feature_names": list(X_train.columns)',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+
     def test_notebooks_are_clean_and_do_not_reinstall_dependencies(self):
         for path in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
             notebook = json.loads(path.read_text(encoding="utf-8"))
