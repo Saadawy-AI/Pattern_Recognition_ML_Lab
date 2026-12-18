@@ -194,5 +194,45 @@ class NotebookLifecycleTests(unittest.TestCase):
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
+    def test_decision_tree_notebook_compares_tree_families_and_serializes(self):
+        path = ROOT / "notebooks" / "06_Decision_Tree.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for variant in [
+            "CART Decision Tree",
+            "Extremely Randomized Tree",
+        ]:
+            self.assertIn(variant, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "SelectKBest(score_func=f_classif, k=30)",
+            "PCA(n_components=0.95",
+            "model__criterion",
+            "model__max_depth",
+            "model__min_samples_split",
+            "model__min_samples_leaf",
+            "model__class_weight",
+            "model__ccp_alpha",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "decision_tree_cv_trials.csv",
+            "decision_tree_variants.csv",
+            "decision_tree.joblib",
+            "tree_depth",
+            "tree_leaf_count",
+            "roc_auc_ovr_macro",
+            "average_precision_macro",
+            '"feature_names": list(X_train.columns)',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertTrue(all(
+            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ))
+
 if __name__ == "__main__":
     unittest.main()
