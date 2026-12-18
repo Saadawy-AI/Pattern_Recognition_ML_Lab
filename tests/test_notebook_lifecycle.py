@@ -234,5 +234,52 @@ class NotebookLifecycleTests(unittest.TestCase):
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
+    def test_kmeans_notebook_compares_unsupervised_families_and_dashboard_bundle(self):
+        path = ROOT / "notebooks" / "07_KMeans.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for family in ["KMeans", "MiniBatchKMeans", "BisectingKMeans"]:
+            self.assertIn(family, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "VarianceThreshold(",
+            "StandardScaler()",
+            "RobustScaler(",
+            "PCA(n_components=0.95",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "KFold(n_splits=CV_SPLITS",
+            "ParameterSampler(",
+            "get_params(deep=False)",
+            "model__n_clusters",
+            "model__n_init",
+            "model__batch_size",
+            "model__bisecting_strategy",
+            "silhouette_score(",
+            "davies_bouldin_score(",
+            "calinski_harabasz_score(",
+            "adjusted_rand_score(",
+            "normalized_mutual_info_score(",
+            "kmeans_cv_trials.csv",
+            "kmeans_variants.csv",
+            "kmeans_baseline_metrics.csv",
+            "kmeans_test_cluster_sizes.csv",
+            "kmeans_bundle.joblib",
+            '"scaler": preprocessor',
+            '"model": cluster_estimator',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+        self.assertTrue(any(
+            token in code for token in ("baseline_kmeans =", "baseline_model =")
+        ))
+        self.assertEqual(len(notebook["cells"]), 17)
+        self.assertTrue(all(
+            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ))
+
 if __name__ == "__main__":
     unittest.main()
