@@ -9,6 +9,7 @@ venv/
 # Jupyter / Colab execution
 .ipynb_checkpoints/
 colab_execution/
+executed_notebooks/
 notebook_smoke_outputs/
 notebook_lifecycle_smoke/
 artifacts_smoke/

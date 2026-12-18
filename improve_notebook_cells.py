@@ -2,7 +2,7 @@ from pathlib import Path
 import nbformat
 
 ROOT=Path(__file__).resolve().parent
-for p in sorted((ROOT/"notebooks").glob("0[1-7]_*.ipynb")):
+for p in [ROOT/"notebooks"/name for name in ["01_Linear_Regression.ipynb","02_Logistic_Regression.ipynb","03_SVM.ipynb","04_KNN.ipynb","05_Naive_Bayes.ipynb","06_Decision_Tree.ipynb","07_KMeans.ipynb"]]:
     nb=nbformat.read(p,as_version=4)
     # Compact lifecycle guide into one readable table, rather than 24 repeated standalone cells.
     nb.cells=[c for c in nb.cells if not (
@@ -14,7 +14,7 @@ for p in sorted((ROOT/"notebooks").glob("0[1-7]_*.ipynb")):
     title=nb.cells[0]
     phases=[
     ("Problem Definition","Target, task, success metric and constraints are stated in the experiment introduction."),
-    ("Data Collection","UCI Covertype is loaded and cached with scikit-learn."),
+    ("Data Collection","Load the canonical data/processed/covertype_preprocessed.parquet artifact created by notebook 01."),
     ("Data Integration","Single-source benchmark; no artificial joins are needed."),
     ("Data Understanding","Shape, schema, data types, feature groups and target distribution are inspected."),
     ("Exploratory Data Analysis (EDA)","Target balance, numeric summaries, missingness and selected distributions are inspected."),
@@ -48,7 +48,8 @@ for p in sorted((ROOT/"notebooks").glob("0[1-7]_*.ipynb")):
             c.execution_count=None
             c.outputs=[]
     # Add an executable quality audit and focused EDA after dataset loading.
-    setup_i=next(i for i,c in enumerate(nb.cells) if c.cell_type=="code" and "df = fetch_covtype(as_frame=True).frame.copy()" in c.source)
+    setup_i=next((i for i,c in enumerate(nb.cells) if c.cell_type=="code" and ("df = fetch_covtype(as_frame=True).frame.copy()" in c.source or "# Data collection: sample deterministically" in c.source)), None)
+    if setup_i is None: raise RuntimeError(f"Could not locate data collection cell in {p.name}")
     audit_present=any(c.cell_type=="code" and "Data quality audit:" in c.source for c in nb.cells)
     audit=nbformat.v4.new_code_cell('''# Data quality audit: report issues before any cleaning or model fitting.
 numeric = df.select_dtypes(include=[np.number])

@@ -28,7 +28,7 @@ md("""
 | Stage | Implementation in this notebook |
 |---|---|
 | **Problem Definition** | Unsupervised discovery of terrain/wilderness groups. Validation Silhouette is primary; Davies–Bouldin, Calinski–Harabasz, cluster sizes, stability and test-only ARI/NMI provide context. |
-| **Data Collection** | Load UCI Covertype using scikit-learn; use a deterministic, compute-bounded sample in full and smoke modes. |
+| **Data Collection** | Load the canonical preprocessed Parquet artifact created by notebook 01, then sample deterministically. |
 | **Data Integration** | One already-integrated benchmark source is used; no synthetic joins or artificial source integration. |
 | **Data Understanding** | Inspect schema, source row count, feature groups, target distribution and numeric ranges. |
 | **Exploratory Data Analysis (EDA)** | Summarise terrain predictors and display Cover_Type balance as external context only. |

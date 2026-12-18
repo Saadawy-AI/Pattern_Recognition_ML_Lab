@@ -17,7 +17,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "Model Evaluation", "Model Validation & Robustness",
             "Model Saving & Serialization", "Model Deployment", "Model Monitoring",
         ]
-        for path in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
+        for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
             notebook = json.loads(path.read_text(encoding="utf-8"))
             markdown = "\n".join(
                 "".join(cell.get("source", []))
@@ -27,7 +27,7 @@ class NotebookLifecycleTests(unittest.TestCase):
                 self.assertIn(phase, markdown, f"{path.name} missing {phase}")
 
     def test_notebooks_have_executable_quality_eda_and_baseline_cells(self):
-        for path in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
+        for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
             notebook = json.loads(path.read_text(encoding="utf-8"))
             code = "\n".join(
                 "".join(cell.get("source", []))
@@ -41,7 +41,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             )
 
     def test_logistic_regression_notebook_has_distinct_variants_and_dashboard_bundle(self):
-        path = ROOT / "notebooks" / "02_Logistic_Regression.ipynb"
+        path = ROOT / "notebooks" / "03_Logistic_Regression.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -68,7 +68,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             self.assertIn(capability, code)
 
     def test_notebooks_are_clean_and_do_not_reinstall_dependencies(self):
-        for path in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
+        for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
             notebook = json.loads(path.read_text(encoding="utf-8"))
             for cell in notebook["cells"]:
                 self.assertTrue("".join(cell.get("source", [])).strip(), path.name)
@@ -78,7 +78,7 @@ class NotebookLifecycleTests(unittest.TestCase):
                     self.assertEqual(cell.get("outputs", []), [], path.name)
 
     def test_svm_notebook_has_distinct_families_feature_pipeline_and_serialization(self):
-        path = ROOT / "notebooks" / "03_SVM.ipynb"
+        path = ROOT / "notebooks" / "04_SVM.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -115,7 +115,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         ))
 
     def test_knn_notebook_compares_neighbor_families_and_serializes_pipeline(self):
-        path = ROOT / "notebooks" / "04_KNN.ipynb"
+        path = ROOT / "notebooks" / "05_KNN.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -154,7 +154,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         ))
 
     def test_naive_bayes_notebook_compares_likelihood_families_and_serializes(self):
-        path = ROOT / "notebooks" / "05_Naive_Bayes.ipynb"
+        path = ROOT / "notebooks" / "06_Naive_Bayes.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -195,7 +195,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         ))
 
     def test_decision_tree_notebook_compares_tree_families_and_serializes(self):
-        path = ROOT / "notebooks" / "06_Decision_Tree.ipynb"
+        path = ROOT / "notebooks" / "07_Decision_Tree.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -235,7 +235,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         ))
 
     def test_kmeans_notebook_compares_unsupervised_families_and_dashboard_bundle(self):
-        path = ROOT / "notebooks" / "07_KMeans.ipynb"
+        path = ROOT / "notebooks" / "08_KMeans.ipynb"
         notebook = json.loads(path.read_text(encoding="utf-8"))
         code = "\\n".join(
             "".join(cell.get("source", []))
@@ -283,3 +283,42 @@ class NotebookLifecycleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class NotebookPipelineContractTests(unittest.TestCase):
+    def test_preparation_notebook_covers_raw_to_processed_handoff(self):
+        path = ROOT / "notebooks" / "01_Data_Preparation.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        markdown = "\n".join("".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "markdown")
+        code = "\n".join("".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "code")
+        for phrase in ["Problem Definition", "Data Collection", "Data Understanding",
+                       "EDA for Raw Data", "Data Cleaning", "Data Preprocessing",
+                       "EDA for Preprocessed Data", "Save the shared Preprocessed Data"]:
+            self.assertIn(phrase, markdown)
+        self.assertIn("fetch_covtype(as_frame=True", code)
+        self.assertIn("covertype_preprocessed.parquet", code)
+        self.assertIn("to_parquet(", code)
+        self.assertIn("covertype_manifest.json", code)
+
+    def test_all_algorithm_notebooks_load_the_same_preprocessed_dataset(self):
+        for number in range(2, 9):
+            paths = list((ROOT / "notebooks").glob(f"{number:02d}_*.ipynb"))
+            self.assertEqual(len(paths), 1)
+            notebook = json.loads(paths[0].read_text(encoding="utf-8"))
+            code = "\n".join("".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "code")
+            self.assertIn("covertype_preprocessed.parquet", code, paths[0].name)
+            self.assertNotIn("fetch_covtype(", code, paths[0].name)
+
+    def test_colab_master_runs_pipeline_in_dependency_order(self):
+        path = ROOT / "notebooks" / "00_Run_All_Notebooks_Colab.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\n".join("".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "code")
+        ordered = ["01_Data_Preparation.ipynb", "02_Linear_Regression.ipynb",
+                   "03_Logistic_Regression.ipynb", "04_SVM.ipynb", "05_KNN.ipynb",
+                   "06_Naive_Bayes.ipynb", "07_Decision_Tree.ipynb",
+                   "08_KMeans.ipynb", "09_Model_Comparison.ipynb"]
+        positions = [code.index(name) for name in ordered]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn("nbconvert", code)
+        self.assertIn("FORESTIQ_NOTEBOOK_SMOKE", code)
