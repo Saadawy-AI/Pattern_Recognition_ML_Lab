@@ -114,5 +114,44 @@ class NotebookLifecycleTests(unittest.TestCase):
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
+    def test_knn_notebook_compares_neighbor_families_and_serializes_pipeline(self):
+        path = ROOT / "notebooks" / "04_KNN.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for variant in [
+            "KNeighbors — Brute Force",
+            "KNeighbors — KD Tree",
+            "KNeighbors — Ball Tree",
+            "RadiusNeighbors — Brute Force",
+        ]:
+            self.assertIn(variant, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "StandardScaler()",
+            "SelectKBest(score_func=f_classif, k=30)",
+            "PCA(n_components=0.95",
+            "model__n_neighbors",
+            "model__weights",
+            "model__p",
+            "model__radius",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "knn_cv_trials.csv",
+            "knn_variants.csv",
+            "knn.joblib",
+            "prediction_ms_per_row",
+            "artifact_size_mb",
+            '"feature_names": list(X_train.columns)',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertTrue(all(
+            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ))
+
 if __name__ == "__main__":
     unittest.main()
