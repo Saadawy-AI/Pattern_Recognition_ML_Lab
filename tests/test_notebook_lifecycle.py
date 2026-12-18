@@ -153,5 +153,46 @@ class NotebookLifecycleTests(unittest.TestCase):
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
+    def test_naive_bayes_notebook_compares_likelihood_families_and_serializes(self):
+        path = ROOT / "notebooks" / "05_Naive_Bayes.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for variant in [
+            "Gaussian Naive Bayes",
+            "Multinomial Naive Bayes",
+            "Complement Naive Bayes",
+            "Bernoulli Naive Bayes",
+            "Categorical Naive Bayes",
+        ]:
+            self.assertIn(variant, code)
+        for capability in [
+            "ForestFeatureEngineer()",
+            "StandardScaler()",
+            "MinMaxScaler()",
+            "KBinsDiscretizer(",
+            "model__var_smoothing",
+            "model__alpha",
+            "model__fit_prior",
+            "model__norm",
+            "model__binarize",
+            "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
+            "naive_bayes_cv_trials.csv",
+            "naive_bayes_variants.csv",
+            "naive_bayes.joblib",
+            "roc_auc_ovr_macro",
+            "average_precision_macro",
+            '"feature_names": list(X_train.columns)',
+            "np.testing.assert_array_equal",
+        ]:
+            self.assertIn(capability, code)
+        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertTrue(all(
+            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        ))
+
 if __name__ == "__main__":
     unittest.main()
