@@ -23,6 +23,7 @@ from src.anomaly_detection import detect_anomalies
 from src.data_cleaning import clean_feature_frame
 from src.performance import benchmark_model_artifact, predict_in_batches
 from src.streaming import score_stream_batch, append_stream_history
+from src.benchmark_metrics import load_benchmark_metrics, metrics_fingerprint
 
 ARTIFACTS = ROOT / "artifacts"
 METRICS_DIR = ARTIFACTS / "metrics"
@@ -95,19 +96,10 @@ def load_forest_dataset():
     frame["Cover_Type"] = bunch.target.astype(int)
     return frame
 
-@st.cache_data
-def load_metrics():
-    consolidated = METRICS_DIR / "ALL_MODEL_METRICS.csv"
-    if consolidated.exists():
-        return pd.read_csv(consolidated)
-    files = sorted(p for p in METRICS_DIR.glob("*.csv") if p.name != "ALL_MODEL_METRICS.csv") if METRICS_DIR.exists() else []
-    frames = []
-    for p in files:
-        try:
-            frames.append(pd.read_csv(p))
-        except Exception:
-            pass
-    return pd.concat(frames, ignore_index=True, sort=False) if frames else pd.DataFrame()
+@st.cache_data(show_spinner=False)
+def load_metrics(cache_token):
+    # Cache invalidates automatically whenever a metric file is added or updated.
+    return load_benchmark_metrics(METRICS_DIR)
 
 @st.cache_resource
 def load_bundle(path):
@@ -184,7 +176,7 @@ def render_live_stream_fragment(model, stream_frame, batch_size, signature):
         st.info("Press Start stream. A new prediction window will be processed automatically every two seconds.")
 
 
-metrics = load_metrics()
+metrics, metrics_source = load_metrics(metrics_fingerprint(METRICS_DIR))
 if not metrics.empty:
     metrics.columns = [str(c).strip() for c in metrics.columns]
 
@@ -202,6 +194,24 @@ with st.sidebar:
     st.markdown("---")
     st.caption(f"🧠 {count}/7 trained model artifacts")
     st.caption("ForestIQ · Interactive ML workspace")
+
+if not metrics.empty and metrics_source != "current consolidated notebook export":
+    st.info(
+        f"Displaying {metrics_source}. Run the full "
+        "notebooks/00_Run_All_Notebooks_Colab.ipynb workflow to refresh "
+        "the consolidated benchmark metrics."
+    )
+
+if (
+    "execution_mode" in metrics.columns
+    and metrics["execution_mode"].astype(str).eq("provisional_artifact_repair_refit").any()
+):
+    st.warning(
+        "The Logistic Regression artifact was repaired with a 40,000-row refit. "
+        "Its selected parameters came from smoke-mode validation; its CV/tuning fields "
+        "are intentionally blank. Run the full notebook 03 search before using this row "
+        "as a final benchmark result."
+    )
 
 if page == "Overview":
     st.markdown("""
@@ -225,9 +235,33 @@ if page == "Overview":
         <p><b>Clustering</b> discovers structure in feature space using K-Means without target labels.</p>
         <p class="muted">The official dataset is downloaded automatically on first use and cached locally.</p></div>""",unsafe_allow_html=True)
     with right:
-        st.markdown("""<div class="panel"><h3>🏆 Benchmark highlights</h3>
-        <div style="font-size:2rem;font-weight:800;color:#246b52">89.70%</div><b>Decision Tree accuracy</b>
-        <hr><div style="font-size:2rem;font-weight:800;color:#b88732">0.779</div><b>Regression R²</b></div>""",unsafe_allow_html=True)
+        st.markdown("<div class='panel'><h3>🏆 Benchmark highlights</h3></div>",unsafe_allow_html=True)
+        overview_classification = task_metrics("classification")
+        overview_regression = task_metrics("regression")
+        if {"algorithm", "f1_macro", "accuracy"}.issubset(overview_classification.columns):
+            ranked = overview_classification.assign(
+                _f1=pd.to_numeric(overview_classification["f1_macro"], errors="coerce")
+            ).dropna(subset=["_f1"])
+            if not ranked.empty:
+                best_classifier = ranked.sort_values("_f1", ascending=False).iloc[0]
+                st.metric("Top classifier", str(best_classifier["algorithm"]))
+                st.metric("Accuracy · Macro F1",
+                          f"{float(best_classifier['accuracy']):.2%} · {float(best_classifier['f1_macro']):.2%}")
+            else:
+                st.caption("No valid classification scores are available yet.")
+        else:
+            st.caption("No classification benchmark is available yet.")
+        if {"R2", "RMSE"}.issubset(overview_regression.columns):
+            regression_scores = overview_regression.assign(
+                _rmse=pd.to_numeric(overview_regression["RMSE"], errors="coerce")
+            ).dropna(subset=["_rmse"])
+            if not regression_scores.empty:
+                best_regression = regression_scores.sort_values("_rmse").iloc[0]
+                st.metric("Regression R²", f"{float(best_regression['R2']):.3f}")
+            else:
+                st.caption("No valid regression scores are available yet.")
+        else:
+            st.caption("No regression benchmark is available yet.")
     cls=task_metrics("classification")
     if not cls.empty:
         fig=px.bar(cls.sort_values("f1_macro"),x="f1_macro",y="algorithm",orientation="h",color="f1_macro",

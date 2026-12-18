@@ -13,6 +13,13 @@ class ProjectStructureTests(unittest.TestCase):
             self.assertEqual(nb["nbformat"],4)
             self.assertGreater(len(nb["cells"]),0)
 
+    def test_all_notebook_cells_have_unique_ids(self):
+        for path in NOTEBOOKS.glob("*.ipynb"):
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            cell_ids = [cell.get("id") for cell in notebook["cells"]]
+            self.assertTrue(all(isinstance(value, str) and value for value in cell_ids), path.name)
+            self.assertEqual(len(cell_ids), len(set(cell_ids)), path.name)
+
     def test_canonical_notebook_sequence_exists(self):
         expected=["00_Run_All_Notebooks_Colab.ipynb","01_Data_Preparation.ipynb",
           "02_Linear_Regression.ipynb","03_Logistic_Regression.ipynb","04_SVM.ipynb",
@@ -30,6 +37,7 @@ class ProjectStructureTests(unittest.TestCase):
         positions=[source.index(name) for name in ordered]
         self.assertEqual(positions,sorted(positions))
         self.assertIn("nbconvert",source)
+        self.assertIn('"git","-C"',source)
         self.assertIn("FORESTIQ_NOTEBOOK_SMOKE",source)
 
     def test_preparation_and_model_notebooks_share_parquet_contract(self):
@@ -82,9 +90,9 @@ class ProjectStructureTests(unittest.TestCase):
         controller=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in controller["cells"] if c["cell_type"]=="code")
         self.assertIn("pip",source)
-        self.assertIn("requirements.txt",source)
-        self.assertIn("pyarrow",source)
-        self.assertIn("scikit-learn==1.6.1",(ROOT/"requirements.txt").read_text(encoding="utf-8"))
+        self.assertIn("requirements-notebooks.txt",source)
+        self.assertIn("pyarrow",(ROOT/"requirements-notebooks.txt").read_text(encoding="utf-8"))
+        self.assertIn("scikit-learn==1.6.1",(ROOT/"requirements-notebooks.txt").read_text(encoding="utf-8"))
         for path in NOTEBOOKS.glob("*.ipynb"):
             nb=json.loads(path.read_text(encoding="utf-8"))
             code="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
@@ -98,6 +106,30 @@ class ProjectStructureTests(unittest.TestCase):
                 if cell["cell_type"]=="code":
                     self.assertIsNone(cell.get("execution_count"),path.name)
                     self.assertEqual(cell.get("outputs",[]),[],path.name)
+
+    def test_dashboard_uses_fresh_metrics_and_dynamic_benchmark_highlights(self):
+        app = (ROOT / "dashboard" / "app.py").read_text(encoding="utf-8")
+        helper = (ROOT / "src" / "benchmark_metrics.py").read_text(encoding="utf-8")
+        self.assertIn("load_benchmark_metrics", app)
+        self.assertIn("metrics_fingerprint", app)
+        self.assertIn("latest_per_model_mtime", helper)
+        self.assertNotIn("89.70%", app)
+        self.assertNotIn("0.779", app)
+        self.assertIn("provisional_artifact_repair_refit", app)
+        self.assertIn("smoke-mode validation", app)
+
+    def test_logistic_saga_search_has_bounded_full_run_budget(self):
+        notebook = json.loads((NOTEBOOKS / "03_Logistic_Regression.ipynb").read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        self.assertIn("max_iter=800", source)
+        self.assertIn('"sample_size": min(SAMPLE_ROWS, 20_000), "n_iter": 2', source)
+
+    def test_ci_runs_saved_model_artifact_validation(self):
+        workflow = (ROOT / ".github" / "workflows" / "build-test.yml").read_text(encoding="utf-8")
+        self.assertIn("tests/dashboard_smoke_check.py", workflow)
 
     def test_dashboard_exists_and_has_advanced_pages(self):
         app=(ROOT/"dashboard"/"app.py").read_text(encoding="utf-8")

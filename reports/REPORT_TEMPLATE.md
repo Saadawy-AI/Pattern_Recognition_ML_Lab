@@ -25,7 +25,7 @@ The new searches use explicit per-family training caps to keep large-scale searc
 
 ## 4. Experimental results
 
-The table below contains the previously completed baseline benchmark values from the earlier experiment version. The newly expanded multi-family searches have passed a reduced local execution smoke test, but a full Colab experiment has not yet refreshed these reported scores. Keep these legacy baseline values clearly labelled until the updated 00_Colab_Run_All.ipynb has completed; then replace this table only with the newly exported metrics.
+The table below contains the previously completed baseline benchmark values from the earlier experiment version. The newly expanded multi-family searches have passed a reduced local execution smoke test, but a full Colab experiment has not yet refreshed these reported scores. Keep these legacy baseline values clearly labelled until the notebooks/00_Run_All_Notebooks_Colab.ipynb has completed; then replace this table only with the newly exported metrics.
 
 | Task | Algorithm | Training rows | Main test metric(s) |
 |---|---|---:|---|
@@ -54,7 +54,7 @@ In the earlier baseline experiment, Decision Tree achieved 89.70% accuracy and 8
 The classification comparison should be interpreted with the different training sample sizes in mind, especially for exact RBF SVC, LinearSVC, Nystroem-SVM and KNN. Within each notebook, the model family is selected from validation performance after CV; the final test data is only used after selection. The clustering scores are internal, sample-based measures and do not demonstrate agreement with the known cover-type labels. The revised parameter searches need to be run fully in Colab before their new performance results can replace the legacy baseline table.
 
 ## 7. Advanced experiments
-The advanced experiment notebook compares all five classifier baselines with training-only random oversampling, reports per-class outcomes, compares original and engineered terrain features, and evaluates Decision Tree stability across three stratified training subsamples. Populate this section with values from ADVANCED_BASELINE_IMBALANCE.csv, FEATURE_ENGINEERING_ABLATION.csv and ROBUSTNESS_SUMMARY.csv after running the updated Colab controller. Do not infer improvements from the presence of these experiments; use the measured results.
+Optional advanced experiment utilities and previously exported CSVs are retained as supplementary material. They are not part of the current canonical 01–09 notebook run. Do not report their legacy CSV values as results of the current run; rerun the relevant experiment code and record fresh outputs before using them.
 
 The dashboard's Model Monitoring page provides on-demand feature and prediction drift screening; scheduled monitoring, persisted historical snapshots and alerts are not implemented. Live Prediction Stream replays a selected dataset/CSV every two seconds to demonstrate continuous inference, but it is not connected to Kafka, IoT devices or a production event broker. Performance Lab values are local microbenchmarks rather than cloud capacity or SLA guarantees. Team members and their contributions must be verified and recorded in TEAM_CONTRIBUTIONS.md before submission.
 

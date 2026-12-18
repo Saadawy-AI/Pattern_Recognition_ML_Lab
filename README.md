@@ -53,7 +53,7 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 
 1. Push or open the repository on GitHub.
 2. Open `notebooks/00_Run_All_Notebooks_Colab.ipynb` in Google Colab.
-3. Run all cells. The runner clones the repository, installs dependencies, runs data preparation first, then algorithms 02–08 and comparison 09.
+3. Run all cells. The runner clones or fast-forward-updates the repository, installs only requirements-notebooks.txt, runs data preparation first, then algorithms 02–08 and comparison 09.
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
@@ -66,7 +66,8 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 - `artifacts/metrics/` — per-family parameter trials, CV summaries and final metrics.
 - `artifacts/predictions/` — held-out predictions and cluster assignments.
 - `src/` — shared feature engineering, experiment utilities, cleaning, imbalance, monitoring and performance modules.
-- `tests/` — notebook contract, algorithm, project-structure and dashboard tests.
+- `tests/` — notebook contract, algorithm, project-structure, saved-model and dashboard smoke tests.
+- `requirements-notebooks.txt` — lightweight Colab notebook dependencies; requirements.txt is for the full dashboard/runtime.
 - `generate_algorithm_notebooks.py` — regenerates algorithm experiments and applies the canonical notebook structure.
 - `restructure_notebooks.py` — creates the data-preparation and Colab master notebooks, renumbers algorithm notebooks and enforces the shared-data contract.
 

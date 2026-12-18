@@ -74,6 +74,6 @@ Isolation Forest is fitted on a reference sample from the built-in dataset and t
 
 ## Artifacts and compatibility
 
-Models are loaded from artifacts/models/; benchmark metrics are loaded from artifacts/metrics/ALL_MODEL_METRICS.csv. The supplied model artifacts were serialized with scikit-learn 1.6.1. Keep scikit-learn==1.6.1 when training or loading these joblib bundles.
+Models are loaded from artifacts/models/; benchmark metrics prefer artifacts/metrics/all_algorithms_metrics.csv from notebook 09, then per-algorithm *_metrics.csv exports, and only then the archived ALL_MODEL_METRICS.csv snapshot. The dashboard labels non-current fallback sources and refreshes its cache when metrics files change. The supplied model artifacts were serialized with scikit-learn 1.6.1. Keep scikit-learn==1.6.1 when training or loading these joblib bundles.
 
 See DEPLOYMENT_GUIDE.md for online deployment steps and current deployment limitations.

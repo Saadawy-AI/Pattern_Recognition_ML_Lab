@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, re
+import json, re, uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 NB=ROOT/"notebooks"
@@ -287,6 +287,7 @@ try:
 except ImportError: IN_COLAB=False
 if IN_COLAB:
  if not (PROJECT/".git").exists(): subprocess.run(["git","clone",REPO_URL,str(PROJECT)],check=True)
+ else: subprocess.run(["git","-C",str(PROJECT),"pull","--ff-only"],check=True)
 else:
  PROJECT=Path.cwd()
  while not (PROJECT/"notebooks").is_dir() and PROJECT!=PROJECT.parent: PROJECT=PROJECT.parent
@@ -296,7 +297,7 @@ print("Project root:",PROJECT)
 '''
 master_run=r'''# Set smoke for a short execution check, or full for the full benchmark.
 RUN_MODE="full"
-subprocess.run([sys.executable,"-m","pip","install","-q","-r","requirements.txt","pyarrow"],check=True)
+subprocess.run([sys.executable,"-m","pip","install","-q","-r","requirements-notebooks.txt"],check=True)
 os.environ["FORESTIQ_NOTEBOOK_SMOKE"]="1" if RUN_MODE=="smoke" else "0"
 os.environ["FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS"]="1" if RUN_MODE=="smoke" else "4"
 EXECUTED=PROJECT/"executed_notebooks"; EXECUTED.mkdir(exist_ok=True)
@@ -338,4 +339,17 @@ for name in [x[1] for x in mapping]:
  text="\n".join("".join(c.get("source",[])) for c in n["cells"] if c["cell_type"]=="code")
  if "covertype_preprocessed.parquet" not in text: raise RuntimeError(f"{name} does not read shared data")
  if "fetch_covtype(as_frame=True).frame.copy()" in text: raise RuntimeError(f"{name} still fetches raw data")
-print("Canonical notebook sequence prepared.")
+# Give every cell a stable-format unique ID required by nbformat v4.5+.
+for notebook_path in sorted(NB.glob("*.ipynb")):
+    notebook = json.loads(notebook_path.read_text(encoding="utf-8"))
+    seen_ids = set()
+    for cell in notebook.get("cells", []):
+        cell_id = cell.get("id")
+        if not isinstance(cell_id, str) or not cell_id or cell_id in seen_ids:
+            cell_id = uuid.uuid4().hex[:8]
+            while cell_id in seen_ids:
+                cell_id = uuid.uuid4().hex[:8]
+            cell["id"] = cell_id
+        seen_ids.add(cell_id)
+    notebook_path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1), encoding="utf-8")
+print("Canonical notebook sequence prepared; all notebook cells have unique IDs.")

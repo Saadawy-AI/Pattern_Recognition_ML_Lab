@@ -52,7 +52,7 @@
 - [ ] Scheduled monitoring, historical drift persistence and alerts are not implemented.
 - [ ] Live stream is a replay simulator; external Kafka/IoT ingestion is not connected.
 - [ ] SHAP explanations need to be exercised against all selected models and reviewed for interpretation.
-- [ ] Run the full updated 00_Colab_Run_All.ipynb in Colab, completing all expanded estimator-family searches and 10_Advanced_Experiments.ipynb; review all generated CV trials, variant comparisons and final metrics.
+- [ ] Run notebooks/00_Run_All_Notebooks_Colab.ipynb in Colab with RUN_MODE="full"; review the outputs from notebooks 01–09, including all generated CV trials, estimator-family comparisons and final metrics.
 
 ## Final submission preparation
 - [ ] Capture screenshots of the dashboard and key notebook results.

@@ -287,8 +287,8 @@ specifications = [
         "name": "Logistic Regression — SAGA / Elastic Net",
         "estimator": make_logistic_pipeline(
             LogisticRegression(
-                solver="saga", penalty="elasticnet", max_iter=2_000,
-                tol=5e-2, random_state=RANDOM_STATE,
+                solver="saga", penalty="elasticnet", max_iter=800,
+                tol=1e-1, random_state=RANDOM_STATE,
             )
         ),
         "parameters": {
@@ -297,7 +297,9 @@ specifications = [
             "model__l1_ratio": [0.10, 0.25, 0.50, 0.75, 0.90],
             "model__class_weight": class_weights,
         },
-        "sample_size": SAMPLE_ROWS, "n_iter": 4,
+        # SAGA is substantially more expensive on this wide multiclass dataset.
+        # Keep a lower, explicit search budget while preserving five-fold CV.
+        "sample_size": min(SAMPLE_ROWS, 20_000), "n_iter": 2,
     },
     {
         "name": "Logistic Regression — Liblinear / L2 (one-vs-rest)",
@@ -342,7 +344,7 @@ print("Class-weight candidates:", class_weights)
 
 set_cell(11, "markdown", """## 4. Stratified CV, hyperparameter optimisation and validation selection
 
-Full mode uses five-fold StratifiedKFold and four randomized configurations per family. Smoke mode reduces the training sample and fold count but still tests multiple parameter configurations when FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS is set above one. The family winner is selected using validation macro F1, not the test data.""")
+Full mode uses five-fold StratifiedKFold. LBFGS, Liblinear and SGD compare four randomized configurations each; the more expensive SAGA/Elastic-Net family uses two configurations on a 20,000-row training sample. Smoke mode reduces the training sample and fold count but still tests multiple parameter configurations when FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS is set above one. The family winner is selected using validation macro F1, not the test data.""")
 set_cell(12, "code", '''family_summary, cv_trials, fitted_families, selected_variant, best_model = run_supervised_variants(
     X_train, y_train, X_validation, y_validation, specifications,
     task="classification", scoring="f1_macro",
