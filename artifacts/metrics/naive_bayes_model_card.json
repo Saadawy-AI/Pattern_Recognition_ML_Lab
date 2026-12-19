@@ -1,0 +1,55 @@
+{
+  "algorithm": "Naive Bayes",
+  "target": "Cover_Type",
+  "classes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "run_mode": "full",
+  "dataset_artifact": "data/processed/covertype_preprocessed.parquet",
+  "excluded_predictor": "Elevation",
+  "selection_metric": "validation_macro_f1",
+  "selected_variant": "Categorical Naive Bayes",
+  "best_params": "{\"discretize__n_bins\": 8, \"model__alpha\": 0.010769295702717497, \"model__fit_prior\": true, \"reduce\": \"passthrough\"}",
+  "training_pool_rows": 406708,
+  "fitted_sample_rows": 50000,
+  "validation_rows": 5000,
+  "test_rows": 5000,
+  "test_metrics": {
+    "accuracy": 0.5674,
+    "balanced_accuracy": 0.5033475874936063,
+    "precision_macro": 0.4046674724877903,
+    "recall_macro": 0.5033475874936063,
+    "f1_macro": 0.4248772236684987,
+    "f1_weighted": 0.5811193010310118,
+    "roc_auc_ovr_macro": 0.8758718757173585,
+    "average_precision_macro": 0.4406350600342819,
+    "log_loss_multiclass": 1.194342371770426,
+    "brier_score_multiclass": 0.5987174246871586,
+    "top_label_ece": 0.17180909832893332
+  },
+  "baseline_test": {
+    "accuracy": 0.4876,
+    "balanced_accuracy": 0.14285714285714285,
+    "f1_macro": 0.09365036684208505
+  },
+  "macro_f1_bootstrap_95_ci": [
+    0.3985494238386916,
+    0.4514361645721687
+  ],
+  "prediction_ms_per_row": 0.011519060000136961,
+  "artifact_size_mb": 0.1264209747314453,
+  "limitations": [
+    "Naive Bayes assumes conditional independence between features given the class.",
+    "Class priors/fit_prior and ComplementNB are used for imbalance-aware comparisons; Naive Bayes has no class_weight parameter.",
+    "MultinomialNB receives non-negative scaled magnitudes, not literal event counts.",
+    "BernoulliNB depends on the tuned binarization threshold.",
+    "CategoricalNB discretisation loses within-bin information.",
+    "Smoke-mode measurements are execution checks, not benchmark results."
+  ]
+}

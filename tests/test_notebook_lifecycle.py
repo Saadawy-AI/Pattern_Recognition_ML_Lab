@@ -222,8 +222,26 @@ class NotebookLifecycleTests(unittest.TestCase):
             "average_precision_macro",
             '"feature_names": list(X_train.columns)',
             "np.testing.assert_array_equal",
+            "SELECTOR_K_VALUES",
+            "model__priors",
+            "log_loss_multiclass",
+            "brier_score_multiclass",
+            "top_label_ece",
+            "naive_bayes_calibration.csv",
+            "naive_bayes_selective_prediction.csv",
+            "naive_bayes_baseline_reference.csv",
+            "naive_bayes_model_card.json",
+            "naive_bayes_data_quality_report.csv",
+            "deployed_predict_proba",
+            "duplicate column names",
+            "numeric_prediction_drift",
+            "naive_bayes_monitoring_baseline.json",
+            "np.testing.assert_allclose",
+            '"run_mode": "smoke" if FAST_DEMO else "full"',
         ]:
             self.assertIn(capability, code)
+        self.assertNotIn("naive_bayes_baseline_metrics.csv", code)
+        self.assertIn("no class_weight", code)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []

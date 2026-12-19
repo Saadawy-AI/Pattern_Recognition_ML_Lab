@@ -48,7 +48,7 @@ for p in [ROOT/"notebooks"/name for name in ["01_Linear_Regression.ipynb","02_Lo
             c.execution_count=None
             c.outputs=[]
     # Add an executable quality audit and focused EDA after dataset loading.
-    setup_i=next((i for i,c in enumerate(nb.cells) if c.cell_type=="code" and ("df = fetch_covtype(as_frame=True).frame.copy()" in c.source or "# Data collection: sample deterministically" in c.source)), None)
+    setup_i=next((i for i,c in enumerate(nb.cells) if c.cell_type=="code" and ("df = fetch_covtype(as_frame=True).frame.copy()" in c.source or "df = pd.read_parquet(processed_path)" in c.source or "# Data collection: sample deterministically" in c.source)), None)
     if setup_i is None: raise RuntimeError(f"Could not locate data collection cell in {p.name}")
     audit_present=any(c.cell_type=="code" and "Data quality audit:" in c.source for c in nb.cells)
     audit=nbformat.v4.new_code_cell('''# Data quality audit: report issues before any cleaning or model fitting.

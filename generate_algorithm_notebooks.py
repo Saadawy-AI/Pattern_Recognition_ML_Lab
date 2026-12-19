@@ -828,3 +828,5 @@ runpy.run_path(str(ROOT / "finalize_linear_regression_notebook.py"), run_name="_
 runpy.run_path(str(ROOT / "finalize_logistic_regression_notebook.py"), run_name="__main__")
 # Apply the final KNN quality pass after renumbering/lifecycle stages.
 runpy.run_path(str(ROOT / "finalize_knn_notebook.py"), run_name="__main__")
+# Finalise Naive Bayes after notebook numbering and lifecycle sections.
+runpy.run_path(str(ROOT / "finalize_naive_bayes_notebook.py"), run_name="__main__")
