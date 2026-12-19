@@ -53,15 +53,15 @@ class BenchmarkMetricsTests(unittest.TestCase):
             self.assertEqual(set(frame["algorithm"]), {"Tree", "Ridge"})
             self.assertEqual(source, "per-algorithm metrics exports")
 
-    def test_uses_legacy_snapshot_only_when_current_exports_are_absent(self):
+    def test_ignores_legacy_snapshot_when_current_exports_are_absent(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
             pd.DataFrame({"algorithm": ["Legacy"]}).to_csv(
                 folder / "ALL_MODEL_METRICS.csv", index=False
             )
             frame, source = load_benchmark_metrics(folder)
-            self.assertEqual(frame.loc[0, "algorithm"], "Legacy")
-            self.assertEqual(source, "legacy ALL_MODEL_METRICS.csv snapshot")
+            self.assertTrue(frame.empty)
+            self.assertEqual(source, "no benchmark metrics found")
 
     def test_filters_legacy_snapshot_rows_from_consolidated_export(self):
         with tempfile.TemporaryDirectory() as temporary:

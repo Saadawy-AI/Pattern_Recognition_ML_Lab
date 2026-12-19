@@ -43,7 +43,7 @@ def _exclude_legacy_snapshot_rows(frame: pd.DataFrame | None) -> pd.DataFrame | 
 
 
 def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
-    """Prefer the canonical notebook-09 export, then per-model exports, then legacy."""
+    """Prefer the canonical notebook-09 export, then current per-model exports."""
     directory = Path(metrics_dir)
     if not directory.is_dir():
         return pd.DataFrame(), "no benchmark metrics found"
@@ -74,11 +74,5 @@ def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
             frames.append(frame)
     if frames:
         return pd.concat(frames, ignore_index=True, sort=False), "per-algorithm metrics exports"
-
-    legacy = directory / "ALL_MODEL_METRICS.csv"
-    if legacy.is_file():
-        frame = _read_metrics(legacy)
-        if frame is not None:
-            return frame, "legacy ALL_MODEL_METRICS.csv snapshot"
 
     return pd.DataFrame(), "no benchmark metrics found"
