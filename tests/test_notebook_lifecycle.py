@@ -163,9 +163,23 @@ class NotebookLifecycleTests(unittest.TestCase):
             "prediction_ms_per_row",
             "artifact_size_mb",
             '"feature_names": list(X_train.columns)',
+            "MinMaxScaler()",
+            "RobustScaler()",
+            "SCALER_OPTIONS",
+            "knn_baseline_reference.csv",
+            "knn_model_card.json",
+            "knn_selective_prediction.csv",
+            "knn_effect_scaling.csv",
+            "knn_complexity.csv",
+            "knn_monitoring_baseline.json",
+            "knn_noise_robustness.csv",
+            "knn_feature_drift.csv",
+            "deployed_predict(frame)",
             "np.testing.assert_array_equal",
         ]:
             self.assertIn(capability, code)
+        self.assertNotIn("knn_baseline_metrics.csv", code)
+        self.assertIn("no KNN class_weight", code)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []

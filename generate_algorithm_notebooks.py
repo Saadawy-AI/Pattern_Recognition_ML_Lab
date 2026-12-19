@@ -826,3 +826,5 @@ runpy.run_path(str(ROOT / "add_lifecycle_stage_sections.py"), run_name="__main__
 runpy.run_path(str(ROOT / "finalize_linear_regression_notebook.py"), run_name="__main__")
 # Close the remaining Logistic Regression gaps (idempotent; must run after the lifecycle sections).
 runpy.run_path(str(ROOT / "finalize_logistic_regression_notebook.py"), run_name="__main__")
+# Apply the final KNN quality pass after renumbering/lifecycle stages.
+runpy.run_path(str(ROOT / "finalize_knn_notebook.py"), run_name="__main__")
