@@ -180,6 +180,9 @@ class NotebookLifecycleTests(unittest.TestCase):
             self.assertIn(capability, code)
         self.assertNotIn("knn_baseline_metrics.csv", code)
         self.assertIn("no KNN class_weight", code)
+        self.assertEqual(code.count("target_labels_are_1_to_7"), 1)
+        self.assertEqual(code.count('"heldout_macro_f1"'), 1)
+        self.assertEqual(code.count("SCALER_OPTIONS ="), 1)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []

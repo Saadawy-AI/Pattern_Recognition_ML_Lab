@@ -405,6 +405,48 @@ cells[34].source = cells[34].source.replace(
     "**Imbalance note:** KNN has no built-in class_weight; this workflow uses stratification, Macro-F1/Balanced Accuracy, uniform-vs-distance voting and per-class reporting instead of claiming class reweighting.\n\n**Limitations:** KNN performance depends on scaling, distance concentration, feature representation, training sample size and the chosen neighborhood settings."
 )
 
+
+# Remove duplicate data-contract and monitoring blocks from older finalizer revisions.
+target_quality_block = """assert set(df["Cover_Type"].astype(int).unique()) == set(range(1, 8)), "Cover_Type must contain labels 1..7."
+for prefix, expected_count in (("Wilderness_Area_", 4), ("Soil_Type_", 40)):
+    group = [column for column in df.columns if column.startswith(prefix)]
+    assert len(group) == expected_count, f"Expected {expected_count} {prefix} indicators; found {len(group)}."
+    assert df[group].isin([0, 1]).all().all(), f"{prefix} indicators must be binary."
+    assert df[group].sum(axis=1).eq(1).all(), f"Each row must have exactly one active {prefix} indicator."
+"""
+while cells[5].source.count(target_quality_block) > 1:
+    idx = cells[5].source.rfind(target_quality_block)
+    cells[5].source = cells[5].source[:idx] + cells[5].source[idx + len(target_quality_block):]
+
+prep_contract_block = """    "target_labels_are_1_to_7": set(df["Cover_Type"].astype(int).unique()) == set(range(1, 8)),
+    "wilderness_one_hot_valid": bool(
+        len([c for c in prep_binary if c.startswith("Wilderness_Area")]) == 4
+        and df[[c for c in prep_binary if c.startswith("Wilderness_Area")]].sum(axis=1).eq(1).all()
+    ),
+    "soil_one_hot_valid": bool(
+        len([c for c in prep_binary if c.startswith("Soil_Type")]) == 40
+        and df[[c for c in prep_binary if c.startswith("Soil_Type")]].sum(axis=1).eq(1).all()
+    ),
+"""
+while cells[8].source.count(prep_contract_block) > 1:
+    idx = cells[8].source.rfind(prep_contract_block)
+    cells[8].source = cells[8].source[:idx] + cells[8].source[idx + len(prep_contract_block):]
+
+monitor_values_block = """    "heldout_macro_f1": float(metrics["f1_macro"]),
+    "heldout_balanced_accuracy": float(metrics["balanced_accuracy"]),
+    "fitted_reference_rows": int(selected_row["sample_rows"]),
+"""
+while cells[33].source.count(monitor_values_block) > 1:
+    idx = cells[33].source.rfind(monitor_values_block)
+    cells[33].source = cells[33].source[:idx] + cells[33].source[idx + len(monitor_values_block):]
+
+monitor_print_block = """print("Held-out macro F1 reference:", round(metrics["f1_macro"], 4))
+print("Monitor KNN reference-set size and latency together; both grow with stored observations.")
+"""
+while cells[33].source.count(monitor_print_block) > 1:
+    idx = cells[33].source.rfind(monitor_print_block)
+    cells[33].source = cells[33].source[:idx] + cells[33].source[idx + len(monitor_print_block):]
+
 # Normalize changes so repeated executions are idempotent.
 scale_block = "Every fold fits feature engineering, scaling, selection and PCA using only that fold's training portion."
 cells[19].source = cells[19].source.replace(scale_block + " " + scale_block, scale_block)
