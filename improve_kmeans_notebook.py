@@ -83,7 +83,6 @@ from IPython.display import display
 from sklearn.base import clone
 from sklearn.cluster import KMeans, MiniBatchKMeans, BisectingKMeans
 from sklearn.decomposition import PCA
-from sklearn.datasets import fetch_covtype
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.metrics import (
     adjusted_rand_score, calinski_harabasz_score, davies_bouldin_score,
@@ -130,29 +129,32 @@ print("Parameter draws per family:", SEARCH_ITERATIONS)
 """)
 
 code(r"""
-# Data collection: sample deterministically before creating a working DataFrame.
-bunch = fetch_covtype(as_frame=False)
-source_rows = int(len(bunch.data))
-source_feature_names = list(bunch.feature_names)
+# Data collection: use the one canonical preprocessed artifact built by notebook 01.
+processed_path = PROJECT_ROOT / "data" / "processed" / "covertype_preprocessed.parquet"
+if not processed_path.is_file():
+    raise FileNotFoundError(
+        f"Missing {processed_path}. Run 01_Data_Preparation.ipynb before K-Means."
+    )
+shared_df = pd.read_parquet(processed_path)
+required_columns = {"Cover_Type", "Elevation"}
+missing_columns = sorted(required_columns - set(shared_df.columns))
+if missing_columns:
+    raise ValueError(f"Shared Covertype artifact is missing columns: {missing_columns}")
+source_rows = int(len(shared_df))
 sample_rows = min(SAMPLE_ROWS, source_rows)
-sample_indices = np.random.RandomState(RANDOM_STATE).choice(
+sample_positions = np.random.RandomState(RANDOM_STATE).choice(
     source_rows, size=sample_rows, replace=False
 )
-source_index = pd.Index(sample_indices, name="source_row_index")
+df = shared_df.iloc[sample_positions].copy()
+del shared_df, sample_positions
 
-X_collected = pd.DataFrame(
-    bunch.data[sample_indices], columns=source_feature_names, index=source_index
-)
-# External labels are kept in a separate aligned Series, never placed in X.
-y_external = pd.Series(
-    np.asarray(bunch.target)[sample_indices], index=source_index, name="Cover_Type"
-)
-df = X_collected.copy()
-df["Cover_Type"] = y_external
-del bunch, sample_indices
+# Keep Cover_Type only as an aligned post-hoc diagnostic label. Both labels
+# are excluded from the clustering predictor matrix below.
+y_external = df["Cover_Type"].astype(int).copy()
+X_collected = df.drop(columns=["Cover_Type", "Elevation"], errors="ignore").copy()
 
-print("Official source rows:", f"{source_rows:,}")
-print("Working sample:", X_collected.shape)
+print("Canonical preprocessed source rows:", f"{source_rows:,}")
+print("Working clustering sample:", X_collected.shape)
 print("Input feature groups:")
 display(pd.Series({
     "terrain_numeric": len([

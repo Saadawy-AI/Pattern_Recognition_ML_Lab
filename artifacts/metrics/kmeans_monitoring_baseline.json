@@ -1,0 +1,39 @@
+{
+  "algorithm": "K-Means",
+  "model_file": "kmeans_bundle.joblib",
+  "selected_variant": "MiniBatchKMeans",
+  "reference_partition": "training sample",
+  "current_partition": "held-out test",
+  "reference_rows": 5000,
+  "current_rows": 12000,
+  "max_feature_psi": 0.0060062710893552,
+  "features_high_drift": 0,
+  "features_moderate_drift": 0,
+  "cluster_psi": 0.000741744866533866,
+  "reference_cluster_share": {
+    "0": 0.2328,
+    "1": 0.0096,
+    "2": 0.0698,
+    "3": 0.086,
+    "4": 0.1446,
+    "5": 0.2568,
+    "6": 0.2004
+  },
+  "current_cluster_share": {
+    "0": 0.22825,
+    "1": 0.008,
+    "2": 0.06958333333333333,
+    "3": 0.08958333333333333,
+    "4": 0.14591666666666667,
+    "5": 0.2623333333333333,
+    "6": 0.19633333333333333
+  },
+  "clusters_absent_from_test": [],
+  "minimum_test_cluster_share": 0.008,
+  "latency_ms_per_row": 0.05351449999579927,
+  "alert_rules": {
+    "feature_psi_high": 0.2,
+    "cluster_psi_high": 0.2,
+    "min_cluster_share": 0.01
+  }
+}

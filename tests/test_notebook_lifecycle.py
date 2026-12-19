@@ -337,12 +337,21 @@ class NotebookLifecycleTests(unittest.TestCase):
             "normalized_mutual_info_score(",
             "kmeans_cv_trials.csv",
             "kmeans_variants.csv",
-            "kmeans_baseline_metrics.csv",
+            "kmeans_baseline_reference.csv",
             "kmeans_test_cluster_sizes.csv",
             "kmeans_bundle.joblib",
             '"scaler": preprocessor',
             '"model": cluster_estimator',
             "np.testing.assert_array_equal",
+            "silhouette_samples(",
+            "silhouette_ci_95_low",
+            "silhouette_delta_vs_baseline_test",
+            "kmeans_silhouette_confidence_interval.csv",
+            "kmeans_model_card.json",
+            '"bundle_version": 2',
+            "duplicate column names",
+            "kmeans_cluster_drift.csv",
+            "clusters_absent_from_test",
         ]:
             self.assertIn(capability, code)
         self.assertTrue(any(
@@ -353,6 +362,13 @@ class NotebookLifecycleTests(unittest.TestCase):
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
+
+    def test_kmeans_rebuild_uses_the_canonical_dataset_and_finalizer(self):
+        builder = (ROOT / "improve_kmeans_notebook.py").read_text(encoding="utf-8")
+        generator = (ROOT / "generate_algorithm_notebooks.py").read_text(encoding="utf-8")
+        self.assertIn("covertype_preprocessed.parquet", builder)
+        self.assertNotIn("fetch_covtype(", builder)
+        self.assertIn("finalize_kmeans_notebook.py", generator)
 
 if __name__ == "__main__":
     unittest.main()

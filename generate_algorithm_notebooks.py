@@ -832,3 +832,5 @@ runpy.run_path(str(ROOT / "finalize_knn_notebook.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "finalize_naive_bayes_notebook.py"), run_name="__main__")
 # Finalise Decision Tree after notebook numbering and lifecycle sections.
 runpy.run_path(str(ROOT / "finalize_decision_tree_notebook.py"), run_name="__main__")
+# Finalise K-Means after notebook numbering and lifecycle sections.
+runpy.run_path(str(ROOT / "finalize_kmeans_notebook.py"), run_name="__main__")

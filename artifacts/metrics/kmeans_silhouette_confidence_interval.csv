@@ -1,0 +1,2 @@
+metric,estimate,bootstrap_ci_95_low,bootstrap_ci_95_high,scored_rows,bootstrap_replicates
+mean_test_silhouette,0.24680007994072345,0.2414960267873633,0.25227545891265407,3000,1000
