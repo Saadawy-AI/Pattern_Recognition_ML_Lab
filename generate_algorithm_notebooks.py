@@ -818,3 +818,11 @@ runpy.run_path(str(ROOT / "improve_naive_bayes_notebook.py"))
 runpy.run_path(str(ROOT / "improve_decision_tree_notebook.py"))
 runpy.run_path(str(ROOT / "improve_kmeans_notebook.py"))
 runpy.run_path(str(ROOT / "restructure_notebooks.py"))
+# Replace the short data-preparation notebook written by restructure_notebooks.py with the complete one.
+runpy.run_path(str(ROOT / "build_data_preparation_notebook.py"))
+# Finally add the explicit 18-stage lifecycle sections (idempotent; runs after renumbering).
+runpy.run_path(str(ROOT / "add_lifecycle_stage_sections.py"), run_name="__main__")
+# Close the remaining Linear Regression gaps (idempotent; must run after the lifecycle sections).
+runpy.run_path(str(ROOT / "finalize_linear_regression_notebook.py"), run_name="__main__")
+# Close the remaining Logistic Regression gaps (idempotent; must run after the lifecycle sections).
+runpy.run_path(str(ROOT / "finalize_logistic_regression_notebook.py"), run_name="__main__")

@@ -7,7 +7,7 @@ on:
     branches: [main, master]
 
 jobs:
-  test-and-build:
+  test-and-validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -30,6 +30,3 @@ jobs:
 
       - name: Run offline Streamlit page and inference smoke tests
         run: python tests/streamlit_app_smoke.py
-
-      - name: Validate Docker build
-        run: docker build -t forestiq:ci .

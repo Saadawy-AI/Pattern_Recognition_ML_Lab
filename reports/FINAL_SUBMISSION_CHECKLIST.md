@@ -43,7 +43,7 @@
 - [x] Shared data-cleaning module for prediction, clustering, monitoring, anomaly detection and stream playback.
 - [x] Two-second replay stream simulator and rolling prediction history.
 - [x] Model inference benchmarking and bounded batch prediction helpers.
-- [x] Cloud-ready Streamlit entry point, Docker packaging and GitHub Actions CI.
+- [x] Streamlit Community Cloud entry point, Python runtime configuration and GitHub Actions validation.
 - [x] Contribution workflow and team contribution-record templates.
 
 ## Production deployment caveats

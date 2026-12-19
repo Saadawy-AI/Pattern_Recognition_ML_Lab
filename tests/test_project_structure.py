@@ -142,9 +142,9 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertTrue((ROOT/".streamlit"/"config.toml").is_file())
         self.assertTrue((ROOT/".github"/"workflows"/"build-test.yml").is_file())
         self.assertTrue((ROOT/"DEPLOYMENT_GUIDE.md").is_file())
-        self.assertIn("PORT",(ROOT/"Dockerfile").read_text(encoding="utf-8"))
         self.assertTrue((ROOT/"streamlit_app.py").is_file())
         self.assertTrue((ROOT/"runtime.txt").is_file())
+        self.assertTrue((ROOT/".streamlit"/"config.toml").is_file())
 
     def test_required_advanced_modules_exist(self):
         for name in ["feature_engineering.py","imbalance.py","monitoring.py","advanced_experiments.py",
@@ -156,8 +156,18 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertTrue((ROOT/"CONTRIBUTING.md").is_file())
         self.assertTrue((ROOT/"TEAM_CONTRIBUTIONS.md").is_file())
 
-    def test_shap_dependency_declared_for_cloud_and_docker(self):
+    def test_shap_dependency_declared_for_dashboard(self):
         self.assertIn("shap",(ROOT/"requirements.txt").read_text(encoding="utf-8").lower())
-        self.assertIn("shap",(ROOT/"requirements-docker.txt").read_text(encoding="utf-8").lower())
+
+    def test_docker_packaging_files_are_removed(self):
+        docker_files = [
+            "Dockerfile", ".dockerignore", "compose.yaml", "compose.yml",
+            "docker-compose.yml", "docker-compose.yaml", "requirements-docker.txt",
+            "DOCKER_GUIDE.md", "RUN_DOCKER.bat",
+        ]
+        for name in docker_files:
+            self.assertFalse((ROOT / name).exists(), f"Obsolete container file remains: {name}")
+        workflow = (ROOT / ".github" / "workflows" / "build-test.yml").read_text(encoding="utf-8").lower()
+        self.assertNotIn("docker", workflow)
 
 if __name__=="__main__": unittest.main()

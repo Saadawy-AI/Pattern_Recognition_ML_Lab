@@ -108,7 +108,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "np.testing.assert_array_equal",
         ]:
             self.assertIn(capability, code)
-        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -147,7 +147,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "np.testing.assert_array_equal",
         ]:
             self.assertIn(capability, code)
-        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -188,7 +188,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "np.testing.assert_array_equal",
         ]:
             self.assertIn(capability, code)
-        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -228,7 +228,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "np.testing.assert_array_equal",
         ]:
             self.assertIn(capability, code)
-        self.assertEqual(len(notebook["cells"]), 18)
+        self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -275,7 +275,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertTrue(any(
             token in code for token in ("baseline_kmeans =", "baseline_model =")
         ))
-        self.assertEqual(len(notebook["cells"]), 17)
+        self.assertEqual(len(notebook["cells"]), 33)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
@@ -322,3 +322,36 @@ class NotebookPipelineContractTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertIn("nbconvert", code)
         self.assertIn("FORESTIQ_NOTEBOOK_SMOKE", code)
+
+
+class NotebookLifecycleStageSectionTests(unittest.TestCase):
+    STAGES = [
+        "EDA", "Data Preprocessing", "Data Splitting", "Feature Engineering",
+        "Feature Extraction", "Feature Selection", "Dimensionality Reduction",
+        "Handling Imbalanced Data", "Baseline Modeling", "Model Selection",
+        "Model Training", "Cross-Validation", "Hyperparameter Optimization",
+        "Model Evaluation", "Model Validation & Robustness",
+        "Model Saving & Serialization", "Model Deployment", "Model Monitoring",
+    ]
+
+    def test_every_algorithm_notebook_has_a_section_for_each_of_the_18_stages(self):
+        for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            headings = "\n".join(
+                line for cell in notebook["cells"] if cell["cell_type"] == "markdown"
+                for line in "".join(cell.get("source", [])).splitlines()
+                if line.startswith("## Lifecycle Stage")
+            )
+            for stage in self.STAGES:
+                self.assertIn(stage, headings, f"{path.name} has no section for {stage}")
+
+    def test_deployment_and_monitoring_stages_are_executable(self):
+        for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            code = "\n".join(
+                "".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "code"
+            )
+            self.assertIn("feature_drift_report(", code, path.name)
+            self.assertIn("_monitoring_baseline.json", code, path.name)
+            self.assertIn("_noise_robustness.csv", code, path.name)
+            self.assertTrue("def deployed_predict" in code or "def deployed_assign_cluster" in code, path.name)
