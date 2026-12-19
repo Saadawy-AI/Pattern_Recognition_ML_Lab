@@ -88,6 +88,29 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn("path.name.casefold() not in",source)
         self.assertIn('"all_model_metrics.csv"',source)
 
+        for token in [
+            "FRESHNESS_WARNING_DAYS",
+            "benchmark_eligible",
+            "quality_audit",
+            "rank_macro_f1",
+            "rank_rmse",
+            "rank_silhouette",
+            "all_algorithms_benchmark_manifest.json",
+            "test-row identities are not exported",
+            "common held-out row identifiers",
+        ]:
+            self.assertIn(token, source)
+
+    def test_model_comparison_builder_is_wired_after_all_model_notebooks(self):
+        builder = (ROOT / "build_model_comparison_notebook.py").read_text(encoding="utf-8")
+        generator = (ROOT / "generate_algorithm_notebooks.py").read_text(encoding="utf-8")
+        for token in ["classification", "regression", "clustering",
+                      "all_algorithms_source_audit.csv",
+                      "all_algorithms_quality_audit.csv",
+                      "all_algorithms_benchmark_manifest.json"]:
+            self.assertIn(token, builder)
+        self.assertIn("build_model_comparison_notebook.py", generator)
+
     def test_notebook_dependencies_are_installed_in_master_only(self):
         controller=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in controller["cells"] if c["cell_type"]=="code")

@@ -1,0 +1,52 @@
+{
+  "model": "Linear Regression family (OLS / Ridge / Lasso / Elastic Net / SGD)",
+  "selected_variant": "Lasso Regression (L1)",
+  "target": "Elevation (metres)",
+  "best_params": "{\"model__alpha\": 0.02736801827846297, \"reduce\": \"passthrough\", \"select\": \"passthrough\"}",
+  "data": {
+    "source": "data/processed/covertype_preprocessed.parquet",
+    "train_pool_rows": 406708,
+    "training_cap_rows": 80000,
+    "validation_rows": 10000,
+    "test_rows": 10000
+  },
+  "metrics": {
+    "algorithm": "Linear Regression",
+    "task": "regression",
+    "target": "Elevation",
+    "selected_variant": "Lasso Regression (L1)",
+    "train_rows": 80000.0,
+    "validation_rows": 10000.0,
+    "test_rows": 10000.0,
+    "test_pool_rows": 87152.0,
+    "cv_rmse": 130.46850472873888,
+    "cv_rmse_std": 0.5760237132936572,
+    "validation_rmse": 131.2326509513945,
+    "baseline_validation_rmse": 280.3022935203451,
+    "validation_test_rmse_gap": 0.3664726584347875,
+    "tuning_seconds": 382.795738899993,
+    "selected_family_tuning_seconds": 122.67103900000075,
+    "prediction_seconds": 0.008692000003065914,
+    "best_params": "{\"model__alpha\": 0.02736801827846297, \"reduce\": \"passthrough\", \"select\": \"passthrough\"}",
+    "MAE": 104.62039029546061,
+    "MSE": 17125.95662100472,
+    "RMSE": 130.86617829295972,
+    "R2": 0.7822610882991881,
+    "baseline_test_rmse": 280.46833052261564,
+    "validation_rmse_improvement_vs_baseline_pct": 53.18174200316727,
+    "test_rmse_improvement_vs_baseline_pct": 53.34012291187818
+  },
+  "acceptance_checks": {
+    "beats_mean_baseline_on_test": true,
+    "positive_test_r2": true,
+    "bundle_has_dashboard_schema_key": true,
+    "validation_test_gap_within_10pct": true,
+    "cv_validation_within_15pct": true
+  },
+  "run_mode": "full",
+  "limitations": [
+    "i.i.d. rows assumed (spatial autocorrelation ignored)",
+    "single fixed split and training cap",
+    "linear structure only - see tree/KNN notebooks for non-linear comparison"
+  ]
+}

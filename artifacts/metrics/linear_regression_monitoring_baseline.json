@@ -1,0 +1,20 @@
+{
+  "algorithm": "Linear Regression",
+  "model_file": "linear_regression.joblib",
+  "reference_rows": 5000,
+  "current_rows": 10000,
+  "max_feature_psi": 0.0038135197026369365,
+  "features_high_drift": 0,
+  "prediction_drift": {
+    "psi": 0.0012284148294268477,
+    "ks_statistic": 0.0086,
+    "ks_pvalue": 0.8533882178607826
+  },
+  "reference_rmse": 130.86617829295972,
+  "latency_ms_per_row": 0.010425000000395812,
+  "alert_rules": {
+    "feature_psi_high": 0.2,
+    "prediction_psi_high": 0.2,
+    "retrain_if_rmse_rises_by_pct": 10
+  }
+}

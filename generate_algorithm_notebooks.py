@@ -833,4 +833,6 @@ runpy.run_path(str(ROOT / "finalize_naive_bayes_notebook.py"), run_name="__main_
 # Finalise Decision Tree after notebook numbering and lifecycle sections.
 runpy.run_path(str(ROOT / "finalize_decision_tree_notebook.py"), run_name="__main__")
 # Finalise K-Means after notebook numbering and lifecycle sections.
+# Build the task-aware comparison report after all seven algorithm notebooks are final.
+runpy.run_path(str(ROOT / "build_model_comparison_notebook.py"), run_name="__main__")
 runpy.run_path(str(ROOT / "finalize_kmeans_notebook.py"), run_name="__main__")
