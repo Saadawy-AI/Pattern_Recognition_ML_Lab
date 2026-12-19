@@ -356,3 +356,7 @@ for notebook_path in sorted(NB.glob("*.ipynb")):
         seen_ids.add(cell_id)
     notebook_path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1), encoding="utf-8")
 print("Canonical notebook sequence prepared; all notebook cells have unique IDs.")
+
+# Replace the starter Colab cell set with the maintained, validated master runner.
+import runpy
+runpy.run_path(str(ROOT / "build_colab_master_notebook.py"), run_name="__main__")

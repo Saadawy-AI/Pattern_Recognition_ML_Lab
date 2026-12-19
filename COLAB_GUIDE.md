@@ -16,9 +16,11 @@ All model notebooks read the shared Parquet artifact created by notebook 01. Lea
 
 ## Run modes
 
-In the master notebook, set `RUN_MODE = "smoke"` for a reduced execution check or `RUN_MODE = "full"` for the full experiment search. Smoke results validate the pipeline only; do not report them as final benchmark scores.
+In the master notebook, set `RUN_MODE = "smoke"` for a reduced execution check or `RUN_MODE = "full"` for the full experiment search. Smoke results validate the pipeline only; do not report them as final benchmark scores. The master notebook defaults to full mode; change the setting in its configuration cell before running the remaining cells.
 
-The Colab runner installs the lightweight notebook dependencies from `requirements-notebooks.txt`, executes notebooks with nbconvert, and packages the generated artifacts, processed data and executed notebook copies into a ZIP archive for download.
+The runner installs the lightweight notebook dependencies from `requirements-notebooks.txt` and executes notebooks 01–09 in order with nbconvert. Before execution it checks the source notebook sequence and cell structure. After each run it checks the Parquet handoff or freshly generated metric file; the comparison step must contain all seven algorithms. Source notebooks are never overwritten.
+
+Each notebook gets an executed copy and a separate log. The runner writes `colab_execution/run_manifest.json`, stops on the first error, and packages the selected artifacts, processed data, executed notebooks and logs into a run-mode-specific ZIP archive for download.
 
 ## Outputs
 
@@ -27,6 +29,7 @@ The Colab runner installs the lightweight notebook dependencies from `requiremen
 - `artifacts/metrics/` — final metrics, estimator variants and parameter trials.
 - `artifacts/predictions/` — held-out predictions and clustering assignments.
 - `executed_notebooks/` — executed copies; clean source notebooks remain unchanged.
+- `colab_execution/` — run manifest and per-notebook execution logs.
 
 ## Important notes
 

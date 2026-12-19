@@ -1,3 +1,4 @@
+import ast
 import json
 import unittest
 from pathlib import Path
@@ -31,14 +32,38 @@ class ProjectStructureTests(unittest.TestCase):
     def test_colab_master_exists_and_runs_all_notebooks_in_order(self):
         nb=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
+        for cell_index, cell in enumerate(nb["cells"]):
+            if cell["cell_type"] == "code":
+                ast.parse("".join(cell.get("source", [])), filename=f"00_Run_All_Notebooks_Colab.ipynb:cell-{cell_index}")
         ordered=["01_Data_Preparation.ipynb","02_Linear_Regression.ipynb","03_Logistic_Regression.ipynb",
           "04_SVM.ipynb","05_KNN.ipynb","06_Naive_Bayes.ipynb","07_Decision_Tree.ipynb",
           "08_KMeans.ipynb","09_Model_Comparison.ipynb"]
         positions=[source.index(name) for name in ordered]
         self.assertEqual(positions,sorted(positions))
         self.assertIn("nbconvert",source)
-        self.assertIn('"git","-C"',source)
+        self.assertIn('"git", "-C"',source)
         self.assertIn("FORESTIQ_NOTEBOOK_SMOKE",source)
+        for token in [
+            "requirements-notebooks.txt",
+            "NOTEBOOK_SEQUENCE",
+            "verify_data_handoff",
+            "verify_model_metrics",
+            "verify_comparison_report",
+            "run_manifest.json",
+            "Pattern_Recognition_ML_Lab_Results_",
+            "AUTO_DOWNLOAD_RESULTS",
+            "NOTEBOOK_WALL_TIMEOUT_SECONDS",
+            'FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS"] = "2" if RUN_MODE == "smoke" else "4"',
+        ]:
+            self.assertIn(token,source)
+        builder = (ROOT / "build_colab_master_notebook.py").read_text(encoding="utf-8")
+        for token in [
+            "RUN_MODE", "IN_COLAB", "source_manifest", "verify_data_handoff",
+            "verify_model_metrics", "verify_comparison_report", "sha256_file",
+        ]:
+            self.assertIn(token,builder)
+        restructure = (ROOT / "restructure_notebooks.py").read_text(encoding="utf-8")
+        self.assertIn("build_colab_master_notebook.py",restructure)
 
     def test_preparation_and_model_notebooks_share_parquet_contract(self):
         prep=json.loads((NOTEBOOKS/"01_Data_Preparation.ipynb").read_text(encoding="utf-8"))
@@ -117,6 +142,7 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn("pip",source)
         self.assertIn("requirements-notebooks.txt",source)
         self.assertIn("pyarrow",(ROOT/"requirements-notebooks.txt").read_text(encoding="utf-8"))
+        self.assertIn("ipykernel",(ROOT/"requirements-notebooks.txt").read_text(encoding="utf-8"))
         self.assertIn("scikit-learn==1.6.1",(ROOT/"requirements-notebooks.txt").read_text(encoding="utf-8"))
         for path in NOTEBOOKS.glob("*.ipynb"):
             nb=json.loads(path.read_text(encoding="utf-8"))
