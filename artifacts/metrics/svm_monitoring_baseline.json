@@ -1,0 +1,24 @@
+{
+  "algorithm": "SVM",
+  "model_file": "svm.joblib",
+  "reference_rows": 5000,
+  "current_rows": 10000,
+  "max_feature_psi": 0.004202271013185004,
+  "features_high_drift": 0,
+  "prediction_psi": 0.0007559822424113282,
+  "reference_class_share": {
+    "1": 0.3001,
+    "2": 0.4437,
+    "3": 0.0667,
+    "4": 0.0109,
+    "5": 0.06,
+    "6": 0.0491,
+    "7": 0.0695
+  },
+  "latency_ms_per_row": 0.05626699999993434,
+  "alert_rules": {
+    "feature_psi_high": 0.2,
+    "prediction_psi_high": 0.2,
+    "retrain_if_macro_f1_drops_by": 0.05
+  }
+}

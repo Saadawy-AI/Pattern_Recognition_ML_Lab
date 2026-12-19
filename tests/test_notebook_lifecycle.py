@@ -95,9 +95,17 @@ class NotebookLifecycleTests(unittest.TestCase):
         for capability in [
             "ForestFeatureEngineer()",
             "StandardScaler()",
+            "RobustScaler()",
+            "SCALER_OPTIONS",
             "SelectKBest(score_func=f_classif, k=40)",
             "PCA(n_components=0.95",
             "class_weight",
+            "X_calibration",
+            "y_calibration",
+            "eda_train_frame = df.loc[X_train.index]",
+            "decision_function(X_calibration)",
+            "svm_effect_scaling.csv",
+            "calibration_split_is_independent",
             "FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS",
             "svm_cv_trials.csv",
             "svm_variants.csv",
@@ -106,9 +114,20 @@ class NotebookLifecycleTests(unittest.TestCase):
             "average_precision_macro",
             '"feature_names": list(X_train.columns)',
             "np.testing.assert_array_equal",
+            # completeness additions (finalize_svm_notebook.py)
+            "svm_calibration.csv",
+            "svm_selective_prediction.csv",
+            "svm_model_card.json",
+            "svm_complexity.csv",
+            "svm_reference_scores.csv",
+            "deployed_predict_with_confidence",
+            '"tuning_seconds": float(',
+            "model_bundle[\"calibrator\"]",
         ]:
             self.assertIn(capability, code)
-        self.assertEqual(len(notebook["cells"]), 35)
+        # the baseline/reference CSV must NOT end in _metrics.csv, or notebook 09 would list it as an algorithm
+        self.assertNotIn("svm_baseline_metrics.csv", code)
+        self.assertEqual(len(notebook["cells"]), 55)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []
             for cell in notebook["cells"] if cell["cell_type"] == "code"
