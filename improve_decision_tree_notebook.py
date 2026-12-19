@@ -77,7 +77,6 @@ import pandas as pd
 import seaborn as sns
 from IPython.display import display
 
-from sklearn.datasets import fetch_covtype
 from sklearn.decomposition import PCA
 from sklearn.dummy import DummyClassifier
 from sklearn.feature_selection import SelectKBest, VarianceThreshold, f_classif
@@ -129,18 +128,16 @@ print("Python:", platform.python_version())
 print("scikit-learn:", __import__("sklearn").__version__)
 print("CV folds:", CV_SPLITS, "| parameter draws per family:", SEARCH_ITERATIONS)
 
+PROJECT_ROOT = Path.cwd()
+while not (PROJECT_ROOT / "data" / "processed").is_dir() and PROJECT_ROOT != PROJECT_ROOT.parent:
+    PROJECT_ROOT = PROJECT_ROOT.parent
+processed_path = PROJECT_ROOT / "data" / "processed" / "covertype_preprocessed.parquet"
+if not processed_path.is_file():
+    raise FileNotFoundError("Run 01_Data_Preparation.ipynb first; shared preprocessed data is missing.")
+df = pd.read_parquet(processed_path)
 if FAST_DEMO:
-    dataset = fetch_covtype(as_frame=False)
-    sample_size = min(20_000, len(dataset.data))
-    sample_indices = np.random.RandomState(RANDOM_STATE).choice(
-        len(dataset.data), size=sample_size, replace=False
-    )
-    df = pd.DataFrame(dataset.data[sample_indices], columns=dataset.feature_names)
-    df["Cover_Type"] = np.asarray(dataset.target)[sample_indices]
-    del dataset, sample_indices
-    print("SMOKE MODE: deterministic 20,000-row sample; execution check only.")
-else:
-    df = fetch_covtype(as_frame=True).frame.copy()
+    df = df.sample(n=min(20_000, len(df)), random_state=RANDOM_STATE).copy()
+print("Loaded shared preprocessed dataset:", df.shape)
 
 print("Dataset shape:", df.shape)
 display(df.dtypes.astype(str).rename("dtype").to_frame())

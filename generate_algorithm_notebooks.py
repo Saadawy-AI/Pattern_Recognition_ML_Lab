@@ -830,3 +830,5 @@ runpy.run_path(str(ROOT / "finalize_logistic_regression_notebook.py"), run_name=
 runpy.run_path(str(ROOT / "finalize_knn_notebook.py"), run_name="__main__")
 # Finalise Naive Bayes after notebook numbering and lifecycle sections.
 runpy.run_path(str(ROOT / "finalize_naive_bayes_notebook.py"), run_name="__main__")
+# Finalise Decision Tree after notebook numbering and lifecycle sections.
+runpy.run_path(str(ROOT / "finalize_decision_tree_notebook.py"), run_name="__main__")

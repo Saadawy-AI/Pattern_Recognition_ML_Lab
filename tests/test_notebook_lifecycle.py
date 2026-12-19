@@ -280,8 +280,27 @@ class NotebookLifecycleTests(unittest.TestCase):
             "average_precision_macro",
             '"feature_names": list(X_train.columns)',
             "np.testing.assert_array_equal",
+            "SELECTOR_OPTIONS",
+            "model__max_leaf_nodes",
+            "model__min_impurity_decrease",
+            "log_loss_multiclass",
+            "brier_score_multiclass",
+            "top_label_ece",
+            "decision_tree_calibration.csv",
+            "decision_tree_selective_prediction.csv",
+            "decision_tree_baseline_reference.csv",
+            "decision_tree_model_card.json",
+            "decision_tree_data_quality_report.csv",
+            "decision_tree_complexity.csv",
+            "deployed_predict_proba",
+            "duplicate column names",
+            "numeric_prediction_drift",
+            "decision_tree_monitoring_baseline.json",
+            "np.testing.assert_allclose",
+            '"run_mode": "smoke" if FAST_DEMO else "full"',
         ]:
             self.assertIn(capability, code)
+        self.assertNotIn("decision_tree_baseline_metrics.csv", code)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
             cell.get("execution_count") is None and cell.get("outputs", []) == []

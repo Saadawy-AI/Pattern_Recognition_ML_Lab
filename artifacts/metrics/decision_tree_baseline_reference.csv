@@ -1,0 +1,2 @@
+algorithm,validation,test
+Decision Tree baseline,"{""accuracy"": 0.4876, ""balanced_accuracy"": 0.14285714285714285, ""f1_macro"": 0.09365036684208505}","{""accuracy"": 0.4876, ""balanced_accuracy"": 0.14285714285714285, ""f1_macro"": 0.09365036684208505}"
