@@ -29,6 +29,19 @@ def _read_metrics(path: Path) -> pd.DataFrame | None:
     return frame if not frame.empty else None
 
 
+def _exclude_legacy_snapshot_rows(frame: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Remove rows copied from the archived ALL_MODEL_METRICS.csv snapshot."""
+    if frame is None or frame.empty:
+        return frame
+    legacy = pd.Series(False, index=frame.index)
+    for column in ("source_file", "algorithm_id"):
+        if column in frame.columns:
+            values = frame[column].astype(str).str.strip().str.casefold()
+            legacy |= values.eq("all_model_metrics.csv")
+    filtered = frame.loc[~legacy].copy()
+    return filtered if not filtered.empty else None
+
+
 def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
     """Prefer the canonical notebook-09 export, then per-model exports, then legacy."""
     directory = Path(metrics_dir)
@@ -46,7 +59,7 @@ def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
         default=0,
     )
     if canonical.is_file():
-        frame = _read_metrics(canonical)
+        frame = _exclude_legacy_snapshot_rows(_read_metrics(canonical))
         # The consolidated export is current only if no per-model result was
         # written after it (e.g. a user reran one algorithm notebook).
         if frame is not None and canonical.stat().st_mtime_ns >= latest_per_model_mtime:

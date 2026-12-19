@@ -218,7 +218,10 @@ while not (ROOT/"notebooks").is_dir() and ROOT!=ROOT.parent: ROOT=ROOT.parent
 ARTIFACT_DIR=ROOT/("artifacts_smoke" if os.getenv("FORESTIQ_NOTEBOOK_SMOKE","0")=="1" else "artifacts")
 METRICS=ARTIFACT_DIR/"metrics"
 if not METRICS.is_dir(): raise FileNotFoundError("Run notebooks 02–08 before comparison.")
-metric_files=sorted(path for path in METRICS.glob("*_metrics.csv") if path.name != "all_algorithms_metrics.csv")
+metric_files=sorted(
+ path for path in METRICS.glob("*_metrics.csv")
+ if path.name.casefold() not in {"all_algorithms_metrics.csv", "all_model_metrics.csv"}
+)
 variant_files=sorted(METRICS.glob("*_variants.csv"))
 trial_files=sorted(METRICS.glob("*_cv_trials.csv"))
 if not metric_files: raise FileNotFoundError("No *_metrics.csv files found.")

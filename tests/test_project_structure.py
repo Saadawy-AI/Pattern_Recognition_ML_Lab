@@ -85,6 +85,8 @@ class ProjectStructureTests(unittest.TestCase):
           'METRICS.glob("*_cv_trials.csv")','all_algorithms_metrics.csv',
           'all_algorithms_family_comparison.csv','all_algorithms_parameter_trials.csv']:
             self.assertIn(token,source)
+        self.assertIn("path.name.casefold() not in",source)
+        self.assertIn('"all_model_metrics.csv"',source)
 
     def test_notebook_dependencies_are_installed_in_master_only(self):
         controller=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
