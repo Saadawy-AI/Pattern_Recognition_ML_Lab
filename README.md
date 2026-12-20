@@ -30,6 +30,8 @@ The processed artifact contains the original 54 predictors plus `Cover_Type`. It
 
 - Each supervised algorithm notebook compares multiple estimator families and multiple hyperparameter configurations.
 - Full mode uses five-fold CV and a separate validation set to select the family; the held-out test set is evaluated only after selection.
+- The five Cover_Type classifiers share identical stratified source-row partitions (70% training pool, 10% validation, 10% calibration reserve, 10% test pool). Full mode scores the same 10,000 validation and 10,000 test rows for every classifier and exports test row IDs.
+- Notebook 09 verifies identical test row IDs and actual labels before producing paired Macro-F1 bootstrap intervals and exact McNemar accuracy tests. Per-model training caps and search spaces remain model-specific and are reported rather than hidden.
 - Classification reports accuracy, balanced accuracy, macro/weighted precision, recall and F1, per-class results, confusion matrices and ROC/PR metrics when supported.
 - Regression reports MAE, MSE, RMSE and R² with residual diagnostics.
 - K-Means uses unsupervised fold-based validation and internal metrics. `Cover_Type` is excluded from clustering inputs and selection; ARI/NMI are external diagnostics only.

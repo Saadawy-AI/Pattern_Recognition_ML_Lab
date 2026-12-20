@@ -106,10 +106,39 @@ class ProjectStructureTests(unittest.TestCase):
             "rank_rmse",
             "rank_silhouette",
             "all_algorithms_benchmark_manifest.json",
-            "test-row identities are not exported",
-            "common held-out row identifiers",
+            "paired_comparison_summary",
+            "all_algorithms_paired_pairwise_tests.csv",
+            "shared held-out row IDs",
+            "binomtest",
         ]:
             self.assertIn(token, source)
+
+
+    def test_classification_notebooks_share_identical_held_out_rows(self):
+        names = [
+            "03_Logistic_Regression.ipynb", "04_SVM.ipynb", "05_KNN.ipynb",
+            "06_Naive_Bayes.ipynb", "07_Decision_Tree.ipynb",
+        ]
+        for name in names:
+            notebook = json.loads((NOTEBOOKS / name).read_text(encoding="utf-8"))
+            source = "\n".join(
+                "".join(cell.get("source", []))
+                for cell in notebook["cells"] if cell["cell_type"] == "code"
+            )
+            self.assertIn("Shared, reproducible classification partitions", source, name)
+            self.assertIn("EVALUATION_ROWS = 500 if FAST_DEMO else 10_000", source, name)
+            self.assertIn('"row_id": X_test.index.to_numpy()', source, name)
+            self.assertIn("X_calibration", source, name)
+
+        comparison = json.loads((NOTEBOOKS / "09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
+        comparison_source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in comparison["cells"] if cell["cell_type"] == "code"
+        )
+        self.assertIn("all_algorithms_paired_classification_summary.csv", comparison_source)
+        self.assertIn("all_algorithms_paired_pairwise_tests.csv", comparison_source)
+        self.assertIn("paired_bootstrap_ci_low", comparison_source)
+        self.assertIn("mcnemar_exact_p_value_accuracy", comparison_source)
 
     def test_model_comparison_is_self_contained_in_notebook(self):
         nb=json.loads((NOTEBOOKS/"09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
