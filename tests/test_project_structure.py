@@ -31,7 +31,7 @@ class ProjectStructureTests(unittest.TestCase):
 
     def test_colab_master_exists_and_runs_all_notebooks_in_order(self):
         nb=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
-        source="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
+        source="\n".join("".join(c.get("source",[])) for c in nb["cells"])
         for cell_index, cell in enumerate(nb["cells"]):
             if cell["cell_type"] == "code":
                 ast.parse("".join(cell.get("source", [])), filename=f"00_Run_All_Notebooks_Colab.ipynb:cell-{cell_index}")
@@ -40,30 +40,15 @@ class ProjectStructureTests(unittest.TestCase):
           "08_KMeans.ipynb","09_Model_Comparison.ipynb"]
         positions=[source.index(name) for name in ordered]
         self.assertEqual(positions,sorted(positions))
-        self.assertIn("nbconvert",source)
-        self.assertIn('"git", "-C"',source)
-        self.assertIn("FORESTIQ_NOTEBOOK_SMOKE",source)
-        for token in [
-            "requirements-notebooks.txt",
-            "NOTEBOOK_SEQUENCE",
-            "verify_data_handoff",
-            "verify_model_metrics",
-            "verify_comparison_report",
-            "run_manifest.json",
-            "Pattern_Recognition_ML_Lab_Results_",
-            "AUTO_DOWNLOAD_RESULTS",
-            "NOTEBOOK_WALL_TIMEOUT_SECONDS",
-            'FORESTIQ_NOTEBOOK_SMOKE_ITERATIONS"] = "2" if RUN_MODE == "smoke" else "4"',
-        ]:
+        for token in ["nbconvert", "requirements-notebooks.txt", "NOTEBOOK_SEQUENCE",
+          "verify_data_handoff", "verify_model_metrics", "verify_comparison_report",
+          "run_manifest.json", "Pattern_Recognition_ML_Lab_Results_", "AUTO_DOWNLOAD_RESULTS",
+          "NOTEBOOK_WALL_TIMEOUT_SECONDS", "The ten notebooks are the canonical source of truth",
+          "does not generate or rewrite any notebook"]:
             self.assertIn(token,source)
-        builder = (ROOT / "build_colab_master_notebook.py").read_text(encoding="utf-8")
-        for token in [
-            "RUN_MODE", "IN_COLAB", "source_manifest", "verify_data_handoff",
-            "verify_model_metrics", "verify_comparison_report", "sha256_file",
-        ]:
-            self.assertIn(token,builder)
-        restructure = (ROOT / "restructure_notebooks.py").read_text(encoding="utf-8")
-        self.assertIn("build_colab_master_notebook.py",restructure)
+        self.assertFalse((ROOT/"generate_algorithm_notebooks.py").exists())
+        self.assertFalse((ROOT/"restructure_notebooks.py").exists())
+
 
     def test_preparation_and_model_notebooks_share_parquet_contract(self):
         prep=json.loads((NOTEBOOKS/"01_Data_Preparation.ipynb").read_text(encoding="utf-8"))
@@ -126,15 +111,17 @@ class ProjectStructureTests(unittest.TestCase):
         ]:
             self.assertIn(token, source)
 
-    def test_model_comparison_builder_is_wired_after_all_model_notebooks(self):
-        builder = (ROOT / "build_model_comparison_notebook.py").read_text(encoding="utf-8")
-        generator = (ROOT / "generate_algorithm_notebooks.py").read_text(encoding="utf-8")
+    def test_model_comparison_is_self_contained_in_notebook(self):
+        nb=json.loads((NOTEBOOKS/"09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
+        source="\n".join("".join(c.get("source",[])) for c in nb["cells"])
         for token in ["classification", "regression", "clustering",
-                      "all_algorithms_source_audit.csv",
-                      "all_algorithms_quality_audit.csv",
+                      "all_algorithms_source_audit.csv", "all_algorithms_quality_audit.csv",
                       "all_algorithms_benchmark_manifest.json"]:
-            self.assertIn(token, builder)
-        self.assertIn("build_model_comparison_notebook.py", generator)
+            self.assertIn(token, source)
+        self.assertFalse((ROOT/"build_model_comparison_notebook.py").exists())
+        self.assertFalse((ROOT/"build_data_preparation_notebook.py").exists())
+        self.assertFalse((ROOT/"build_colab_master_notebook.py").exists())
+
 
     def test_notebook_dependencies_are_installed_in_master_only(self):
         controller=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))

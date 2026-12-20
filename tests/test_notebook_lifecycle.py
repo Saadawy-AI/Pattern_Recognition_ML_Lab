@@ -114,7 +114,7 @@ class NotebookLifecycleTests(unittest.TestCase):
             "average_precision_macro",
             '"feature_names": list(X_train.columns)',
             "np.testing.assert_array_equal",
-            # completeness additions (finalize_svm_notebook.py)
+            # completeness additions embedded directly in the SVM source notebook
             "svm_calibration.csv",
             "svm_selective_prediction.csv",
             "svm_model_card.json",
@@ -363,12 +363,15 @@ class NotebookLifecycleTests(unittest.TestCase):
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
-    def test_kmeans_rebuild_uses_the_canonical_dataset_and_finalizer(self):
-        builder = (ROOT / "improve_kmeans_notebook.py").read_text(encoding="utf-8")
-        generator = (ROOT / "generate_algorithm_notebooks.py").read_text(encoding="utf-8")
-        self.assertIn("covertype_preprocessed.parquet", builder)
-        self.assertNotIn("fetch_covtype(", builder)
-        self.assertIn("finalize_kmeans_notebook.py", generator)
+    def test_kmeans_notebook_is_self_contained_and_uses_canonical_dataset(self):
+        path = ROOT / "notebooks" / "08_KMeans.ipynb"
+        notebook = json.loads(path.read_text(encoding="utf-8"))
+        code = "\n".join("".join(c.get("source", [])) for c in notebook["cells"] if c["cell_type"] == "code")
+        self.assertIn("covertype_preprocessed.parquet", code)
+        self.assertNotIn("fetch_covtype(", code)
+        self.assertFalse((ROOT / "improve_kmeans_notebook.py").exists())
+        self.assertFalse((ROOT / "finalize_kmeans_notebook.py").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

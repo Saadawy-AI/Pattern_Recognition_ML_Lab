@@ -68,8 +68,9 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 - `src/` — shared feature engineering, experiment utilities, cleaning, imbalance, monitoring and performance modules.
 - `tests/` — notebook contract, algorithm, project-structure, saved-model and dashboard smoke tests.
 - `requirements-notebooks.txt` — lightweight Colab notebook dependencies; requirements.txt is for the full dashboard/runtime.
-- `generate_algorithm_notebooks.py` — regenerates algorithm experiments and applies the canonical notebook structure.
-- `restructure_notebooks.py` — creates the data-preparation and Colab master notebooks, renumbers algorithm notebooks and enforces the shared-data contract.
+- notebooks/00_Run_All_Notebooks_Colab.ipynb — the documented master runner; validates and executes notebooks 01–09 without rewriting source notebooks.
+- The ten notebooks are the source of truth. Edit experiment and comparison logic directly in the relevant notebook; no generator/improve/finalize scripts are required.
+- src/ contains reusable runtime utilities, not notebook-generation code.
 
 ## Dashboard
 
