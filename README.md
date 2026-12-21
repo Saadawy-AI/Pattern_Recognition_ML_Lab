@@ -147,3 +147,9 @@ Blackard, J. A., & Dean, D. J. (1999). Comparative accuracies of artificial neur
 ### Safe reruns in Google Colab
 
 The master runner defaults to **Full** mode. When reusing an existing Colab clone after a failed or completed run, it safely backs up and resets generated files under `artifacts/` (tracked and untracked) before fast-forwarding `main`. Changes to notebooks, `src/`, tests, or other tracked source files are never discarded; the runner stops and asks for those changes to be committed or moved to a fresh project directory. It also performs a Python syntax preflight on all nine source notebooks, verifies that each algorithm refreshes its metrics and prediction exports, verifies the shared dataset is freshly regenerated, and packages only files updated during that run.
+
+## Feature engineering and preprocessing
+
+The supervised notebooks now tune fold-local feature representations (basic, terrain, and land-cover interactions) together with algorithm-appropriate scaling, feature selection, and dimensionality reduction. K-Means uses separate group-aware scaling for continuous features and the wide soil/wilderness one-hot blocks. All learned preprocessing remains inside the cross-validation pipeline to avoid leakage. See FEATURE_ENGINEERING_GUIDE.md for the design and evaluation protocol.
+
+These are expanded experiment candidates, not a measured accuracy improvement. Run notebook 00 in Full mode and compare fresh metrics on the same held-out row IDs before claiming a gain.

@@ -102,6 +102,42 @@ class ProjectStructureTests(unittest.TestCase):
         for estimator in ["KMeans","MiniBatchKMeans","BisectingKMeans","ParameterSampler"]:
             self.assertIn(estimator,source)
 
+    def test_all_algorithm_notebooks_tune_fold_local_feature_representations(self):
+        supervised = [
+            "02_Linear_Regression.ipynb", "03_Logistic_Regression.ipynb",
+            "04_SVM.ipynb", "05_KNN.ipynb", "06_Naive_Bayes.ipynb",
+            "07_Decision_Tree.ipynb",
+        ]
+        for name in supervised:
+            notebook = json.loads((NOTEBOOKS / name).read_text(encoding="utf-8"))
+            source = "\\n".join(
+                "".join(cell.get("source", []))
+                for cell in notebook["cells"] if cell.get("cell_type") == "code"
+            )
+            self.assertIn("feature_engineering__feature_set", source, name)
+            self.assertIn('"basic", "terrain", "landcover"', source, name)
+        regression = json.loads((NOTEBOOKS / "02_Linear_Regression.ipynb").read_text(encoding="utf-8"))
+        regression_source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in regression["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("RobustScaler()", regression_source)
+        self.assertIn("MinMaxScaler()", regression_source)
+        logistic = json.loads((NOTEBOOKS / "03_Logistic_Regression.ipynb").read_text(encoding="utf-8"))
+        logistic_source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in logistic["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn('"scale": [StandardScaler(), RobustScaler()]', logistic_source)
+        kmeans = json.loads((NOTEBOOKS / "08_KMeans.ipynb").read_text(encoding="utf-8"))
+        kmeans_source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in kmeans["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("FeatureGroupScaler", kmeans_source)
+        self.assertIn("scaler__scaler__soil_weight", kmeans_source)
+        self.assertIn("scaler__scaler__wilderness_weight", kmeans_source)
+
     def test_decision_tree_search_has_bounded_full_run_budget(self):
         notebook = json.loads((NOTEBOOKS / "07_Decision_Tree.ipynb").read_text(encoding="utf-8"))
         source = "\\n".join(
