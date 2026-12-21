@@ -59,9 +59,30 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
-## Full-run notebook outputs
+## Full-run notebook outputs and latest benchmark
 
-The canonical notebooks 01–09 under notebooks/ are committed with saved cell outputs from a successful Google Colab Full run on 2026-12-21 (source revision bd82549). The notebooks have since received additional audit and robustness updates, so those embedded outputs are historical and may not reflect the latest source code. Open the notebooks to inspect the prior rendered tables, charts and results; then run Notebook 00 in Full mode to regenerate executed copies and download a fresh results archive for the current revision. Notebook 00 is the runnable entry point and never rewrites the repository source notebooks.
+The canonical notebooks 01–09 under `notebooks/` now contain the embedded cell outputs from the successful Google Colab **Full** run completed on 2026-12-21, using source revision `eb16d52`. All nine notebooks passed: **155 code cells executed, 489 saved outputs, zero notebook errors, and zero unexecuted code cells**. The code in every executed copy was fingerprint-verified against the corresponding notebook source before these outputs were published. Notebook 00 remains the clean master runner.
+
+### Cover_Type classification (shared 10,000-row test set)
+
+| Algorithm | Accuracy | Balanced accuracy | Macro F1 | Training rows used |
+|---|---:|---:|---:|---:|
+| KNN | 69.12% | 48.97% | 52.45% | 7,000 |
+| Logistic Regression | 59.71% | 59.05% | 50.29% | 40,000 |
+| Decision Tree | 57.62% | 65.37% | 49.57% | 100,000 |
+| Support Vector Machines | 60.94% | 61.23% | 49.30% | 25,000 |
+| Naive Bayes | 61.95% | 41.89% | 43.02% | 50,000 |
+
+All five classifiers used the exact same held-out row IDs and actual labels (10,000 rows; shared row-ID SHA-256 starts `685c8339f16e5a3a`). KNN achieved the highest observed Macro F1 (**52.45%**) and accuracy (**69.12%**). However, the nominal paired-bootstrap 95% interval for its Macro-F1 difference versus Logistic Regression includes zero (-0.0489 to 0.0064 for Logistic Regression minus KNN), so that Macro-F1 lead over Logistic Regression is not conclusive at this interval level. McNemar tests with Holm-Bonferroni correction are reported separately and test paired **accuracy**, not Macro F1. Training caps differ across algorithms; the test observations are identical, but the number of training rows is not.
+
+### Regression and clustering
+
+| Task | Model | Key results |
+|---|---|---|
+| Regression | Lasso Regression | RMSE = 130.87; MAE = 104.62; R² = 0.7823; test RMSE improvement over baseline = 53.34% |
+| Clustering | MiniBatch K-Means (7 clusters) | Silhouette = 0.2468 (95% CI 0.2415–0.2523); stability ARI mean = 0.3799; external ARI = 0.0125 (diagnostic only) |
+
+The full run processed 581,012 rows and 55 columns (54 predictors plus `Cover_Type`). Notebook 09 consolidated seven algorithm records, 28 model-family comparisons and 127 parameter-trial records. Detailed metrics, model bundles, predictions, logs, executed notebook copies and the run manifest are available in the downloadable results archive `Pattern_Recognition_ML_Lab_Results_full.zip` (141 files; approximately 16.05 MB). The source notebooks are not rewritten by Notebook 00; the executed outputs were published to the canonical notebook paths only after validating that their code matched revision `eb16d52`.
 
 ## Repository structure
 
