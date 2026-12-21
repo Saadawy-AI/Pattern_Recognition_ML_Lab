@@ -94,6 +94,27 @@ class ProjectStructureTests(unittest.TestCase):
         for estimator in ["KMeans","MiniBatchKMeans","BisectingKMeans","ParameterSampler"]:
             self.assertIn(estimator,source)
 
+    def test_decision_tree_search_has_bounded_full_run_budget(self):
+        notebook = json.loads((NOTEBOOKS / "07_Decision_Tree.ipynb").read_text(encoding="utf-8"))
+        source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertEqual(source.count('"n_iter": 4'), 4)
+        self.assertIn("SAMPLE_ROWS = min(80_000, len(X_train))", source)
+        self.assertIn("ENSEMBLE_SAMPLE_ROWS = min(45_000, len(X_train))", source)
+        self.assertIn("early_stopping=True", source)
+        self.assertIn("max_bins=127", source)
+        self.assertIn('"model__max_iter": [80, 120, 160]', source)
+        self.assertIn('"model__n_estimators": [60, 100, 120]', source)
+
+        master = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        master_source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in master["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("NOTEBOOK_CELL_TIMEOUT_SECONDS = 7200", master_source)
+
     def test_decision_tree_complexity_profile_supports_single_forest_and_boosted_trees(self):
         import numpy as np
         from sklearn.datasets import make_classification
