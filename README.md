@@ -85,3 +85,7 @@ Run locally with `streamlit run dashboard/app.py`. The dashboard includes datase
 ## Dataset citation
 
 Blackard, J. A., & Dean, D. J. (1999). Comparative accuracies of artificial neural networks and discriminant analysis in predicting forest cover types from cartographic variables. *Computers and Electronics in Agriculture*, 24(3), 131–151. UCI Machine Learning Repository, Covertype.
+
+### Safe reruns in Google Colab
+
+The master runner defaults to **Full** mode. When reusing an existing Colab clone after a failed or completed run, it safely backs up and resets only tracked generated files under `artifacts/` before fast-forwarding `main`. Changes to notebooks, `src/`, tests, or other tracked source files are never discarded; the runner stops and asks for those changes to be committed or moved to a fresh project directory. It also performs a Python syntax preflight on all nine source notebooks, verifies that each algorithm refreshes its metrics and prediction exports, verifies the shared dataset is freshly regenerated, and packages only files updated during that run.

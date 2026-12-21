@@ -271,4 +271,70 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertLess(code.index(definition), code.index(validation_call))
 
 
+    def test_all_notebook_code_cells_are_valid_python_syntax(self):
+        for path in NOTEBOOKS.glob("*.ipynb"):
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            for index, cell in enumerate(notebook["cells"]):
+                if cell.get("cell_type") == "code":
+                    ast.parse("".join(cell.get("source", [])), filename=f"{path.name}:cell{index}")
+
+    def test_master_runner_preflights_python_syntax_before_execution(self):
+        notebook = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("import ast", source)
+        self.assertIn("ast.parse(", source)
+        self.assertIn("code_sha256", source)
+
+    def test_master_runner_safely_refreshes_only_generated_artifact_changes(self):
+        notebook = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("generated_artifact_backup_", source)
+        self.assertIn("protected_changes", source)
+        self.assertIn("--untracked-files=all", source)
+        self.assertIn("generated_untracked_paths", source)
+        self.assertIn("source_file.unlink()", source)
+        self.assertIn('"restore"', source)
+        self.assertIn('"pull"', source)
+        self.assertLess(source.index('"restore"'), source.index('"pull"'))
+        self.assertIn("artifacts/", source)
+
+
+    def test_master_runner_packages_only_current_run_outputs(self):
+        notebook = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("stale_files_excluded", source)
+        self.assertIn("path.stat().st_mtime >= RUN_STARTED_EPOCH - 2", source)
+        self.assertIn("Pre-existing stale files excluded", source)
+
+
+    def test_master_runner_rejects_stale_dataset_and_prediction_handoffs(self):
+        notebook = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell.get("cell_type") == "code"
+        )
+        self.assertIn("EXPECTED_PREDICTION_FILES", source)
+        for filename in [
+            "linear_regression_test_predictions.csv",
+            "logistic_regression_test_predictions.csv",
+            "svm_test_predictions.csv",
+            "knn_test_predictions.csv",
+            "naive_bayes_test_predictions.csv",
+            "decision_tree_test_predictions.csv",
+            "kmeans_test_assignments.csv",
+        ]:
+            self.assertIn(filename, source)
+        self.assertIn("prediction_path.stat().st_mtime < RUN_STARTED_EPOCH - 2", source)
+        self.assertIn("output_path.stat().st_mtime < RUN_STARTED_EPOCH - 2", source)
+
+
 if __name__=="__main__": unittest.main()
