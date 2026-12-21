@@ -23,12 +23,21 @@ from src.model_advisor import rank_classification_models
 class AdvancedCapabilityTests(unittest.TestCase):
     def test_model_advisor_ranks_measured_models(self):
         metrics = pd.DataFrame([
-            {"algorithm": "A", "task": "classification", "f1_macro": .80, "cv_f1_macro": .78, "recall_macro": .79, "validation_f1_macro": .80, "accuracy": .90},
-            {"algorithm": "B", "task": "classification", "f1_macro": .65, "cv_f1_macro": .60, "recall_macro": .60, "validation_f1_macro": .62, "accuracy": .93},
+            {"algorithm": "A", "task": "classification", "f1_macro": .80, "cv_f1_macro": .78, "recall_macro": .79, "validation_f1_macro": .80, "accuracy": .90, "benchmark_eligible": "eligible", "run_mode": "full"},
+            {"algorithm": "B", "task": "classification", "f1_macro": .65, "cv_f1_macro": .60, "recall_macro": .60, "validation_f1_macro": .62, "accuracy": .93, "benchmark_eligible": "eligible", "run_mode": "full"},
         ])
         ranked = rank_classification_models(metrics, "Balanced performance")
         self.assertEqual(ranked.iloc[0]["algorithm"], "A")
         self.assertEqual(list(ranked["rank"]), [1, 2])
+
+    def test_model_advisor_excludes_smoke_and_ineligible_results(self):
+        metrics = pd.DataFrame([
+            {"algorithm": "Good", "task": "classification", "f1_macro": .80, "cv_f1_macro": .78, "recall_macro": .79, "validation_f1_macro": .80, "accuracy": .90, "benchmark_eligible": "eligible", "run_mode": "full"},
+            {"algorithm": "Smoke", "task": "classification", "f1_macro": .99, "cv_f1_macro": .99, "recall_macro": .99, "validation_f1_macro": .99, "accuracy": .99, "benchmark_eligible": "eligible", "run_mode": "smoke"},
+            {"algorithm": "Ineligible", "task": "classification", "f1_macro": .98, "cv_f1_macro": .98, "recall_macro": .98, "validation_f1_macro": .98, "accuracy": .98, "benchmark_eligible": "false", "run_mode": "full"},
+        ])
+        ranked = rank_classification_models(metrics, "Balanced performance")
+        self.assertEqual(ranked["algorithm"].tolist(), ["Good"])
 
     def test_permutation_importance_and_local_explanation(self):
         rng = np.random.default_rng(42)

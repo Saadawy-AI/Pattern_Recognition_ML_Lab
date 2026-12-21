@@ -44,7 +44,7 @@ class ProjectStructureTests(unittest.TestCase):
           "verify_data_handoff", "verify_model_metrics", "verify_comparison_report",
           "run_manifest.json", "Pattern_Recognition_ML_Lab_Results_", "AUTO_DOWNLOAD_RESULTS",
           "NOTEBOOK_WALL_TIMEOUT_SECONDS", "The ten notebooks are the canonical source of truth",
-          "does not generate or rewrite any notebook"]:
+          "does not generate or rewrite any notebook", "family_variant_path", "cv_trial_path"]:
             self.assertIn(token,source)
         self.assertFalse((ROOT/"generate_algorithm_notebooks.py").exists())
         self.assertFalse((ROOT/"restructure_notebooks.py").exists())
@@ -83,10 +83,59 @@ class ProjectStructureTests(unittest.TestCase):
             self.assertIn("specifications =",source,name)
             self.assertIn("run_supervised_variants",source,name)
             self.assertIn("classification_holdout_metrics" if name!="02_Linear_Regression.ipynb" else "regression_holdout_metrics",source,name)
+        decision_tree=json.loads((NOTEBOOKS/"07_Decision_Tree.ipynb").read_text(encoding="utf-8"))
+        decision_source="\n".join("".join(c.get("source",[])) for c in decision_tree["cells"] if c["cell_type"]=="code")
+        self.assertIn("RandomForestClassifier",decision_source)
+        self.assertIn("Random Forest — Bagged Trees",decision_source)
+        self.assertIn("HistGradientBoostingClassifier",decision_source)
+        self.assertIn("Histogram Gradient Boosting",decision_source)
         kmeans=json.loads((NOTEBOOKS/"08_KMeans.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in kmeans["cells"] if c["cell_type"]=="code")
         for estimator in ["KMeans","MiniBatchKMeans","BisectingKMeans","ParameterSampler"]:
             self.assertIn(estimator,source)
+
+    def test_decision_tree_complexity_profile_supports_single_forest_and_boosted_trees(self):
+        import numpy as np
+        from sklearn.datasets import make_classification
+        from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+        from sklearn.tree import DecisionTreeClassifier
+
+        notebook = json.loads((NOTEBOOKS / "07_Decision_Tree.ipynb").read_text(encoding="utf-8"))
+        source = next(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"]
+            if cell.get("cell_type") == "code"
+            and "def tree_complexity_profile(estimator):" in "".join(cell.get("source", []))
+        )
+        module = ast.parse(source)
+        helper_node = next(
+            node for node in module.body
+            if isinstance(node, ast.FunctionDef) and node.name == "tree_complexity_profile"
+        )
+        namespace = {"np": np}
+        exec(compile(ast.Module(body=[helper_node], type_ignores=[]), "tree_complexity_profile", "exec"), namespace)
+        profile = namespace["tree_complexity_profile"]
+
+        X, y = make_classification(
+            n_samples=160, n_features=8, n_informative=5, n_redundant=0,
+            n_classes=3, n_clusters_per_class=1, random_state=42,
+        )
+        estimators = [
+            DecisionTreeClassifier(max_depth=4, random_state=42),
+            RandomForestClassifier(n_estimators=5, max_depth=4, n_jobs=1, random_state=42),
+            HistGradientBoostingClassifier(
+                max_iter=4, max_leaf_nodes=7, max_depth=3,
+                early_stopping=False, random_state=42,
+            ),
+        ]
+        for estimator in estimators:
+            estimator.fit(X, y)
+            summary = profile(estimator)
+            self.assertGreater(summary["estimator_count"], 0)
+            self.assertGreaterEqual(summary["max_depth"], 0)
+            self.assertGreaterEqual(summary["mean_depth"], 0)
+            self.assertGreaterEqual(summary["total_leaf_nodes"], summary["estimator_count"])
+            self.assertGreaterEqual(summary["total_nodes"], summary["total_leaf_nodes"])
 
     def test_model_comparison_aggregates_metrics_variants_and_trials(self):
         nb=json.loads((NOTEBOOKS/"09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
@@ -143,6 +192,9 @@ class ProjectStructureTests(unittest.TestCase):
     def test_model_comparison_is_self_contained_in_notebook(self):
         nb=json.loads((NOTEBOOKS/"09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
         source="\n".join("".join(c.get("source",[])) for c in nb["cells"])
+        self.assertNotIn("this notebook does not perform a paired statistical test", source.casefold())
+        self.assertIn("Holm-Bonferroni", source)
+        self.assertIn("run_mode_mismatch", source)
         for token in ["classification", "regression", "clustering",
                       "all_algorithms_source_audit.csv", "all_algorithms_quality_audit.csv",
                       "all_algorithms_benchmark_manifest.json"]:

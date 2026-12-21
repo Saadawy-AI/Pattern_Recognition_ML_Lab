@@ -29,6 +29,16 @@ def rank_classification_models(metrics: pd.DataFrame, objective: str = "Balanced
         return pd.DataFrame()
 
     candidates = metrics[metrics["task"].astype(str).str.lower().eq("classification")].copy()
+    if "benchmark_eligible" in candidates.columns:
+        candidates = candidates[
+            candidates["benchmark_eligible"].astype(str).str.strip().str.casefold().isin(
+                {"true", "1", "yes", "eligible"}
+            )
+        ].copy()
+    if "run_mode" in candidates.columns:
+        candidates = candidates[
+            ~candidates["run_mode"].astype(str).str.strip().str.casefold().eq("smoke")
+        ].copy()
     if candidates.empty:
         return candidates
 

@@ -22,6 +22,7 @@ from sklearn.svm import LinearSVC
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.naive_bayes import GaussianNB
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import VotingClassifier, HistGradientBoostingClassifier
 
 from src.feature_engineering import ForestFeatureEngineer
 from src.imbalance import RandomOverSamplerClassifier
@@ -89,7 +90,42 @@ def run_advanced_experiments(
         "KNN": (_pipeline(KNeighborsClassifier(n_neighbors=5, weights="uniform", n_jobs=2)), True),
         "Gaussian Naive Bayes": (_pipeline(GaussianNB()), True),
         "Decision Tree": (_pipeline(DecisionTreeClassifier(random_state=random_state)), False),
+        "Histogram Gradient Boosting": (_pipeline(
+            HistGradientBoostingClassifier(
+                learning_rate=0.08,
+                max_iter=250,
+                max_leaf_nodes=63,
+                l2_regularization=1.0,
+                random_state=random_state,
+                early_stopping=False,
+            ),
+            scale=False,
+        ), False),
     }
+    ensemble = VotingClassifier(
+        estimators=[
+            ("logistic", _pipeline(
+                LogisticRegression(max_iter=1200, solver="lbfgs", class_weight="balanced")
+            )),
+            ("knn", _pipeline(
+                KNeighborsClassifier(n_neighbors=5, weights="distance", n_jobs=2)
+            )),
+            ("naive_bayes", _pipeline(GaussianNB())),
+            ("decision_tree", _pipeline(
+                DecisionTreeClassifier(
+                    max_depth=18,
+                    min_samples_leaf=3,
+                    class_weight="balanced",
+                    random_state=random_state,
+                ),
+                scale=False,
+            )),
+        ],
+        voting="soft",
+        weights=[2, 1, 1, 2],
+        n_jobs=1,
+    )
+    model_specs["Soft Voting Ensemble"] = (ensemble, True)
 
     result_rows = []
     per_class_rows = []

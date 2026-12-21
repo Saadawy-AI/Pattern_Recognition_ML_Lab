@@ -89,6 +89,54 @@ class BenchmarkMetricsTests(unittest.TestCase):
             after = metrics_fingerprint(folder)
             self.assertNotEqual(before, after)
 
+    def test_excludes_smoke_and_ineligible_rows_from_consolidated_metrics(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            pd.DataFrame({
+                "algorithm": ["Full", "Smoke", "Ineligible"],
+                "run_mode": ["full", "smoke", "full"],
+                "benchmark_eligible": ["eligible", "eligible", "false"],
+            }).to_csv(folder / "all_algorithms_metrics.csv", index=False)
+            frame, source = load_benchmark_metrics(folder)
+            self.assertEqual(frame["algorithm"].tolist(), ["Full"])
+            self.assertEqual(source, "current consolidated notebook export")
+
+    def test_excludes_smoke_rows_from_per_algorithm_exports(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            pd.DataFrame({
+                "algorithm": ["Smoke Tree"],
+                "task": ["classification"],
+                "run_mode": ["smoke"],
+                "benchmark_eligible": ["eligible"],
+            }).to_csv(folder / "decision_tree_metrics.csv", index=False)
+            frame, source = load_benchmark_metrics(folder)
+            self.assertTrue(frame.empty)
+            self.assertEqual(source, "no benchmark metrics found")
+
+    def test_smoke_per_model_file_does_not_invalidate_full_consolidated_export(self):
+        import os
+        import time
+
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            consolidated = folder / "all_algorithms_metrics.csv"
+            pd.DataFrame({
+                "algorithm": ["Full aggregate"],
+                "run_mode": ["full"],
+                "benchmark_eligible": ["eligible"],
+            }).to_csv(consolidated, index=False)
+            old_time = time.time() - 60
+            os.utime(consolidated, (old_time, old_time))
+            pd.DataFrame({
+                "algorithm": ["Smoke Tree"],
+                "run_mode": ["smoke"],
+                "benchmark_eligible": ["eligible"],
+            }).to_csv(folder / "decision_tree_metrics.csv", index=False)
+            frame, source = load_benchmark_metrics(folder)
+            self.assertEqual(frame["algorithm"].tolist(), ["Full aggregate"])
+            self.assertEqual(source, "current consolidated notebook export")
+
 
 if __name__ == "__main__":
     unittest.main()

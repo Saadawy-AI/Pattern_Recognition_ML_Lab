@@ -545,7 +545,7 @@ elif page == "Algorithm Guide":
       "SVM Family":("Classification","Compares LinearSVC, SGD hinge, exact RBF SVC and an approximate Nystroem-RBF model.","Accuracy · Macro F1","Linear SVM"),
       "KNN":("Classification","Compares Brute, KD Tree and Ball Tree search structures with tuned neighbor count, distance and weighting.","Accuracy · Macro F1","KNN"),
       "Naive Bayes Family":("Classification","Compares Gaussian, Multinomial, Complement and Bernoulli likelihood assumptions.","Accuracy · Macro F1","Gaussian Naive Bayes"),
-      "Decision Tree Family":("Classification","Compares CART trees and randomized ExtraTree models with depth, leaf-size and pruning searches.","Accuracy · Macro F1","Decision Tree"),
+      "Tree & Boosting Family":("Classification","Compares CART, ExtraTree, Random Forest and Histogram Gradient Boosting with depth, leaf-size, regularization and pruning searches.","Accuracy · Macro F1","Decision Tree"),
       "K-Means Family":("Clustering","Compares KMeans, MiniBatchKMeans and BisectingKMeans using validation silhouette without target labels.","Silhouette · Davies–Bouldin","K-Means")
     }
     for name,(task,desc,ev,metric_name) in guide.items():

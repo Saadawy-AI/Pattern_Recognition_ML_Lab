@@ -13,7 +13,7 @@ An end-to-end Pattern Recognition project using the UCI Forest CoverType dataset
 | `04_SVM.ipynb` | LinearSVC, SGD-Hinge, Linear/RBF SVC and Nystroem-RBF |
 | `05_KNN.ipynb` | Brute, KD-Tree, Ball-Tree KNN and Radius Neighbors |
 | `06_Naive_Bayes.ipynb` | Gaussian, Multinomial, Complement, Bernoulli and Categorical NB |
-| `07_Decision_Tree.ipynb` | CART and ExtraTree families with pruning/complexity search |
+| `07_Decision_Tree.ipynb` | CART, ExtraTree, Random-Forest and Histogram-Gradient-Boosting families with pruning/complexity search |
 | `08_KMeans.ipynb` | KMeans, MiniBatchKMeans and BisectingKMeans |
 | `09_Model_Comparison.ipynb` | Aggregates and compares all algorithm metrics by learning task |
 
@@ -39,6 +39,14 @@ The processed artifact contains the original 54 predictors plus `Cover_Type`. It
 - Training caps and search budgets differ by estimator family for computational practicality. Always consider sample counts and runtime when interpreting cross-algorithm results.
 - Smoke mode verifies code execution with smaller samples/fewer search draws; it is not a final benchmark.
 
+## Benchmark quality gate
+
+The dashboard and benchmark loader publish only full, eligible benchmark rows.
+Rows marked `smoke`, `provisional_artifact_repair_refit`, or `benchmark_eligible=false`
+are excluded from leaderboard and recommendation surfaces. A smoke rerun must never
+replace or invalidate a newer consolidated full export. Legacy archived metrics are
+also excluded unless they are explicitly loaded from the historical reference report.
+
 ## Run locally
 
 ```bash
@@ -59,9 +67,9 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
-## Full-run notebook outputs and latest benchmark
+## Previous full-run outputs (historical reference)
 
-The canonical notebooks 01–09 under `notebooks/` now contain the embedded cell outputs from the successful Google Colab **Full** run completed on 2026-12-21, using source revision `eb16d52`. All nine notebooks passed: **155 code cells executed, 489 saved outputs, zero notebook errors, and zero unexecuted code cells**. The code in every executed copy was fingerprint-verified against the corresponding notebook source before these outputs were published. Notebook 00 remains the clean master runner.
+The canonical notebooks 01–09 currently retain the saved outputs from the successful Google Colab **Full** run completed on 2026-12-21, using source revision `eb16d52`. All nine notebooks passed in that run: **155 code cells executed, 489 saved outputs, zero notebook errors, and zero unexecuted code cells**. Those outputs were fingerprint-verified against revision `eb16d52`, but they are now **historical**: the current source includes an expanded Decision Tree family (Random Forest and Histogram Gradient Boosting), stricter benchmark run-mode eligibility checks and refreshed dashboard/benchmark behavior. Do not treat the historical table below as the result of the current source. Run Notebook 00 in Full mode to regenerate the executed copies and benchmark archive for the current revision.
 
 ### Cover_Type classification (shared 10,000-row test set)
 
@@ -82,7 +90,7 @@ All five classifiers used the exact same held-out row IDs and actual labels (10,
 | Regression | Lasso Regression | RMSE = 130.87; MAE = 104.62; R² = 0.7823; test RMSE improvement over baseline = 53.34% |
 | Clustering | MiniBatch K-Means (7 clusters) | Silhouette = 0.2468 (95% CI 0.2415–0.2523); stability ARI mean = 0.3799; external ARI = 0.0125 (diagnostic only) |
 
-The full run processed 581,012 rows and 55 columns (54 predictors plus `Cover_Type`). Notebook 09 consolidated seven algorithm records, 28 model-family comparisons and 127 parameter-trial records. Detailed metrics, model bundles, predictions, logs, executed notebook copies and the run manifest are available in the downloadable results archive `Pattern_Recognition_ML_Lab_Results_full.zip` (141 files; approximately 16.05 MB). The source notebooks are not rewritten by Notebook 00; the executed outputs were published to the canonical notebook paths only after validating that their code matched revision `eb16d52`.
+The historical run processed 581,012 rows and 55 columns (54 predictors plus `Cover_Type`). Its metrics and archive are retained as a reference only; the next successful Full run will supersede them with results for the expanded model families and current benchmark rules. Notebook 00 executes clean copies and does not rewrite the source notebooks.
 
 ## Repository structure
 
@@ -109,4 +117,4 @@ Blackard, J. A., & Dean, D. J. (1999). Comparative accuracies of artificial neur
 
 ### Safe reruns in Google Colab
 
-The master runner defaults to **Full** mode. When reusing an existing Colab clone after a failed or completed run, it safely backs up and resets only tracked generated files under `artifacts/` before fast-forwarding `main`. Changes to notebooks, `src/`, tests, or other tracked source files are never discarded; the runner stops and asks for those changes to be committed or moved to a fresh project directory. It also performs a Python syntax preflight on all nine source notebooks, verifies that each algorithm refreshes its metrics and prediction exports, verifies the shared dataset is freshly regenerated, and packages only files updated during that run.
+The master runner defaults to **Full** mode. When reusing an existing Colab clone after a failed or completed run, it safely backs up and resets generated files under `artifacts/` (tracked and untracked) before fast-forwarding `main`. Changes to notebooks, `src/`, tests, or other tracked source files are never discarded; the runner stops and asks for those changes to be committed or moved to a fresh project directory. It also performs a Python syntax preflight on all nine source notebooks, verifies that each algorithm refreshes its metrics and prediction exports, verifies the shared dataset is freshly regenerated, and packages only files updated during that run.

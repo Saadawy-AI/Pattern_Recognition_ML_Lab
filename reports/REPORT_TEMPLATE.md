@@ -20,7 +20,7 @@ The new searches use explicit per-family training caps to keep large-scale searc
 ## 3. Implemented algorithms
 
 - **Regression:** Ordinary Least Squares, Ridge, Lasso, Elastic Net and SGDRegressor variants to predict Elevation.
-- **Classification:** Logistic Regression (LBFGS/L2, SAGA/Elastic Net, SGD/log-loss); SVM (LinearSVC, SGD/hinge, exact RBF SVC, Nystroem-RBF approximation); KNN (Brute, KD Tree, Ball Tree); Naive Bayes (Gaussian, Multinomial, Complement, Bernoulli); Decision Trees (CART and ExtraTree).
+- **Classification:** Logistic Regression (LBFGS/L2, SAGA/Elastic Net, SGD/log-loss); SVM (LinearSVC, SGD/hinge, exact RBF SVC, Nystroem-RBF approximation); KNN (Brute, KD Tree, Ball Tree); Naive Bayes (Gaussian, Multinomial, Complement, Bernoulli); Tree families (CART, ExtraTree, Random Forest and Histogram Gradient Boosting).
 - **Clustering:** KMeans, MiniBatchKMeans and BisectingKMeans to discover groups without using target labels.
 
 ## 4. Experimental results
