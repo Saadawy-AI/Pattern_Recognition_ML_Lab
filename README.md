@@ -59,6 +59,10 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
+## Full-run executed notebooks
+
+The output-bearing copies from the successful Google Colab Full run are published in notebooks/executed_full_run/. Open those files on GitHub to inspect the saved outputs, tables and plots without rerunning the cells. The original notebooks directly under notebooks/ remain the canonical editable source. The executed copies correspond to source revision bd82549; regenerate them by running the Colab master notebook after future code changes.
+
 ## Repository structure
 
 - `notebooks/` — the ten canonical notebooks described above.
