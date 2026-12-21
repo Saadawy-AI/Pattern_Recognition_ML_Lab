@@ -1,6 +1,8 @@
 """Load the newest available benchmark metrics without preferring stale snapshots."""
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -61,6 +63,70 @@ def _exclude_smoke_rows(frame: pd.DataFrame | None) -> pd.DataFrame | None:
     return filtered if not filtered.empty else None
 
 
+
+def _canonical_export_matches_source_manifest(metrics_dir: Path) -> bool:
+    """Verify the model-level inputs used to build the consolidated benchmark.
+
+    This content-based provenance check is stable across Git clones and deployment
+    environments where file modification times may not be preserved.
+    """
+    manifest_path = metrics_dir / "all_algorithms_benchmark_manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return False
+
+    records = manifest.get("source_files")
+    if not isinstance(records, list) or not records:
+        return False
+
+    expected_algorithms = manifest.get("source_algorithm_count")
+    metric_records = [
+        record for record in records
+        if isinstance(record, dict) and record.get("kind") == "metrics"
+    ]
+    try:
+        if expected_algorithms is not None and len(metric_records) != int(expected_algorithms):
+            return False
+    except (TypeError, ValueError):
+        return False
+    if not metric_records:
+        return False
+
+    # Verify metrics, family-comparison and CV-trial inputs, not just metric rows.
+    # All three contribute to the consolidated notebook-09 dashboard exports.
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict):
+            return False
+        filename = record.get("file")
+        expected_hash = record.get("sha256")
+        if (
+            not isinstance(filename, str)
+            or not filename
+            or Path(filename).name != filename
+            or not isinstance(expected_hash, str)
+            or len(expected_hash) != 64
+        ):
+            return False
+        try:
+            int(expected_hash, 16)
+        except ValueError:
+            return False
+        if filename in seen:
+            return False
+        seen.add(filename)
+        source_path = metrics_dir / filename
+        try:
+            actual_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        except OSError:
+            return False
+        if actual_hash != expected_hash:
+            return False
+
+    return True
+
+
 def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
     """Prefer the canonical notebook-09 export, then current per-model exports."""
     directory = Path(metrics_dir)
@@ -85,7 +151,11 @@ def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
         frame = _exclude_smoke_rows(frame)
         # The consolidated export is current only if no per-model result was
         # written after it (e.g. a user reran one algorithm notebook).
-        if frame is not None and canonical.stat().st_mtime_ns >= latest_per_model_mtime:
+        manifest_matches = _canonical_export_matches_source_manifest(directory)
+        if frame is not None and (
+            manifest_matches
+            or canonical.stat().st_mtime_ns >= latest_per_model_mtime
+        ):
             return frame, "current consolidated notebook export"
 
     frames = []

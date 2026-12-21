@@ -10,20 +10,28 @@ For Streamlit Community Cloud, select streamlit_app.py as the Main file path. On
 
 ## Sections
 
-1. Overview — project summary and benchmark highlights.
-2. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
-3. Data Quality Studio — auditable cleaning of uploaded feature files, including numeric coercion, missing-value imputation, infinity/domain checks, duplicate removal and soil/wilderness one-hot repair.
-4. Model Arena — compare classification, regression and clustering metrics.
-5. Model Advisor — weighted ranking of measured classifiers based on balanced performance, minority-class recall or overall accuracy.
-6. Explainability & Importance — global permutation feature importance, local model-agnostic SHAP values and a fast one-feature-at-a-time sensitivity view.
-7. Anomaly Detection — reference-trained Isolation Forest scores current or uploaded CSV observations.
-8. Algorithm Guide — explanation and metrics for the seven algorithms.
-9. Prediction Studio — built-in or CSV batch inference and a manual single-observation form. Predictions are processed in bounded chunks.
-10. Live Prediction Stream — replays built-in or uploaded rows in two-second windows, with start/pause/reset controls and a bounded 200-row history.
-11. Clustering Studio — K-Means cluster assignment with CSV upload and export.
-12. Experiment Monitor — training sample sizes, tuning effort, timings and model parameters.
-13. Performance Lab — artifact size/load time, repeated batch latency, p95 latency and throughput across multiple batch sizes.
-14. Model Monitoring — on-demand feature and prediction drift checks.
+1. Overview — project summary, latest full-run status and benchmark highlights.
+2. Cross-Algorithm Benchmark — task-aware comparison across all seven algorithms. Classification, regression and clustering are ranked separately with direction-aware metrics, quality-gate filtering, a downloadable leaderboard, and paired bootstrap/McNemar results for classifiers.
+3. Algorithm Workbench — a dedicated deep dive for each of the seven algorithms. Inspect held-out metrics, compare model families, view each family's best configuration, and browse the actual hyperparameter trials with CV scores, fit times and sampled parameter dictionaries.
+4. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
+5. Data Quality Studio — auditable cleaning of uploaded feature files, including numeric coercion, missing-value imputation, infinity/domain checks, duplicate removal and soil/wilderness one-hot repair.
+6. Model Arena — compare classification, regression and clustering metrics.
+7. Model Advisor — weighted ranking of measured classifiers based on balanced performance, minority-class recall or overall accuracy.
+8. Explainability & Importance — global permutation feature importance, local model-agnostic SHAP values and a fast one-feature-at-a-time sensitivity view.
+9. Anomaly Detection — reference-trained Isolation Forest scores current or uploaded CSV observations.
+10. Algorithm Guide — explanation and metrics for the seven algorithms.
+11. Prediction Studio — built-in or CSV batch inference and a manual single-observation form. Predictions are processed in bounded chunks.
+12. Live Prediction Stream — replays built-in or uploaded rows in two-second windows, with start/pause/reset controls and a bounded 200-row history.
+13. Clustering Studio — K-Means cluster assignment with CSV upload and export.
+14. Experiment Monitor — training sample sizes, tuning effort, timings and model parameters.
+15. Performance Lab — artifact size/load time, repeated batch latency, p95 latency and throughput across multiple batch sizes.
+16. Model Monitoring — on-demand feature and prediction drift checks.
+
+## Benchmark data and interpretation
+
+The dashboards read the consolidated artifacts/metrics/all_algorithms_metrics.csv report from Notebook 09 and the associated family-comparison, parameter-trial, quality-audit and paired-test exports. The checked-in metric exports, model cards and joblib bundles are refreshed together after a verified Full run.
+
+The Algorithm Workbench shows every recorded configuration actually sampled during model selection. Randomized searches do not evaluate every possible combination in a parameter distribution; the UI labels these as tested trials, not exhaustive search-space enumeration. For classification, use Macro F1 and per-class recall alongside accuracy. Regression is judged with MAE/RMSE/R². Clustering uses Silhouette, Davies–Bouldin, Calinski–Harabasz and stability measures. Results from different task types are never placed on a single cross-task leaderboard.
 
 ## Data quality and CSV inputs
 

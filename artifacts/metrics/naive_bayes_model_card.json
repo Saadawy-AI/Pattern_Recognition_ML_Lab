@@ -14,24 +14,24 @@
   "dataset_artifact": "data/processed/covertype_preprocessed.parquet",
   "excluded_predictor": "Elevation",
   "selection_metric": "validation_macro_f1",
-  "selected_variant": "Categorical Naive Bayes",
-  "best_params": "{\"discretize__n_bins\": 8, \"model__alpha\": 0.010769295702717497, \"model__fit_prior\": true, \"reduce\": \"passthrough\"}",
+  "selected_variant": "Bernoulli Naive Bayes",
+  "best_params": "{\"model__alpha\": 0.0838486086228501, \"model__binarize\": 0.35, \"model__fit_prior\": true, \"reduce\": \"Pipeline(steps=[('remove_constant', VarianceThreshold()),\\n                ('select_kbest', SelectKBest(k=20))])\"}",
   "training_pool_rows": 406708,
   "fitted_sample_rows": 50000,
-  "validation_rows": 5000,
-  "test_rows": 5000,
+  "validation_rows": 10000,
+  "test_rows": 10000,
   "test_metrics": {
-    "accuracy": 0.5674,
-    "balanced_accuracy": 0.5033475874936063,
-    "precision_macro": 0.4046674724877903,
-    "recall_macro": 0.5033475874936063,
-    "f1_macro": 0.4248772236684987,
-    "f1_weighted": 0.5811193010310118,
-    "roc_auc_ovr_macro": 0.8758718757173585,
-    "average_precision_macro": 0.4406350600342819,
-    "log_loss_multiclass": 1.194342371770426,
-    "brier_score_multiclass": 0.5987174246871586,
-    "top_label_ece": 0.17180909832893332
+    "accuracy": 0.6195,
+    "balanced_accuracy": 0.4189008086565139,
+    "precision_macro": 0.5010259124026267,
+    "recall_macro": 0.4189008086565139,
+    "f1_macro": 0.4302171278247321,
+    "f1_weighted": 0.5930193171858414,
+    "roc_auc_ovr_macro": 0.8713751844481484,
+    "average_precision_macro": 0.42889407161650367,
+    "log_loss_multiclass": 0.851670333186002,
+    "brier_score_multiclass": 0.4981952805593306,
+    "top_label_ece": 0.040253884646802685
   },
   "baseline_test": {
     "accuracy": 0.4876,
@@ -39,11 +39,11 @@
     "f1_macro": 0.09365036684208505
   },
   "macro_f1_bootstrap_95_ci": [
-    0.3985494238386916,
-    0.4514361645721687
+    0.4035497540705421,
+    0.45510876986907944
   ],
-  "prediction_ms_per_row": 0.011519060000136961,
-  "artifact_size_mb": 0.1264209747314453,
+  "prediction_ms_per_row": 0.018831449800018163,
+  "artifact_size_mb": 0.012700080871582031,
   "limitations": [
     "Naive Bayes assumes conditional independence between features given the class.",
     "Class priors/fit_prior and ComplementNB are used for imbalance-aware comparisons; Naive Bayes has no class_weight parameter.",

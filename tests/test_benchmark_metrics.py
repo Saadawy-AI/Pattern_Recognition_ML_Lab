@@ -1,4 +1,8 @@
+import hashlib
+import json
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -80,6 +84,88 @@ class BenchmarkMetricsTests(unittest.TestCase):
             frame, source = load_benchmark_metrics(temporary)
             self.assertTrue(frame.empty)
             self.assertEqual(source, "no benchmark metrics found")
+
+    def _write_manifest_backed_inputs(self, folder: Path) -> tuple[Path, Path]:
+        sources = {
+            "decision_tree_metrics.csv": pd.DataFrame({
+                "algorithm": ["Fresh Tree"],
+                "task": ["classification"],
+                "run_mode": ["full"],
+                "benchmark_eligible": [True],
+            }),
+            "decision_tree_variants.csv": pd.DataFrame({
+                "variant": ["Random Forest"],
+                "validation_f1_macro": [0.78],
+            }),
+            "decision_tree_cv_trials.csv": pd.DataFrame({
+                "variant": ["Random Forest"],
+                "mean_test_score": [0.74],
+            }),
+        }
+        records = []
+        for filename, frame in sources.items():
+            path = folder / filename
+            frame.to_csv(path, index=False)
+            records.append({
+                "file": filename,
+                "kind": (
+                    "metrics" if filename.endswith("_metrics.csv")
+                    else "variants" if filename.endswith("_variants.csv")
+                    else "cv_trials"
+                ),
+                "algorithm_id": "decision_tree",
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            })
+        (folder / "all_algorithms_benchmark_manifest.json").write_text(
+            json.dumps({
+                "source_algorithm_count": 1,
+                "source_files": records,
+            }),
+            encoding="utf-8",
+        )
+        canonical = folder / "all_algorithms_metrics.csv"
+        pd.DataFrame({
+            "algorithm": ["Verified consolidated Tree"],
+            "algorithm_id": ["decision_tree"],
+            "task": ["classification"],
+            "run_mode": ["full"],
+            "benchmark_eligible": [True],
+        }).to_csv(canonical, index=False)
+        per_model = folder / "decision_tree_metrics.csv"
+        return canonical, per_model
+
+    def test_manifest_verified_consolidated_export_wins_even_if_file_times_are_older(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            canonical, per_model = self._write_manifest_backed_inputs(folder)
+            old_time = time.time() - 120
+            os.utime(canonical, (old_time, old_time))
+            os.utime(per_model, (time.time(), time.time()))
+
+            frame, source = load_benchmark_metrics(folder)
+
+            self.assertEqual(frame.loc[0, "algorithm"], "Verified consolidated Tree")
+            self.assertIn("algorithm_id", frame.columns)
+            self.assertEqual(source, "current consolidated notebook export")
+
+    def test_modified_manifest_source_invalidates_consolidated_export(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            canonical, per_model = self._write_manifest_backed_inputs(folder)
+            # A model run modified after Notebook 09 must invalidate the prior aggregate.
+            pd.DataFrame({
+                "algorithm": ["Rerun Tree"],
+                "task": ["classification"],
+                "run_mode": ["full"],
+                "benchmark_eligible": [True],
+            }).to_csv(per_model, index=False)
+            old_time = time.time() - 120
+            os.utime(canonical, (old_time, old_time))
+
+            frame, source = load_benchmark_metrics(folder)
+
+            self.assertEqual(frame.loc[0, "algorithm"], "Rerun Tree")
+            self.assertEqual(source, "per-algorithm metrics exports")
 
     def test_fingerprint_changes_when_a_metrics_file_is_added(self):
         with tempfile.TemporaryDirectory() as temporary:

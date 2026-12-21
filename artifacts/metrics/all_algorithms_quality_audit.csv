@@ -1,8 +1,8 @@
-algorithm_id,algorithm,task,source_file,run_mode,run_mode_metadata_present,source_age_days,freshness_warning,missing_core_metrics,non_numeric_or_non_finite_metrics,test_rows_valid,selection_eligible,core_metrics_complete,benchmark_eligible,quality_status
-decision_tree,Decision Tree,classification,decision_tree_metrics.csv,full,True,0.029463002002314814,False,,,True,True,True,True,eligible
-kmeans,K-Means Clustering,clustering,kmeans_metrics.csv,full,True,0.013843347766203704,False,,,True,True,True,True,eligible
-knn,KNN,classification,knn_metrics.csv,full,True,0.054162275613425924,False,,,True,True,True,True,eligible
-linear_regression,Linear Regression,regression,linear_regression_metrics.csv,full,True,0.004307421076388889,False,,,True,True,True,True,eligible
-logistic_regression,Logistic Regression,classification,logistic_regression_metrics.csv,full,True,0.10733326363425927,False,,,True,True,True,True,eligible
-naive_bayes,Naive Bayes,classification,naive_bayes_metrics.csv,full,True,0.037425123148148144,False,,,True,True,True,True,eligible
-svm,Support Vector Machines,classification,svm_metrics.csv,full,True,0.06715082665509259,False,,,True,True,True,True,eligible
+algorithm_id,algorithm,task,source_file,run_mode,run_mode_metadata_present,run_mode_mismatch,source_age_days,freshness_warning,missing_core_metrics,non_numeric_or_non_finite_metrics,test_rows_valid,selection_eligible,core_metrics_complete,benchmark_eligible,quality_status
+decision_tree,Decision Tree,classification,decision_tree_metrics.csv,full,True,False,0.003370673101851852,False,,,True,True,True,True,eligible
+kmeans,K-Means Clustering,clustering,kmeans_metrics.csv,full,True,False,0.00010720875,False,,,True,True,True,True,eligible
+knn,KNN,classification,knn_metrics.csv,full,True,False,0.017782476041666665,False,,,True,True,True,True,eligible
+linear_regression,Linear Regression,regression,linear_regression_metrics.csv,full,True,False,0.030938550636574077,False,,,True,True,True,True,eligible
+logistic_regression,Logistic Regression,classification,logistic_regression_metrics.csv,full,True,False,0.027192079525462966,False,,,True,True,True,True,eligible
+naive_bayes,Naive Bayes,classification,naive_bayes_metrics.csv,full,True,False,0.016629848599537037,False,,,True,True,True,True,eligible
+svm,Support Vector Machines,classification,svm_metrics.csv,full,True,False,0.019557099907407408,False,,,True,True,True,True,eligible

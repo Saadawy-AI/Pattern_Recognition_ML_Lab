@@ -59,6 +59,19 @@ python run_notebook_smoke.py
 
 The smoke runner executes notebooks 01–09 in order, writing executed copies to `notebook_smoke_outputs/`. It sets `FORESTIQ_NOTEBOOK_SMOKE=1` automatically.
 
+## Interactive Streamlit dashboard
+
+Launch the professional dashboard locally with:
+
+    streamlit run dashboard/app.py
+
+The sidebar includes two benchmark workspaces:
+
+- Algorithm Workbench — inspect each algorithm's test metrics, selected estimator, model-family comparisons, best hyperparameters and every sampled CV configuration.
+- Cross-Algorithm Benchmark — compare eligible Full-run results by task. Classification includes paired bootstrap and Holm-adjusted McNemar comparisons; regression and clustering use their own metric families and are not mixed into the classification leaderboard.
+
+The dashboard reads the refreshed consolidated benchmark exports, model cards and seven trained bundles from artifacts/. See DASHBOARD_GUIDE.md for interpretation notes and the other interactive workspaces.
+
 ## Run on Google Colab
 
 1. Push or open the repository on GitHub.

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "algorithms": [
+    "Logistic Regression",
+    "SVM",
+    "KNN",
+    "Naive Bayes",
+    "Decision Tree"
+  ],
+  "shared_test_rows": 10000,
+  "shared_test_row_id_sha256": "685c8339f16e5a3ab4b788ebbd5507ddc0cd7b3b4489ed53adfa9850b6c11005",
+  "pairwise_comparisons": 10,
+  "bootstrap_replicates": 1000,
+  "note": "Class-stratified paired bootstrap intervals compare Macro-F1 on identical row IDs (nominal 95% intervals; not family-wise adjusted). McNemar exact p-values compare paired accuracy discordances and include Holm-Bonferroni adjustment across all ten pairwise tests."
+}

@@ -1,2 +1,2 @@
-selected_variant,tree_depth,leaf_count,node_count,max_depth_setting,max_leaf_nodes_setting,min_samples_split,min_samples_leaf,min_impurity_decrease,ccp_alpha,criterion,splitter,class_weight
-Extremely Randomized Tree,12,256,511,12,256,10,2,0.0,1e-05,gini,random,balanced
+selected_variant,estimator_count,max_base_tree_depth,mean_base_tree_depth,total_leaf_count,total_node_count,tree_depth,leaf_count,node_count,max_depth_setting,max_leaf_nodes_setting,min_samples_split,min_samples_leaf,min_impurity_decrease,ccp_alpha,criterion,splitter,class_weight
+Histogram Gradient Boosting,1120,10,9.963392857142857,63332,125544,10,63332,125544,10,63,,30,,,,,None

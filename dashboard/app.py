@@ -24,6 +24,7 @@ from src.data_cleaning import clean_feature_frame
 from src.performance import benchmark_model_artifact, predict_in_batches
 from src.streaming import score_stream_batch, append_stream_history
 from src.benchmark_metrics import load_benchmark_metrics, metrics_fingerprint
+from dashboard.benchmark_views import render_algorithm_workbench, render_cross_algorithm_benchmark
 
 ARTIFACTS = ROOT / "artifacts"
 METRICS_DIR = ARTIFACTS / "metrics"
@@ -62,6 +63,11 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif!important;color:var(--pine)}
 .panel h3{margin-top:0;color:var(--pine)}
 .muted{color:var(--muted);font-size:.88rem}
 .pill{display:inline-block;padding:6px 11px;border-radius:30px;background:#e3f1e5;color:#205c43;font-size:.75rem;font-weight:800;margin-right:6px;border:1px solid #cfe5d3}
+.algo-hero{padding:24px 28px;border-radius:20px;background:linear-gradient(115deg,#153d34,#236c52 65%,#4d8b68);color:#f4fbf5;margin:10px 0 20px;box-shadow:0 12px 32px rgba(23,63,53,.14)}
+.algo-hero h2{color:#fff!important;margin:12px 0 5px;font-size:1.75rem}
+.algo-hero p{color:#e0eee4;margin:0 0 12px;line-height:1.6}
+.algo-tag{display:inline-block;margin:0 7px 5px 0;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);font-size:.73rem;font-weight:700;color:#f4fbf5}
+.algo-selected{color:#f5e2b4;font-size:.92rem;margin-top:10px}
 .stAlert{border-radius:13px}
 footer{visibility:hidden}
 </style>
@@ -184,7 +190,7 @@ with st.sidebar:
     st.markdown("<div style='font-family:Space Grotesk;font-size:1.45rem;font-weight:800'>🌲 Forest<span style='color:#5eead4'>IQ</span></div>", unsafe_allow_html=True)
     st.caption("PATTERN RECOGNITION LAB")
     st.markdown("---")
-    page = st.radio("WORKSPACE", ["Overview","Dataset Explorer","Data Quality Studio","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Live Prediction Stream","Clustering Studio","Experiment Monitor","Performance Lab","Model Monitoring"])
+    page = st.radio("WORKSPACE", ["Overview","Cross-Algorithm Benchmark","Algorithm Workbench","Dataset Explorer","Data Quality Studio","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Live Prediction Stream","Clustering Studio","Experiment Monitor","Performance Lab","Model Monitoring"])
     st.markdown("---")
     st.markdown("**DATASET**")
     st.caption("UCI Forest CoverType · Auto-loaded")
@@ -270,6 +276,14 @@ if page == "Overview":
         fig.update_layout(coloraxis_showscale=False,xaxis_tickformat=".0%")
         st.plotly_chart(chart_style(fig,350),use_container_width=True)
     st.info("Evaluation uses task-appropriate metrics. K-Means is assessed with unsupervised clustering measures, not classification accuracy.")
+
+
+elif page == "Cross-Algorithm Benchmark":
+    render_cross_algorithm_benchmark(metrics, METRICS_DIR)
+
+elif page == "Algorithm Workbench":
+    render_algorithm_workbench(metrics, METRICS_DIR)
+
 
 elif page == "Dataset Explorer":
     section("DATA WORKSPACE","Dataset Explorer","The Forest CoverType dataset loads automatically. No upload is needed.")

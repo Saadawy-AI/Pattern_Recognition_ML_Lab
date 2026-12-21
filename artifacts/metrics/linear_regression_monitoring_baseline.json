@@ -11,7 +11,7 @@
     "ks_pvalue": 0.8533882178607826
   },
   "reference_rmse": 130.86617829295972,
-  "latency_ms_per_row": 0.010425000000395812,
+  "latency_ms_per_row": 0.022401185000262558,
   "alert_rules": {
     "feature_psi_high": 0.2,
     "prediction_psi_high": 0.2,

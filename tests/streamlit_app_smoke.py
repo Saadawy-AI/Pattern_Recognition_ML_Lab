@@ -11,6 +11,8 @@ os.environ["FORESTIQ_SMOKE_TEST"] = "1"
 
 pages = [
     "Overview",
+    "Cross-Algorithm Benchmark",
+    "Algorithm Workbench",
     "Dataset Explorer",
     "Data Quality Studio",
     "Model Arena",
