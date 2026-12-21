@@ -1,5 +1,7 @@
 # ForestIQ — Pattern Recognition ML Lab
 
+[![Build and Test](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/actions/workflows/build-test.yml/badge.svg?branch=main)](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/actions/workflows/build-test.yml)
+
 An end-to-end Pattern Recognition project using the UCI Forest CoverType dataset. The notebook workflow now has one canonical preprocessing stage, seven algorithm studies, a cross-algorithm comparison, and one Google Colab master runner.
 
 ## Canonical notebook order

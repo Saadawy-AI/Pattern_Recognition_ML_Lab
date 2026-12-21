@@ -33,7 +33,7 @@ On Windows, RUN_FORESTIQ.bat is also available as a launcher.
 
 ## CI/CD and deployment status
 
-GitHub Actions validates source code, model artifacts and dashboard inference on pushes and pull requests. It does not automatically publish or deploy the application. A live deployment still requires the repository owner to connect Streamlit Community Cloud and select the repository, branch and entry point. No live public URL is claimed until deployment is completed and tested.
+GitHub Actions validates source code, notebook schemas, model artifacts and dashboard inference on pushes and pull requests; the workflow can also be started manually from Actions → ForestIQ Build and Test → Run workflow. It does not automatically publish or deploy the application. A live deployment still requires the repository owner to connect Streamlit Community Cloud and select the repository, branch and entry point. No live public URL is claimed until deployment is completed and tested.
 
 ## Model monitoring scope
 

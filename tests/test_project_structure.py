@@ -3,9 +3,17 @@ import json
 import unittest
 from pathlib import Path
 
+import nbformat
+
 ROOT=Path(__file__).resolve().parents[1]
 NOTEBOOKS=ROOT/"notebooks"
 class ProjectStructureTests(unittest.TestCase):
+    def test_all_canonical_notebooks_pass_nbformat_schema_validation(self):
+        for path in sorted(NOTEBOOKS.glob("*.ipynb")):
+            with self.subTest(notebook=path.name):
+                notebook = nbformat.read(path, as_version=4)
+                nbformat.validate(notebook)
+
     def test_all_notebooks_are_valid_json(self):
         files=sorted(NOTEBOOKS.glob("*.ipynb"))
         self.assertEqual(len(files),10)
@@ -282,6 +290,10 @@ class ProjectStructureTests(unittest.TestCase):
     def test_ci_runs_saved_model_artifact_validation(self):
         workflow = (ROOT / ".github" / "workflows" / "build-test.yml").read_text(encoding="utf-8")
         self.assertIn("tests/dashboard_smoke_check.py", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("permissions:", workflow)
+        self.assertIn("python -m compileall -q src dashboard tests streamlit_app.py", workflow)
+        self.assertIn("python -m unittest discover -s tests -v", workflow)
 
     def test_dashboard_exists_and_has_advanced_pages(self):
         app=(ROOT/"dashboard"/"app.py").read_text(encoding="utf-8")
