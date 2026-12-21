@@ -258,4 +258,17 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn("expected_code_sha256",source)
 
 
+    def test_logistic_confidence_helper_is_defined_before_validation_call(self):
+        notebook = json.loads((NOTEBOOKS / "03_Logistic_Regression.ipynb").read_text(encoding="utf-8"))
+        code = "\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        definition = "def deployed_predict_with_confidence("
+        validation_call = "deployed_predict_with_confidence(deploy_sample, low_confidence_threshold=1.5)"
+        self.assertIn(definition, code)
+        self.assertIn(validation_call, code)
+        self.assertLess(code.index(definition), code.index(validation_call))
+
+
 if __name__=="__main__": unittest.main()
