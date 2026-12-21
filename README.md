@@ -67,30 +67,43 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
-## Previous full-run outputs (historical reference)
+## Latest full-run results
 
-The canonical notebooks 01–09 currently retain the saved outputs from the successful Google Colab **Full** run completed on 2026-12-21, using source revision `eb16d52`. All nine notebooks passed in that run: **155 code cells executed, 489 saved outputs, zero notebook errors, and zero unexecuted code cells**. Those outputs were fingerprint-verified against revision `eb16d52`, but they are now **historical**: the current source includes an expanded Decision Tree family (Random Forest and Histogram Gradient Boosting), stricter benchmark run-mode eligibility checks and refreshed dashboard/benchmark behavior. Do not treat the historical table below as the result of the current source. Run Notebook 00 in Full mode to regenerate the executed copies and benchmark archive for the current revision.
+The current canonical notebooks 01–09 contain the saved outputs from the successful Google Colab **Full** run completed on **2026-12-21**, using source revision c098121. The run manifest records **9/9 notebooks passed**, **155/155 code cells executed**, **493 outputs**, zero notebook errors, zero unexecuted code cells, and a successful ZIP CRC check. The result archive contained 141 files. All nine executed notebooks were fingerprint-verified against the current canonical notebook code before their outputs were published here.
 
-### Cover_Type classification (shared 10,000-row test set)
+### Cover_Type classification — shared 10,000-row test set
 
 | Algorithm | Accuracy | Balanced accuracy | Macro F1 | Training rows used |
 |---|---:|---:|---:|---:|
+| Decision Tree (Histogram Gradient Boosting) | 82.62% | 71.39% | 75.47% | 45,000 |
 | KNN | 69.12% | 48.97% | 52.45% | 7,000 |
 | Logistic Regression | 59.71% | 59.05% | 50.29% | 40,000 |
-| Decision Tree | 57.62% | 65.37% | 49.57% | 100,000 |
 | Support Vector Machines | 60.94% | 61.23% | 49.30% | 25,000 |
 | Naive Bayes | 61.95% | 41.89% | 43.02% | 50,000 |
 
-All five classifiers used the exact same held-out row IDs and actual labels (10,000 rows; shared row-ID SHA-256 starts `685c8339f16e5a3a`). KNN achieved the highest observed Macro F1 (**52.45%**) and accuracy (**69.12%**). However, the nominal paired-bootstrap 95% interval for its Macro-F1 difference versus Logistic Regression includes zero (-0.0489 to 0.0064 for Logistic Regression minus KNN), so that Macro-F1 lead over Logistic Regression is not conclusive at this interval level. McNemar tests with Holm-Bonferroni correction are reported separately and test paired **accuracy**, not Macro F1. Training caps differ across algorithms; the test observations are identical, but the number of training rows is not.
+All five classifiers were evaluated on identical held-out row IDs (10,000 rows; shared row-ID SHA-256 starts 685c8339f16e5a3a). The Decision Tree notebook compared four families using four parameter draws per family and five-fold cross-validation. Histogram Gradient Boosting was selected on validation Macro F1 (CV Macro F1 = 0.7419; validation Macro F1 = 0.7879) and achieved **75.47% test Macro F1** (95% bootstrap interval: 73.01%–77.75%). The paired class-stratified bootstrap estimated a **23.02 percentage-point Macro-F1 advantage over KNN** (nominal 95% interval: 19.80–26.04 points). Bootstrap intervals are nominal, not family-wise adjusted; McNemar tests with Holm-Bonferroni correction compare paired accuracy, not Macro F1.
+
+The expanded Decision Tree family comparison was:
+
+| Family | Training rows | Best CV Macro F1 | Validation Macro F1 |
+|---|---:|---:|---:|
+| Histogram Gradient Boosting | 45,000 | 74.19% | 78.79% |
+| Random Forest — Bagged Trees | 45,000 | 73.54% | 75.81% |
+| Extremely Randomized Tree | 80,000 | 45.87% | 46.05% |
+| CART Decision Tree | 80,000 | 45.45% | 45.70% |
+
+Class imbalance remains relevant: the final model's recall was 53.19% for class 4 (47 test examples) and 42.68% for class 5 (164 examples). Review the per-class report rather than relying on accuracy alone. Training caps and search spaces differ between algorithms; the held-out observations are identical, but the amount of training data is not.
 
 ### Regression and clustering
 
-| Task | Model | Key results |
+| Task | Model | Key test results |
 |---|---|---|
-| Regression | Lasso Regression | RMSE = 130.87; MAE = 104.62; R² = 0.7823; test RMSE improvement over baseline = 53.34% |
+| Regression | Lasso Regression (L1) | RMSE = 130.87; MAE = 104.62; R² = 0.7823 |
 | Clustering | MiniBatch K-Means (7 clusters) | Silhouette = 0.2468 (95% CI 0.2415–0.2523); stability ARI mean = 0.3799; external ARI = 0.0125 (diagnostic only) |
 
-The historical run processed 581,012 rows and 55 columns (54 predictors plus `Cover_Type`). Its metrics and archive are retained as a reference only; the next successful Full run will supersede them with results for the expanded model families and current benchmark rules. Notebook 00 executes clean copies and does not rewrite the source notebooks.
+Notebook 09 consolidated seven algorithm records; all seven passed the benchmark quality gate and were eligible for their task-specific reports. Classification, regression and clustering are ranked independently. Regression and clustering each have one candidate in this project, so their metrics are reported without cross-algorithm ranking. External Cover_Type clustering scores are diagnostic only.
+
+The full-run ZIP retains the executed notebooks, logs, manifest, model bundles, metrics, family comparisons, parameter trials and prediction exports. Notebook 00 creates separate executed copies; the canonical source notebooks are updated with saved run outputs only after their executable code fingerprints are verified.
 
 ## Repository structure
 
