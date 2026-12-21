@@ -31,7 +31,7 @@ The processed artifact contains the original 54 predictors plus `Cover_Type`. It
 - Each supervised algorithm notebook compares multiple estimator families and multiple hyperparameter configurations.
 - Full mode uses five-fold CV and a separate validation set to select the family; the held-out test set is evaluated only after selection.
 - The five Cover_Type classifiers share identical stratified source-row partitions (70% training pool, 10% validation, 10% calibration reserve, 10% test pool). Full mode scores the same 10,000 validation and 10,000 test rows for every classifier and exports test row IDs.
-- Notebook 09 verifies identical test row IDs and actual labels before producing paired Macro-F1 bootstrap intervals and exact McNemar accuracy tests. Per-model training caps and search spaces remain model-specific and are reported rather than hidden.
+- Notebook 09 verifies identical test row IDs, actual labels and per-model metric fingerprints before producing class-stratified paired Macro-F1 bootstrap intervals and exact McNemar tests with Holm-Bonferroni correction across all ten classifier pairs. The reported 95% bootstrap intervals are nominal pairwise intervals, not family-wise adjusted. Per-model training caps and search spaces remain model-specific and are reported rather than hidden.
 - Classification reports accuracy, balanced accuracy, macro/weighted precision, recall and F1, per-class results, confusion matrices and ROC/PR metrics when supported.
 - Regression reports MAE, MSE, RMSE and R² with residual diagnostics.
 - K-Means uses unsupervised fold-based validation and internal metrics. `Cover_Type` is excluded from clustering inputs and selection; ARI/NMI are external diagnostics only.
@@ -55,13 +55,13 @@ The smoke runner executes notebooks 01–09 in order, writing executed copies to
 
 1. Push or open the repository on GitHub.
 2. Open `notebooks/00_Run_All_Notebooks_Colab.ipynb` in Google Colab.
-3. Run all cells. The runner clones or fast-forward-updates the repository, installs only requirements-notebooks.txt, runs data preparation first, then algorithms 02–08 and comparison 09.
+3. Run all cells. The runner clones or fast-forward-updates the repository, installs only requirements-notebooks.txt, accepts previously saved notebook outputs, clears them in separate executed copies, then runs data preparation first, algorithms 02–08 and comparison 09.
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
 ## Full-run notebook outputs
 
-The canonical notebooks 01–09 under notebooks/ are committed with the saved cell outputs from the successful Google Colab Full run on 2026-12-21 (source revision bd82549). Open these notebooks directly to view the rendered tables, charts and execution results on GitHub. Notebook 00 is the master runner that launches notebooks 01–09; it is kept as the runnable entry point. The source code cells in notebooks 01–09 are unchanged; only their execution counts and saved outputs are included. Re-run Notebook 00 in Full mode to regenerate outputs after future code changes.
+The canonical notebooks 01–09 under notebooks/ are committed with saved cell outputs from a successful Google Colab Full run on 2026-12-21 (source revision bd82549). The notebooks have since received additional audit and robustness updates, so those embedded outputs are historical and may not reflect the latest source code. Open the notebooks to inspect the prior rendered tables, charts and results; then run Notebook 00 in Full mode to regenerate executed copies and download a fresh results archive for the current revision. Notebook 00 is the runnable entry point and never rewrites the repository source notebooks.
 
 ## Repository structure
 

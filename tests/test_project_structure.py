@@ -165,14 +165,26 @@ class ProjectStructureTests(unittest.TestCase):
             code="\n".join("".join(c.get("source",[])) for c in nb["cells"] if c["cell_type"]=="code")
             self.assertNotIn("%pip",code,path.name)
 
-    def test_all_notebooks_have_clean_unexecuted_code_cells(self):
+    def test_master_runner_is_clean_and_algorithm_notebooks_keep_saved_outputs(self):
         for path in NOTEBOOKS.glob("*.ipynb"):
             nb=json.loads(path.read_text(encoding="utf-8"))
+            code_cells=[cell for cell in nb["cells"] if cell["cell_type"]=="code"]
             for cell in nb["cells"]:
                 self.assertTrue("".join(cell.get("source",[])).strip(),path.name)
-                if cell["cell_type"]=="code":
+            if path.name == "00_Run_All_Notebooks_Colab.ipynb":
+                for cell in code_cells:
                     self.assertIsNone(cell.get("execution_count"),path.name)
                     self.assertEqual(cell.get("outputs",[]),[],path.name)
+            else:
+                for cell in code_cells:
+                    self.assertIsNotNone(cell.get("execution_count"),path.name)
+                    self.assertFalse(any(
+                        output.get("output_type")=="error"
+                        for output in cell.get("outputs",[])
+                    ),path.name)
+                self.assertGreater(
+                    sum(len(cell.get("outputs",[])) for cell in code_cells),0,path.name
+                )
 
     def test_dashboard_uses_fresh_metrics_and_dynamic_benchmark_highlights(self):
         app = (ROOT / "dashboard" / "app.py").read_text(encoding="utf-8")
@@ -236,5 +248,14 @@ class ProjectStructureTests(unittest.TestCase):
             self.assertFalse((ROOT / name).exists(), f"Obsolete container file remains: {name}")
         workflow = (ROOT / ".github" / "workflows" / "build-test.yml").read_text(encoding="utf-8").lower()
         self.assertNotIn("docker", workflow)
+
+
+    def test_runner_preflight_uses_code_hash_and_clears_saved_outputs(self):
+        notebook=json.loads((NOTEBOOKS/"00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source="\\n".join("".join(c.get("source",[])) for c in notebook["cells"] if c["cell_type"]=="code")
+        self.assertIn("notebook_code_sha256",source)
+        self.assertIn("ClearOutputPreprocessor.enabled=True",source)
+        self.assertIn("expected_code_sha256",source)
+
 
 if __name__=="__main__": unittest.main()

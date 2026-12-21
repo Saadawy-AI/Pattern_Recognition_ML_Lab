@@ -67,15 +67,22 @@ class NotebookLifecycleTests(unittest.TestCase):
         ]:
             self.assertIn(capability, code)
 
-    def test_notebooks_are_clean_and_do_not_reinstall_dependencies(self):
+    def test_notebooks_have_saved_outputs_and_do_not_reinstall_dependencies(self):
         for path in sorted((ROOT / "notebooks").glob("0[2-8]_*.ipynb")):
             notebook = json.loads(path.read_text(encoding="utf-8"))
+            code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
             for cell in notebook["cells"]:
                 self.assertTrue("".join(cell.get("source", [])).strip(), path.name)
                 if cell["cell_type"] == "code":
                     self.assertNotIn("%pip", "".join(cell.get("source", [])), path.name)
-                    self.assertIsNone(cell.get("execution_count"), path.name)
-                    self.assertEqual(cell.get("outputs", []), [], path.name)
+                    self.assertIsNotNone(cell.get("execution_count"), path.name)
+                    self.assertFalse(any(
+                        output.get("output_type") == "error"
+                        for output in cell.get("outputs", [])
+                    ), path.name)
+            self.assertGreater(
+                sum(len(cell.get("outputs", [])) for cell in code_cells), 0, path.name
+            )
 
     def test_svm_notebook_has_distinct_families_feature_pipeline_and_serialization(self):
         path = ROOT / "notebooks" / "04_SVM.ipynb"
@@ -129,7 +136,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertNotIn("svm_baseline_metrics.csv", code)
         self.assertEqual(len(notebook["cells"]), 55)
         self.assertTrue(all(
-            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            cell.get("execution_count") is not None and not any(output.get("output_type") == "error" for output in cell.get("outputs", []))
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
@@ -185,7 +192,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertEqual(code.count("SCALER_OPTIONS ="), 1)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
-            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            cell.get("execution_count") is not None and not any(output.get("output_type") == "error" for output in cell.get("outputs", []))
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
@@ -244,7 +251,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertIn("no class_weight", code)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
-            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            cell.get("execution_count") is not None and not any(output.get("output_type") == "error" for output in cell.get("outputs", []))
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
@@ -303,7 +310,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertNotIn("decision_tree_baseline_metrics.csv", code)
         self.assertEqual(len(notebook["cells"]), 35)
         self.assertTrue(all(
-            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            cell.get("execution_count") is not None and not any(output.get("output_type") == "error" for output in cell.get("outputs", []))
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
@@ -359,7 +366,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         ))
         self.assertEqual(len(notebook["cells"]), 33)
         self.assertTrue(all(
-            cell.get("execution_count") is None and cell.get("outputs", []) == []
+            cell.get("execution_count") is not None and not any(output.get("output_type") == "error" for output in cell.get("outputs", []))
             for cell in notebook["cells"] if cell["cell_type"] == "code"
         ))
 
@@ -371,6 +378,80 @@ class NotebookLifecycleTests(unittest.TestCase):
         self.assertNotIn("fetch_covtype(", code)
         self.assertFalse((ROOT / "improve_kmeans_notebook.py").exists())
         self.assertFalse((ROOT / "finalize_kmeans_notebook.py").exists())
+
+
+
+class NotebookAuditImprovementTests(unittest.TestCase):
+    def test_colab_runner_accepts_saved_outputs_and_clears_them_before_execution(self):
+        notebook = json.loads((ROOT / "notebooks" / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
+        source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for token in [
+            "notebook_code_sha256",
+            "saved_output_count",
+            "ClearOutputPreprocessor.enabled=True",
+            "expected_code_sha256",
+            "executed_code_cells",
+        ]:
+            self.assertIn(token, source)
+
+    def test_classification_row_fingerprints_are_order_independent(self):
+        for number in range(3, 8):
+            path = next((ROOT / "notebooks").glob(f"{number:02d}_*.ipynb"))
+            notebook = json.loads(path.read_text(encoding="utf-8"))
+            source = "\\n".join(
+                "".join(cell.get("source", []))
+                for cell in notebook["cells"] if cell["cell_type"] == "code"
+            )
+            self.assertIn('sorted(X_test.index.tolist())', source, path.name)
+
+    def test_paired_comparison_uses_stratified_bootstrap_holm_and_metric_fingerprints(self):
+        notebook = json.loads((ROOT / "notebooks" / "09_Model_Comparison.ipynb").read_text(encoding="utf-8"))
+        source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in notebook["cells"] if cell["cell_type"] == "code"
+        )
+        for token in [
+            "class_positions",
+            "Stratified paired bootstrap",
+            "metric_sources",
+            "canonical_test_row_id_sha256",
+            "mcnemar_holm_adjusted_p_value",
+            "mcnemar_significant_holm_0_05",
+            "holm_order",
+            "run_mode_known and not smoke_row",
+        ]:
+            self.assertIn(token, source)
+
+    def test_regression_and_logistic_serving_inputs_are_strictly_validated(self):
+        for name in ["02_Linear_Regression.ipynb", "03_Logistic_Regression.ipynb"]:
+            notebook = json.loads((ROOT / "notebooks" / name).read_text(encoding="utf-8"))
+            source = "\\n".join(
+                "".join(cell.get("source", []))
+                for cell in notebook["cells"] if cell["cell_type"] == "code"
+            )
+            for token in [
+                "isinstance(frame, pd.DataFrame)",
+                "if frame.empty:",
+                "if not frame.columns.is_unique:",
+                'ordered = ordered.apply(pd.to_numeric, errors=',
+                "np.isfinite(ordered.to_numpy(dtype=float)).all()",
+                "duplicate columns",
+                "non-numeric values",
+                "non-finite values",
+                "empty batch",
+                "Non-DataFrame validation works",
+            ]:
+                self.assertIn(token, source, name)
+        logistic = json.loads((ROOT / "notebooks" / "03_Logistic_Regression.ipynb").read_text(encoding="utf-8"))
+        logistic_source = "\\n".join(
+            "".join(cell.get("source", []))
+            for cell in logistic["cells"] if cell["cell_type"] == "code"
+        )
+        self.assertIn("low_confidence_threshold must be between 0 and 1", logistic_source)
+
 
 
 if __name__ == "__main__":
