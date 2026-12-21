@@ -24,7 +24,11 @@ from src.data_cleaning import clean_feature_frame
 from src.performance import benchmark_model_artifact, predict_in_batches
 from src.streaming import score_stream_batch, append_stream_history
 from src.benchmark_metrics import load_benchmark_metrics, metrics_fingerprint
-from dashboard.benchmark_views import render_algorithm_workbench, render_cross_algorithm_benchmark
+from dashboard.benchmark_views import (
+    render_algorithm_workbench,
+    render_cross_algorithm_benchmark,
+    render_overview_benchmark_brief,
+)
 
 ARTIFACTS = ROOT / "artifacts"
 METRICS_DIR = ARTIFACTS / "metrics"
@@ -276,6 +280,7 @@ if page == "Overview":
         fig.update_layout(coloraxis_showscale=False,xaxis_tickformat=".0%")
         st.plotly_chart(chart_style(fig,350),use_container_width=True)
     st.info("Evaluation uses task-appropriate metrics. K-Means is assessed with unsupervised clustering measures, not classification accuracy.")
+    render_overview_benchmark_brief(metrics, METRICS_DIR)
 
 
 elif page == "Cross-Algorithm Benchmark":

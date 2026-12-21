@@ -10,9 +10,9 @@ For Streamlit Community Cloud, select streamlit_app.py as the Main file path. On
 
 ## Sections
 
-1. Overview — project summary, latest full-run status and benchmark highlights.
-2. Cross-Algorithm Benchmark — task-aware comparison across all seven algorithms. Classification, regression and clustering are ranked separately with direction-aware metrics, quality-gate filtering, a downloadable leaderboard, and paired bootstrap/McNemar results for classifiers.
-3. Algorithm Workbench — a dedicated deep dive for each of the seven algorithms. Inspect held-out metrics, compare model families, view each family's best configuration, and browse the actual hyperparameter trials with CV scores, fit times and sampled parameter dictionaries.
+1. Overview — project summary and a benchmark executive brief showing report integrity, family/trial counts, classification quality/speed trade-offs, regression performance and clustering stability.
+2. Cross-Algorithm Benchmark — task-aware comparison across all seven algorithms. Classification, regression and clustering are shown separately with direction-aware metrics and quality-gate filtering. Classification adds a Macro-F1 versus inference-latency plot, a readable paired bootstrap/McNemar table, and a downloadable leaderboard.
+3. Algorithm Workbench — a dedicated deep dive for each algorithm. Inspect held-out metrics, compare model families and their best validation configurations, browse the actual hyperparameter trials, filter by family, compare up to three tested configurations side-by-side, and see explanations for common hyperparameters.
 4. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
 5. Data Quality Studio — auditable cleaning of uploaded feature files, including numeric coercion, missing-value imputation, infinity/domain checks, duplicate removal and soil/wilderness one-hot repair.
 6. Model Arena — compare classification, regression and clustering metrics.
@@ -32,6 +32,18 @@ For Streamlit Community Cloud, select streamlit_app.py as the Main file path. On
 The dashboards read the consolidated artifacts/metrics/all_algorithms_metrics.csv report from Notebook 09 and the associated family-comparison, parameter-trial, quality-audit and paired-test exports. The checked-in metric exports, model cards and joblib bundles are refreshed together after a verified Full run.
 
 The Algorithm Workbench shows every recorded configuration actually sampled during model selection. Randomized searches do not evaluate every possible combination in a parameter distribution; the UI labels these as tested trials, not exhaustive search-space enumeration. For classification, use Macro F1 and per-class recall alongside accuracy. Regression is judged with MAE/RMSE/R². Clustering uses Silhouette, Davies–Bouldin, Calinski–Harabasz and stability measures. Results from different task types are never placed on a single cross-task leaderboard.
+
+### Configuration comparison
+
+The Parameter Trials tab compares up to three configurations from the currently filtered family. Classification configurations show mean cross-validation Macro F1 and its fold variation; regression configurations show CV RMSE (lower is better); clustering configurations show mean CV Silhouette (higher is better) and cluster diagnostics. The full parameter dictionary is displayed for each selection. The parameter guide explains commonly used settings such as C, alpha, n_neighbors, max_depth, n_estimators, n_clusters, PCA and scaling.
+
+### Paired-comparison validation
+
+The classifier head-to-head table is shown only when the paired manifest reports a passed status, its comparison count matches the exported pair table, all expected classifier pairs are present, and its shared test-row hash matches the current benchmark rows. Bootstrap intervals describe the Macro-F1 difference (A minus B); Holm-Bonferroni adjustment applies to the paired McNemar accuracy p-values, not to the bootstrap intervals.
+
+### Inference cost interpretation
+
+The classification benchmark plots held-out Macro F1 against inference latency per row. When a notebook exports a direct per-row measurement, that value is used; otherwise latency is derived as prediction_seconds divided by test_rows. These measurements are specific to the machine and library environment used for the run. They are useful for relative inspection, not a cloud-serving SLA. Model artifact sizes are also shown when available.
 
 ## Data quality and CSV inputs
 

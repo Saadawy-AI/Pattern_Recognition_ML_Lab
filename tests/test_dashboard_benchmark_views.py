@@ -5,7 +5,14 @@ import os
 import unittest
 from pathlib import Path
 
+import pandas as pd
 from streamlit.testing.v1 import AppTest
+
+from dashboard.benchmark_views import (
+    _format_percentage_columns,
+    _flatten_parameter_items,
+    _parameter_description,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +31,29 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
         markdown = "\n".join(item.value for item in app.markdown)
         self.assertIn(page, markdown)
         return app
+
+    def test_percentage_display_formats_values_without_mutating_source(self) -> None:
+        source = pd.DataFrame({"Macro F1": [0.7547, float("nan")], "Rows": [100, 200]})
+        display = _format_percentage_columns(source, ["Macro F1"])
+        self.assertEqual(display["Macro F1"].tolist(), ["75.5%", "—"])
+        self.assertEqual(source.loc[0, "Macro F1"], 0.7547)
+        self.assertEqual(display["Rows"].tolist(), [100, 200])
+
+    def test_hyperparameter_guide_explains_common_estimator_controls(self) -> None:
+        self.assertIn("regularization", _parameter_description("model__C").lower())
+        self.assertIn("neighbors", _parameter_description("model__n_neighbors").lower())
+        self.assertIn("tree", _parameter_description("model__max_depth").lower())
+        self.assertIsNone(_parameter_description("model__unrecognized_custom_key"))
+
+    def test_nested_pipeline_parameters_are_flattened(self) -> None:
+        values = {
+            "model__n_neighbors": 11,
+            "scaler": {"estimator": "RobustScaler", "parameters": {"with_centering": True}},
+        }
+        flattened = dict(_flatten_parameter_items(values))
+        self.assertEqual(flattened["model__n_neighbors"], 11)
+        self.assertEqual(flattened["scaler.estimator"], "RobustScaler")
+        self.assertTrue(flattened["scaler.parameters.with_centering"])
 
     def test_algorithm_workbench_supports_all_seven_algorithms(self) -> None:
         algorithms = [
@@ -47,6 +77,21 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
                 self.assertGreaterEqual(len(app.tabs[1].dataframe), 1)
                 self.assertGreaterEqual(len(app.tabs[2].dataframe), 1)
                 self.assertGreaterEqual(len(app.tabs[2].selectbox), 1)
+                self.assertGreaterEqual(len(app.tabs[2].multiselect), 1)
+                comparison_selector = app.tabs[2].multiselect[0]
+                self.assertGreaterEqual(len(comparison_selector.options), 1)
+                comparison_selector.set_value(comparison_selector.options[:min(3, len(comparison_selector.options))]).run(timeout=120)
+                errors = [error.message for error in app.exception]
+                self.assertFalse(errors, f"Configuration comparison for {algorithm}: {errors}")
+
+    def test_overview_renders_verified_executive_benchmark_brief(self) -> None:
+        app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
+        errors = [error.message for error in app.exception]
+        self.assertFalse(errors, f"Overview: {errors}")
+        headings = [item.value for item in app.header] + [item.value for item in app.subheader]
+        self.assertIn("Benchmark Executive Brief", headings)
+        self.assertIn("Classification: different winners for different priorities", headings)
+        self.assertGreaterEqual(len(app.metric), 8)
 
     def test_cross_algorithm_benchmark_supports_all_tasks(self) -> None:
         for task in ["Classification", "Regression", "Clustering"]:
@@ -59,6 +104,11 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
                 self.assertEqual(len(app.metric), 4)
                 if task == "Classification":
                     self.assertGreaterEqual(len(app.dataframe), 3)
+                    self.assertGreaterEqual(len(app.get("plotly_chart")), 2)
+                    self.assertTrue(
+                        any("Paired-test manifest passed" in item.value for item in app.success),
+                        "Current paired-comparison manifest should be verified before displaying significance results.",
+                    )
 
 
 if __name__ == "__main__":

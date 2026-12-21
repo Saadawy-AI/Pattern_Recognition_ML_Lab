@@ -67,10 +67,11 @@ Launch the professional dashboard locally with:
 
 The sidebar includes two benchmark workspaces:
 
-- Algorithm Workbench — inspect each algorithm's test metrics, selected estimator, model-family comparisons, best hyperparameters and every sampled CV configuration.
-- Cross-Algorithm Benchmark — compare eligible Full-run results by task. Classification includes paired bootstrap and Holm-adjusted McNemar comparisons; regression and clustering use their own metric families and are not mixed into the classification leaderboard.
+- Algorithm Workbench — inspect held-out metrics and compare each algorithm's model families. The Parameter Trials tab lets you filter a family, compare up to three tested configurations side-by-side, inspect their actual parameter dictionaries, and read explanations for common hyperparameters.
+- Cross-Algorithm Benchmark — compare eligible Full-run results by task. Classification includes a Macro-F1 versus inference-latency trade-off view, paired bootstrap intervals and Holm-adjusted McNemar evidence; regression and clustering have separate metric guides and are not mixed into the classification leaderboard.
+- Overview — includes a benchmark executive brief with the current export-integrity check, family/trial counts, best Macro F1, best balanced accuracy, fastest measured classifier and smallest model artifact.
 
-The dashboard reads the refreshed consolidated benchmark exports, model cards and seven trained bundles from artifacts/. See DASHBOARD_GUIDE.md for interpretation notes and the other interactive workspaces.
+The dashboard reads the refreshed consolidated benchmark exports, source manifest, model cards and seven trained bundles from artifacts/. Inference time and model size are run-specific measurements, not a promise of cloud-serving performance. See DASHBOARD_GUIDE.md for methodology and interpretation notes.
 
 ## Run on Google Colab
 
