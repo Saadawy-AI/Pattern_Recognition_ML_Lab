@@ -5,17 +5,17 @@
   "current_rows": 10000,
   "max_feature_psi": 0.004202271013185004,
   "features_high_drift": 0,
-  "prediction_psi": 0.0009474728758485202,
+  "prediction_psi": 0.002035105168922068,
   "reference_class_share": {
-    "1": 0.2993,
-    "2": 0.4441,
-    "3": 0.0664,
-    "4": 0.0108,
-    "5": 0.061,
-    "6": 0.0486,
-    "7": 0.0698
+    "1": 0.2753,
+    "2": 0.482,
+    "3": 0.0687,
+    "4": 0.0077,
+    "5": 0.0481,
+    "6": 0.0519,
+    "7": 0.0663
   },
-  "latency_ms_per_row": 0.13864429000022938,
+  "latency_ms_per_row": 0.061892999999599844,
   "alert_rules": {
     "feature_psi_high": 0.2,
     "prediction_psi_high": 0.2,

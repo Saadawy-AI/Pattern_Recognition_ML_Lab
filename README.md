@@ -85,41 +85,30 @@ The dashboard reads the refreshed consolidated benchmark exports, source manifes
 
 ## Latest full-run results
 
-The current canonical notebooks 01–09 contain the saved outputs from the successful Google Colab **Full** run completed on **2026-12-21**, using source revision c098121. The run manifest records **9/9 notebooks passed**, **155/155 code cells executed**, **493 outputs**, zero notebook errors, zero unexecuted code cells, and a successful ZIP CRC check. The result archive contained 141 files. All nine executed notebooks were fingerprint-verified against the current canonical notebook code before their outputs were published here.
+The latest canonical **Full** run was completed locally on **2026-12-22**, using source revision `d432751` as its execution base. All nine workflow notebooks passed: **155/155 code cells executed**, zero notebook execution errors. The full-run manifest is saved at `colab_execution/run_manifest.json`; a detailed interpretation, including trade-offs and statistical-comparison notes, is available in [RUN_REPORT.md](RUN_REPORT.md).
 
 ### Cover_Type classification — shared 10,000-row test set
 
-| Algorithm | Accuracy | Balanced accuracy | Macro F1 | Training rows used |
-|---|---:|---:|---:|---:|
-| Decision Tree (Histogram Gradient Boosting) | 82.62% | 71.39% | 75.47% | 45,000 |
-| KNN | 69.12% | 48.97% | 52.45% | 7,000 |
-| Logistic Regression | 59.71% | 59.05% | 50.29% | 40,000 |
-| Support Vector Machines | 60.94% | 61.23% | 49.30% | 25,000 |
-| Naive Bayes | 61.95% | 41.89% | 43.02% | 50,000 |
-
-All five classifiers were evaluated on identical held-out row IDs (10,000 rows; shared row-ID SHA-256 starts 685c8339f16e5a3a). The Decision Tree notebook compared four families using four parameter draws per family and five-fold cross-validation. Histogram Gradient Boosting was selected on validation Macro F1 (CV Macro F1 = 0.7419; validation Macro F1 = 0.7879) and achieved **75.47% test Macro F1** (95% bootstrap interval: 73.01%–77.75%). The paired class-stratified bootstrap estimated a **23.02 percentage-point Macro-F1 advantage over KNN** (nominal 95% interval: 19.80–26.04 points). Bootstrap intervals are nominal, not family-wise adjusted; McNemar tests with Holm-Bonferroni correction compare paired accuracy, not Macro F1.
-
-The expanded Decision Tree family comparison was:
-
-| Family | Training rows | Best CV Macro F1 | Validation Macro F1 |
+| Algorithm | Accuracy | Balanced accuracy | Macro F1 |
 |---|---:|---:|---:|
-| Histogram Gradient Boosting | 45,000 | 74.19% | 78.79% |
-| Random Forest — Bagged Trees | 45,000 | 73.54% | 75.81% |
-| Extremely Randomized Tree | 80,000 | 45.87% | 46.05% |
-| CART Decision Tree | 80,000 | 45.45% | 45.70% |
+| Decision Tree / Histogram Gradient Boosting | 81.84% | 71.94% | 76.14% |
+| KNN | 64.72% | 48.40% | 52.63% |
+| Logistic Regression | 60.88% | 60.35% | 52.38% |
+| Support Vector Machines | 61.07% | 61.54% | 52.28% |
+| Naive Bayes | 61.59% | 52.63% | 48.78% |
 
-Class imbalance remains relevant: the final model's recall was 53.19% for class 4 (47 test examples) and 42.68% for class 5 (164 examples). Review the per-class report rather than relying on accuracy alone. Training caps and search spaces differ between algorithms; the held-out observations are identical, but the amount of training data is not.
+All five classifiers were evaluated on the same held-out 10,000 observations. Notebook 09 validates the shared test-row IDs, builds paired class-stratified Macro-F1 bootstrap intervals, and runs exact McNemar tests with Holm-Bonferroni correction across the ten classifier pairs. Decision Tree/HGB remains the strongest classifier by Macro F1. Logistic Regression and SVM are close; their paired Macro-F1 interval includes zero.
 
 ### Regression and clustering
 
-| Task | Model | Key test results |
+| Task | Model | Test results |
 |---|---|---|
-| Regression | Lasso Regression (L1) | RMSE = 130.87; MAE = 104.62; R² = 0.7823 |
-| Clustering | MiniBatch K-Means (7 clusters) | Silhouette = 0.2468 (95% CI 0.2415–0.2523); stability ARI mean = 0.3799; external ARI = 0.0125 (diagnostic only) |
+| Regression | Ridge Regression | RMSE 135.01; MAE 108.04; R² 0.7683 |
+| Clustering | K-Means (9 clusters) | Silhouette 0.1709; stability ARI mean 0.9564; external ARI 0.0146 (diagnostic only) |
 
-Notebook 09 consolidated seven algorithm records; all seven passed the benchmark quality gate and were eligible for their task-specific reports. Classification, regression and clustering are ranked independently. Regression and clustering each have one candidate in this project, so their metrics are reported without cross-algorithm ranking. External Cover_Type clustering scores are diagnostic only.
+The comparison with the pre-feature-engineering baseline is mixed, not a blanket improvement: Macro F1 increased for Logistic Regression (+2.08 percentage points), SVM (+2.98 points), Naive Bayes (+5.76 points) and Decision Tree/HGB (+0.67 points). KNN Macro F1 changed only slightly (+0.18 points) while accuracy fell; regression RMSE worsened slightly relative to its earlier selected model. K-Means has lower silhouette but materially greater stability and more balanced cluster sizes. See [RUN_REPORT.md](RUN_REPORT.md) for the full table and caveats.
 
-The full-run ZIP retains the executed notebooks, logs, manifest, model bundles, metrics, family comparisons, parameter trials and prediction exports. Notebook 00 creates separate executed copies; the canonical source notebooks are updated with saved run outputs only after their executable code fingerprints are verified.
+The dashboard reads current artifacts from `artifacts/`. Machine-specific inference times and artifact sizes are comparative measurements, not production-service SLAs.
 
 ## Repository structure
 
