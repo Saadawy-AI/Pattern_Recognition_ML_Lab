@@ -113,7 +113,7 @@ python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-For Jupyter notebook execution, install the additional dependencies with: python -m pip install -r requirements-notebooks.txt. These extras inherit the same runtime pins, including scikit-learn 1.8.0. On Windows, `RUN_FORESTIQ.bat` is also available.
+For Jupyter notebook execution, install the additional dependencies with: python -m pip install -r requirements-notebooks.txt. The notebook environment intentionally pins scikit-learn 1.6.1 for notebook execution; the Streamlit dashboard separately uses the Python 3.14 runtime pinned in requirements.txt. The Colab runner installs the notebook requirements only for experiment reruns. On Windows, `RUN_FORESTIQ.bat` is also available.
 
 ### Run the tests
 
