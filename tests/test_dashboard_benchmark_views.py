@@ -35,6 +35,14 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
         self.assertIn(page, markdown)
         return app
 
+    def selectbox_by_label(self, app: AppTest, label: str):
+        matches = [widget for widget in app.selectbox if widget.label == label]
+        self.assertEqual(
+            len(matches), 1,
+            f"Expected exactly one selectbox labeled {label!r}; found {[w.label for w in app.selectbox]}",
+        )
+        return matches[0]
+
     def test_percentage_display_formats_values_without_mutating_source(self) -> None:
         source = pd.DataFrame({"Macro F1": [0.7547, float("nan")], "Rows": [100, 200]})
         display = _format_percentage_columns(source, ["Macro F1"])
@@ -71,7 +79,8 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
         for algorithm in algorithms:
             with self.subTest(algorithm=algorithm):
                 app = self.run_page("Algorithm Results")
-                app.selectbox[0].set_value(algorithm).run(timeout=120)
+                selector = self.selectbox_by_label(app, "Choose an algorithm")
+                selector.set_value(algorithm).run(timeout=120)
                 errors = [error.message for error in app.exception]
                 self.assertFalse(errors, f"{algorithm}: {errors}")
                 self.assertGreaterEqual(len(app.dataframe), 1)
@@ -83,7 +92,9 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
                 self.assertGreaterEqual(len(app.tabs[2].multiselect), 1)
                 comparison_selector = app.tabs[2].multiselect[0]
                 self.assertGreaterEqual(len(comparison_selector.options), 1)
-                comparison_selector.set_value(comparison_selector.options[:min(3, len(comparison_selector.options))]).run(timeout=120)
+                comparison_selector.set_value(
+                    comparison_selector.options[:min(3, len(comparison_selector.options))]
+                ).run(timeout=120)
                 errors = [error.message for error in app.exception]
                 self.assertFalse(errors, f"Configuration comparison for {algorithm}: {errors}")
 
@@ -100,7 +111,8 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
         for task in ["Classification", "Regression", "Clustering"]:
             with self.subTest(task=task):
                 app = self.run_page("All Algorithms Comparison")
-                app.selectbox[0].set_value(task).run(timeout=120)
+                selector = self.selectbox_by_label(app, "Benchmark task")
+                selector.set_value(task).run(timeout=120)
                 errors = [error.message for error in app.exception]
                 self.assertFalse(errors, f"{task}: {errors}")
                 self.assertGreaterEqual(len(app.dataframe), 1)
@@ -112,7 +124,6 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
                         any("Paired-test manifest passed" in item.value for item in app.success),
                         "Current paired-comparison manifest should be verified before displaying significance results.",
                     )
-
 
     def test_navigation_switches_cleanly_between_main_and_advanced_views(self) -> None:
         app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
