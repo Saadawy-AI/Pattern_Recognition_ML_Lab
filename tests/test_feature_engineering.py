@@ -1,4 +1,5 @@
 import unittest
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -61,6 +62,40 @@ class ForestFeatureEngineerTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             transformed.loc[1, "Wilderness_Area_1__x__Slope"], 12.0
+        )
+
+    def test_landcover_interactions_are_batched_without_fragmentation_warnings(self):
+        X = _sample_frame().drop(
+            columns=[
+                name for name in _sample_frame().columns
+                if name.startswith("Soil_Type_") or name.startswith("Wilderness_Area_")
+            ]
+        )
+        categories = {}
+        for index in range(40):
+            categories[f"Soil_Type_{index}"] = [
+                int((row + index) % 7 == 0) for row in range(len(X))
+            ]
+        for index in range(4):
+            categories[f"Wilderness_Area_{index}"] = [
+                int(row % 4 == index) for row in range(len(X))
+            ]
+        X = pd.concat([X, pd.DataFrame(categories, index=X.index)], axis=1)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", pd.errors.PerformanceWarning)
+            transformed = ForestFeatureEngineer("landcover").fit_transform(X)
+
+        interaction_columns = [
+            name for name in transformed.columns if "__x__" in name
+        ]
+        self.assertEqual(len(interaction_columns), 88)
+        self.assertEqual(
+            list(transformed.columns),
+            list(ForestFeatureEngineer("landcover").fit(X).get_feature_names_out()),
+        )
+        self.assertAlmostEqual(
+            transformed.loc[0, "Soil_Type_0__x__Elevation"], 2500.0
         )
 
     def test_terrain_features_work_when_target_elevation_is_not_a_predictor(self):

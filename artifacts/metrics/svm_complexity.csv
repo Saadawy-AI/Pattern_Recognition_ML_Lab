@@ -1,6 +1,6 @@
 family,estimator,training_rows,n_iter_used,max_iter,hit_iteration_limit,support_vectors,support_vector_ratio
-Linear SVM — LinearSVC / Squared Hinge,LinearSVC,35000,798.0,12000.0,False,,
-Linear SVM — SGDClassifier / Hinge,SGDClassifier,50000,22.0,4000.0,False,,
-Kernel SVM — SVC / Linear Kernel,SVC,2500,,,,1955.0,0.782
-Kernel SVM — SVC / RBF Kernel,SVC,2500,,,,2165.0,0.866
-Approximate Kernel SVM — Nystroem RBF + LinearSVC,LinearSVC,25000,12.0,12000.0,False,,
+Linear SVM — LinearSVC / Squared Hinge,LinearSVC,200000,48.0,12000.0,False,,
+Linear SVM — SGDClassifier / Hinge,SGDClassifier,406708,46.0,4000.0,False,,
+Kernel SVM — SVC / Linear Kernel,SVC,6000,148697.0,200000.0,False,3915.0,0.6525
+Kernel SVM — SVC / RBF Kernel (focused accuracy search),SVC,50000,,,,22367.0,0.44734
+Approximate Kernel SVM — Nystroem RBF + LinearSVC,LinearSVC,200000,25.0,12000.0,False,,

@@ -37,6 +37,8 @@ for page in pages:
     at.run(timeout=120)
     errors = [error.message for error in at.exception]
     assert not errors, f"{page}: {errors}"
+    visible_errors = [element.value for element in at.error]
+    assert not visible_errors, f"{page} displayed application errors: {visible_errors}"
     print(page + ": PASS", flush=True)
 
     if page == "Prediction Studio":

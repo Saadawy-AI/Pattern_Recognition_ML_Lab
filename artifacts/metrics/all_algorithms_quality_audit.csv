@@ -1,8 +1,8 @@
 algorithm_id,algorithm,task,source_file,run_mode,run_mode_metadata_present,run_mode_mismatch,source_age_days,freshness_warning,missing_core_metrics,non_numeric_or_non_finite_metrics,test_rows_valid,selection_eligible,core_metrics_complete,benchmark_eligible,quality_status
-decision_tree,Decision Tree,classification,decision_tree_metrics.csv,full,True,False,0.00044090756944444444,False,,,True,True,True,True,eligible
-kmeans,K-Means Clustering,clustering,kmeans_metrics.csv,full,True,False,0.009048649467592592,False,,,True,True,True,True,eligible
-knn,KNN,classification,knn_metrics.csv,full,True,False,0.016877627025462964,False,,,True,True,True,True,eligible
-linear_regression,Linear Regression,regression,linear_regression_metrics.csv,full,True,False,0.003971525266203704,False,,,True,True,True,True,eligible
-logistic_regression,Logistic Regression,classification,logistic_regression_metrics.csv,full,True,False,0.04737496247685185,False,,,True,True,True,True,eligible
-naive_bayes,Naive Bayes,classification,naive_bayes_metrics.csv,full,True,False,0.0161199087037037,False,,,True,True,True,True,eligible
-svm,Support Vector Machines,classification,svm_metrics.csv,full,True,False,0.018001275601851854,False,,,True,True,True,True,eligible
+decision_tree,Decision Tree,classification,decision_tree_metrics.csv,full,True,False,0.48113610616898145,False,,,True,True,True,True,eligible
+kmeans,K-Means Clustering,clustering,kmeans_metrics.csv,full,True,False,0.6441248961342593,False,,,True,True,True,True,eligible
+knn,KNN,classification,knn_metrics.csv,full,True,False,8.470582175925927e-05,False,,,True,True,True,True,eligible
+linear_regression,Linear Regression,regression,linear_regression_metrics.csv,full,True,False,0.48482423107638883,False,,,True,True,True,True,eligible
+logistic_regression,Logistic Regression,classification,logistic_regression_metrics.csv,full,True,False,0.4867896188425926,False,,,True,True,True,True,eligible
+naive_bayes,Naive Bayes,classification,naive_bayes_metrics.csv,full,True,False,0.49665602733796294,False,,,True,True,True,True,eligible
+svm,Support Vector Machines,classification,svm_metrics.csv,full,True,False,0.34630949074074074,False,,,True,True,True,True,eligible

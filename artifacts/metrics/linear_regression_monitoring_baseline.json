@@ -6,12 +6,12 @@
   "max_feature_psi": 0.0038135197026369365,
   "features_high_drift": 0,
   "prediction_drift": {
-    "psi": 0.0016888756750898445,
-    "ks_statistic": 0.0096,
-    "ks_pvalue": 0.746165905555301
+    "psi": 0.002398071865503643,
+    "ks_statistic": 0.0097,
+    "ks_pvalue": 0.734599370602186
   },
-  "reference_rmse": 135.0102967216829,
-  "latency_ms_per_row": 0.06521649999967849,
+  "reference_rmse": 134.74947303645186,
+  "latency_ms_per_row": 0.06585000000086438,
   "alert_rules": {
     "feature_psi_high": 0.2,
     "prediction_psi_high": 0.2,
