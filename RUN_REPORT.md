@@ -92,10 +92,25 @@ The warning emitted by joblib on this Windows environment concerns physical-core
 - The feature-engineering optimization changes how interaction columns are assembled, not their mathematical definitions. The regression test protects this behavior.
 - Machine-specific fit time, prediction latency and artifact sizes are not production-service SLAs.
 
-## Repository state
+## Repository cleanup and release state
 
-The experiment changes were committed as `d5be051` and merged into `main` through PR #1 using squash commit `c52ea33`. The documentation and repository-polish updates were committed on `main` afterward. GitHub Actions PR validation (run #69), post-merge validation (run #70), documentation validation (run #72), and repository-polish validation (run #73) all completed successfully. The local working copy is synchronized to `origin/main` with a clean working tree. The merged `accuracy-boost` branch was removed from both the local clone and GitHub after the squash merge. Generated smoke outputs, duplicate notebook execution folders, old test logs and results ZIP archives were removed from the local project; the reusable processed dataset and the external pre-refinement SVM backup were preserved. The backup remains outside the repository at `D:\Projects\Pattern_Recognition_ML_Lab_Starter\artifacts_backup_before_boost_saved`.
+The canonical local project directory is:
 
+`D:\\Projects\\Pattern_Recognition_ML_Lab_Starter\\Pattern_Recognition_ML_Lab`
+
+The parent folder was cleaned so the active project is the only remaining project directory there. Temporary smoke-test outputs, Python caches, generated logs, result ZIPs and sibling backup directories were removed. Source data, processed data needed by the project, trained artifacts, notebooks and documentation were retained. The earlier Studio experiment is preserved as a local Git stash and is not part of the public `main` branch.
+
+The experiment suite and documentation are maintained on `main`. PR #1 delivered the model/benchmark work; subsequent commits polished the documentation, runtime and ignore rules. GitHub Actions runs #69–#76 completed successfully, including run #76 on commit `1ef517b`, which verified the single Streamlit entry point, all dashboard pages, model artifacts and HTTP smoke test.
+
+A visual-refresh update is proposed in PR #2. It adds responsive SVG illustrations, a beginner-friendly Overview page, a grouped classification chart, and simpler README/dashboard documentation. The PR must pass its own CI checks before merging.
+
+## Public Streamlit Community Cloud verification — 2026-12-22
+
+The public dashboard is:
+
+https://patternrecognitionmllab.streamlit.app/
+
+An HTTP session retaining cookies across redirects returned **HTTP 200** for the app page, `/_stcore/health`, and `/_stcore/host-config`. This verifies the public app shell and the basic runtime endpoints. It does not replace a manual browser/WebSocket walkthrough of every interactive flow.
 
 ## Public Streamlit Community Cloud verification — 2026-12-22
 
