@@ -26,9 +26,12 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
     def run_page(self, page: str) -> AppTest:
         app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
         if page in {"Overview", "Algorithm Results", "All Algorithms Comparison"}:
-            app.sidebar.radio[0].set_value(page).run(timeout=120)
+            app.session_state["forestiq_primary_page"] = page
+            app.session_state["forestiq_active_navigation"] = "primary"
         else:
-            app.sidebar.selectbox[0].set_value(page).run(timeout=120)
+            app.session_state["forestiq_advanced_page"] = page
+            app.session_state["forestiq_active_navigation"] = "advanced"
+        app.run(timeout=120)
         errors = [error.message for error in app.exception]
         self.assertFalse(errors, f"{page}: {errors}")
         markdown = "\n".join(item.value for item in app.markdown)
@@ -127,19 +130,27 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
 
     def test_navigation_switches_cleanly_between_main_and_advanced_views(self) -> None:
         app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
-        app.sidebar.selectbox[0].set_value("Dataset Explorer").run(timeout=120)
+        app.session_state["forestiq_advanced_page"] = "Dataset Explorer"
+        app.session_state["forestiq_active_navigation"] = "advanced"
+        app.run(timeout=120)
         self.assertFalse([error.message for error in app.exception])
         self.assertTrue(any("Dataset Explorer" in item.value for item in app.markdown) or any("Dataset Explorer" in item.value for item in app.title))
 
-        app.sidebar.radio[0].set_value("Algorithm Results").run(timeout=120)
+        app.session_state["forestiq_primary_page"] = "Algorithm Results"
+        app.session_state["forestiq_active_navigation"] = "primary"
+        app.run(timeout=120)
         self.assertFalse([error.message for error in app.exception])
         self.assertTrue(any("Algorithm Results" in item.value for item in app.markdown) or any("Algorithm Results" in item.value for item in app.title))
 
-        app.sidebar.selectbox[0].set_value("Model Advisor").run(timeout=120)
+        app.session_state["forestiq_advanced_page"] = "Model Advisor"
+        app.session_state["forestiq_active_navigation"] = "advanced"
+        app.run(timeout=120)
         self.assertFalse([error.message for error in app.exception])
         self.assertTrue(any("Model Advisor" in item.value for item in app.markdown) or any("Model Advisor" in item.value for item in app.title))
 
-        app.sidebar.radio[0].set_value("All Algorithms Comparison").run(timeout=120)
+        app.session_state["forestiq_primary_page"] = "All Algorithms Comparison"
+        app.session_state["forestiq_active_navigation"] = "primary"
+        app.run(timeout=120)
         self.assertFalse([error.message for error in app.exception])
         self.assertTrue(any("All Algorithms Comparison" in item.value for item in app.markdown) or any("All Algorithms Comparison" in item.value for item in app.title))
 
