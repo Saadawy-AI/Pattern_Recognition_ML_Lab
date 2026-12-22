@@ -57,6 +57,25 @@ class BenchmarkMetricsTests(unittest.TestCase):
             self.assertEqual(set(frame["algorithm"]), {"Tree", "Ridge"})
             self.assertEqual(source, "per-algorithm metrics exports")
 
+    def test_per_model_fallback_recovers_algorithm_and_run_mode_from_model_card(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            pd.DataFrame({
+                "algorithm": ["Tree"],
+                "task": ["classification"],
+                "accuracy": [0.91],
+            }).to_csv(folder / "decision_tree_metrics.csv", index=False)
+            (folder / "decision_tree_model_card.json").write_text(
+                json.dumps({"run_mode": "full"}), encoding="utf-8"
+            )
+
+            frame, source = load_benchmark_metrics(folder)
+
+            self.assertEqual(frame.loc[0, "algorithm_id"], "decision_tree")
+            self.assertEqual(frame.loc[0, "run_mode"], "full")
+            self.assertTrue(bool(frame.loc[0, "benchmark_eligible"]))
+            self.assertEqual(source, "per-algorithm metrics exports")
+
     def test_ignores_legacy_snapshot_when_current_exports_are_absent(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)

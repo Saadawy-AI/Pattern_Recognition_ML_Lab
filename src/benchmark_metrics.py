@@ -161,13 +161,60 @@ def load_benchmark_metrics(metrics_dir: str | Path) -> tuple[pd.DataFrame, str]:
     frames = []
     for path in per_model_files:
         frame = _read_metrics(path)
-        if frame is not None:
-            frame = _exclude_smoke_rows(frame)
-            if frame is None or frame.empty:
-                continue
-            if "source_file" not in frame.columns:
-                frame["source_file"] = path.name
-            frames.append(frame)
+        if frame is None or frame.empty:
+            continue
+
+        # Older per-notebook exports omit consolidated identifiers and run
+        # metadata. Recover these fields from the adjacent model card when it
+        # exists, so a valid fallback remains usable after a Git clone.
+        algorithm_id = path.name.removesuffix("_metrics.csv")
+        card_path = directory / f"{algorithm_id}_model_card.json"
+        card: dict = {}
+        try:
+            card_value = json.loads(card_path.read_text(encoding="utf-8"))
+            if isinstance(card_value, dict):
+                card = card_value
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            card = {}
+
+        if "algorithm_id" not in frame.columns:
+            frame["algorithm_id"] = algorithm_id
+        else:
+            ids = frame["algorithm_id"].astype("string").str.strip()
+            frame["algorithm_id"] = ids.mask(ids.isna() | ids.eq(""), algorithm_id)
+
+        fallback_mode = str(card.get("run_mode", "")).strip().lower()
+        if "run_mode" in frame.columns:
+            modes = frame["run_mode"].astype("string").str.strip()
+            if fallback_mode:
+                frame["run_mode"] = modes.mask(modes.isna() | modes.eq(""), fallback_mode)
+        elif fallback_mode:
+            frame["run_mode"] = fallback_mode
+
+        if "benchmark_eligible" not in frame.columns and "run_mode" in frame.columns:
+            frame["benchmark_eligible"] = (
+                frame["run_mode"].astype(str).str.casefold().eq("full")
+            )
+        elif "benchmark_eligible" in frame.columns and "run_mode" in frame.columns:
+            missing_eligibility = frame["benchmark_eligible"].isna()
+            frame.loc[missing_eligibility, "benchmark_eligible"] = (
+                frame.loc[missing_eligibility, "run_mode"]
+                .astype(str).str.casefold().eq("full")
+            )
+
+        if "quality_status" not in frame.columns and "benchmark_eligible" in frame.columns:
+            frame["quality_status"] = [
+                "eligible · per-algorithm fallback" if str(value).casefold() in {"true", "1"}
+                else "unverified"
+                for value in frame["benchmark_eligible"]
+            ]
+        if "source_file" not in frame.columns:
+            frame["source_file"] = path.name
+
+        frame = _exclude_smoke_rows(_exclude_legacy_snapshot_rows(frame))
+        if frame is None or frame.empty:
+            continue
+        frames.append(frame)
     if frames:
         return pd.concat(frames, ignore_index=True, sort=False), "per-algorithm metrics exports"
 
