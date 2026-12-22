@@ -11,15 +11,13 @@ import time
 
 # Keep native numerical libraries within the small shared CPU budget on Community Cloud.
 for _thread_env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-    os.environ.setdefault(_thread_env, "1")
+    os.environ[_thread_env] = "1"
 
 import joblib
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from src.data_validation import validate_feature_frame
-from src.data_cleaning import clean_feature_frame
 from src.data_validation import validate_feature_frame
 from src.data_cleaning import clean_feature_frame
 from src.benchmark_metrics import load_benchmark_metrics, metrics_fingerprint
