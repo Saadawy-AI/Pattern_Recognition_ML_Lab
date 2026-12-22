@@ -8,21 +8,20 @@ if str(ROOT) not in sys.path:
 import json
 import os
 import time
+
+# Keep native numerical libraries within the small shared CPU budget on Community Cloud.
+for _thread_env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_thread_env, "1")
+
 import joblib
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sklearn.datasets import fetch_covtype
-from sklearn.model_selection import train_test_split
 from src.data_validation import validate_feature_frame
-from src.monitoring import feature_drift_report, categorical_prediction_drift, numeric_prediction_drift
-from src.explainability import permutation_importance_report, shap_local_explanation, local_perturbation_explanation
-from src.model_advisor import rank_classification_models
-from src.anomaly_detection import detect_anomalies
 from src.data_cleaning import clean_feature_frame
-from src.performance import benchmark_model_artifact, predict_in_batches
-from src.streaming import score_stream_batch, append_stream_history
+from src.data_validation import validate_feature_frame
+from src.data_cleaning import clean_feature_frame
 from src.benchmark_metrics import load_benchmark_metrics, metrics_fingerprint
 from dashboard.benchmark_views import (
     render_algorithm_workbench,
@@ -77,7 +76,7 @@ footer{visibility:hidden}
 </style>
 """, unsafe_allow_html=True)
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl="12h", max_entries=1)
 def load_forest_dataset():
     # Lightweight deterministic data keeps UI smoke tests offline and reproducible.
     if os.environ.get("FORESTIQ_SMOKE_TEST") == "1":
@@ -92,6 +91,8 @@ def load_forest_dataset():
         frame["Cover_Type"] = rng.integers(1, 8, size=len(frame))
         return frame
 
+    from sklearn.datasets import fetch_covtype
+
     DATA_CACHE.mkdir(parents=True, exist_ok=True)
     # A short retry handles two local Streamlit workers starting the first download together.
     for attempt in range(3):
@@ -102,16 +103,17 @@ def load_forest_dataset():
             if attempt == 2:
                 raise
             time.sleep(1)
-    frame = bunch.data.copy()
-    frame["Cover_Type"] = bunch.target.astype(int)
+    # Float32 halves the resident memory of the 581k x 54 feature matrix.
+    frame = bunch.data.astype(np.float32, copy=True)
+    frame["Cover_Type"] = bunch.target.astype(np.int8, copy=False)
     return frame
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl="10m", max_entries=1)
 def load_metrics(cache_token):
     # Cache invalidates automatically whenever a metric file is added or updated.
     return load_benchmark_metrics(METRICS_DIR)
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False, max_entries=7)
 def load_bundle(path):
     return joblib.load(path)
 
@@ -132,9 +134,10 @@ def task_metrics(task):
         return pd.DataFrame()
     return metrics[metrics["task"].astype(str).str.lower()==task].copy()
 
-@st.fragment(run_every="10s")
+@st.fragment(run_every="30s")
 def render_live_stream_fragment(model, stream_frame, batch_size, signature):
     """Auto-refreshing, replayable stream simulation bounded to a rolling window."""
+    from src.streaming import score_stream_batch, append_stream_history
     if st.session_state.get("forestiq_stream_signature") != signature:
         st.session_state["forestiq_stream_signature"] = signature
         st.session_state["forestiq_stream_active"] = False
@@ -404,6 +407,7 @@ elif page == "Model Arena":
 
 
 elif page == "Model Advisor":
+    from src.model_advisor import rank_classification_models
     section("DECISION SUPPORT", "Model Advisor", "Automatically rank trained classifiers using the benchmark's recorded validation, cross-validation and held-out metrics.")
     if metrics.empty:
         st.warning("No benchmark metrics are available. Run the Colab controller and add the generated metrics first.")
@@ -429,6 +433,8 @@ elif page == "Model Advisor":
             st.download_button("⬇ Download recommendation ranking", ranking.to_csv(index=False), "model_recommendations.csv", "text/csv")
 
 elif page == "Explainability & Importance":
+    from sklearn.model_selection import train_test_split
+    from src.explainability import permutation_importance_report, shap_local_explanation, local_perturbation_explanation
     section("MODEL TRANSPARENCY", "Explainability & Feature Importance", "Measure global feature importance on labeled evaluation data and explain an individual prediction.")
     model_choices = {
         "Decision Tree": ("decision_tree.joblib", "classification", "Cover_Type"),
@@ -468,9 +474,9 @@ elif page == "Explainability & Importance":
                 # Leave at least one held-out example per class in tiny smoke-test
                 # datasets so stratified sampling remains valid.
                 minimum_remainder = np.unique(all_targets[test_indices]).size
-                sample_size = min(700, max(1, len(test_indices) - minimum_remainder))
+                sample_size = min(256, max(1, len(test_indices) - minimum_remainder))
             else:
-                sample_size = min(700, max(1, len(test_indices) - 1))
+                sample_size = min(256, max(1, len(test_indices) - 1))
             evaluation_indices, _ = train_test_split(
                 test_indices, train_size=sample_size, random_state=42,
                 stratify=stratify_test,
@@ -480,7 +486,7 @@ elif page == "Explainability & Importance":
             y_eval = evaluation[target_name].astype(int if task == "classification" else float)
             st.caption(f"Evaluation sample: {len(X_eval):,} rows · {len(features)} features · target: {target_name}. Permutation importance uses true target labels.")
             st.subheader("Global feature importance")
-            repeats = st.select_slider("Permutation repeats", options=[2, 3, 5], value=3)
+            repeats = st.select_slider("Permutation repeats", options=[1, 2, 3], value=2)
             if st.button("Calculate permutation importance", type="primary"):
                 with st.spinner("Permuting features and measuring the change in model score..."):
                     importance = permutation_importance_report(bundle["model"], X_eval, y_eval, task=task, n_repeats=int(repeats), random_state=42)
@@ -540,6 +546,7 @@ elif page == "Explainability & Importance":
             st.error(f"Explainability workspace failed: {exc}")
 
 elif page == "Anomaly Detection":
+    from src.anomaly_detection import detect_anomalies
     section("UNSUPERVISED QUALITY CHECK", "Anomaly Detection", "Find unusual terrain observations using a reference-trained Isolation Forest.")
     st.caption("The detector is fitted only on the reference population. The uploaded/current batch is scored afterward and is not used to redefine normal behavior.")
     path = MODELS_DIR / "decision_tree.joblib"
@@ -612,6 +619,7 @@ elif page == "Algorithm Guide":
                     st.dataframe(rows,use_container_width=True)
 
 elif page == "Prediction Studio":
+    from src.performance import predict_in_batches
     section("INFERENCE WORKSPACE","Prediction Studio","Run batch predictions, upload a CSV, or enter one terrain observation manually.")
     model_map={
       "Elevation · Linear Regression":("linear_regression.joblib","Regression"),
@@ -770,6 +778,7 @@ elif page == "Clustering Studio":
             st.error(f"Clustering input or assignment failed: {e}")
 
 elif page == "Model Monitoring":
+    from src.monitoring import feature_drift_report, categorical_prediction_drift, numeric_prediction_drift
     section("MODEL HEALTH","Model Monitoring","On-demand feature drift and prediction drift checks between a reference sample and a current batch.")
     monitor_models={
       "Elevation · Linear Regression":("linear_regression.joblib","Regression"),
@@ -911,7 +920,7 @@ elif page == "Data Quality Studio":
             st.info(f"Upload a CSV containing these {len(expected)} required columns. Additional columns are ignored. The cleaner reports every repaired field.")
 
 elif page == "Live Prediction Stream":
-    section("CONTINUOUS INFERENCE", "Live Prediction Stream", "Watch new rows arrive in two-second windows and get predictions automatically.")
+    section("CONTINUOUS INFERENCE", "Live Prediction Stream", "Watch new rows arrive in thirty-second windows and get predictions automatically.")
     stream_models = {
         "Cover Type · Decision Tree": "decision_tree.joblib",
         "Cover Type · Logistic Regression": "logistic_regression.joblib",
@@ -954,12 +963,13 @@ elif page == "Live Prediction Stream":
                 st.error(f"Could not prepare built-in stream: {exc}")
 
         if stream_frame is not None and not stream_frame.empty:
-            batch_size = st.slider("Rows processed per two-second tick", 1, 100, 20, key="live_stream_batch")
+            batch_size = st.slider("Rows processed per thirty-second tick", 1, 100, 20, key="live_stream_batch")
             signature = f"{stream_choice}|{stream_source_signature}|{len(stream_frame)}"
-            st.caption("This is an auto-refreshing playback simulator using the selected dataset/CSV. It demonstrates continuous inference but is not connected to an external Kafka, IoT or production event broker.")
+            st.caption("This is a low-frequency auto-refreshing playback simulator using the selected dataset/CSV. It demonstrates continuous inference but is not connected to an external Kafka, IoT or production event broker.")
             render_live_stream_fragment(stream_bundle["model"], stream_frame, batch_size, signature)
 
 elif page == "Performance Lab":
+    from src.performance import benchmark_model_artifact
     section("RUNTIME EVALUATION", "Performance Lab", "Measure model loading, batch latency, p95 latency, throughput and artifact size on this machine.")
     performance_models = {
         "Decision Tree": "decision_tree.joblib",
@@ -980,13 +990,13 @@ elif page == "Performance Lab":
                 performance_data = load_forest_dataset()
             test_rows = min(2048, len(performance_data))
             performance_frame = performance_data.sample(n=test_rows, random_state=42)[performance_features].reset_index(drop=True)
-            repeats = st.slider("Repeated timing runs", 3, 10, 5, key="performance_repeats")
+            repeats = st.slider("Repeated timing runs", 2, 5, 3, key="performance_repeats")
             st.caption(f"Benchmark input: {len(performance_frame):,} rows · {len(performance_features)} features · local warm inference.")
             if st.button("Run performance benchmark", type="primary"):
                 with st.spinner("Measuring model load and batch inference..."):
                     report, details = benchmark_model_artifact(
                         performance_path, performance_frame,
-                        batch_sizes=(1, 32, 256, 1024, 2048), repeats=int(repeats)
+                        batch_sizes=(1, 32, 128, 512, 1024), repeats=int(repeats)
                     )
                 a, b = st.columns(2)
                 a.metric("Artifact size", f"{details['artifact_size_mb']:.2f} MB")
