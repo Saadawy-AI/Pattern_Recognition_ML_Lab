@@ -132,7 +132,7 @@ def task_metrics(task):
         return pd.DataFrame()
     return metrics[metrics["task"].astype(str).str.lower()==task].copy()
 
-@st.fragment(run_every="2s")
+@st.fragment(run_every="10s")
 def render_live_stream_fragment(model, stream_frame, batch_size, signature):
     """Auto-refreshing, replayable stream simulation bounded to a rolling window."""
     if st.session_state.get("forestiq_stream_signature") != signature:
@@ -183,7 +183,7 @@ def render_live_stream_fragment(model, stream_frame, batch_size, signature):
         st.dataframe(history.iloc[::-1].head(30), use_container_width=True)
         st.download_button("⬇ Download recent stream window", history.to_csv(index=False), "forest_live_stream_window.csv", "text/csv")
     else:
-        st.info("Press Start stream. A new prediction window will be processed automatically every two seconds.")
+        st.info("Press Start stream. A new prediction window will be processed automatically every ten seconds.")
 
 
 metrics, metrics_source = load_metrics(metrics_fingerprint(METRICS_DIR))

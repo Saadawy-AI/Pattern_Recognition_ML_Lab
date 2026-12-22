@@ -31,7 +31,7 @@ def detect_anomalies(
             n_estimators=200,
             contamination=float(contamination),
             random_state=int(random_state),
-            n_jobs=-1,
+            n_jobs=1,
         ),
     )
     model.fit(reference)
