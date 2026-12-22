@@ -25,7 +25,10 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
 
     def run_page(self, page: str) -> AppTest:
         app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
-        app.sidebar.radio[0].set_value(page).run(timeout=120)
+        if page in {"Overview", "Algorithm Results", "All Algorithms Comparison"}:
+            app.sidebar.radio[0].set_value(page).run(timeout=120)
+        else:
+            app.sidebar.selectbox[0].set_value(page).run(timeout=120)
         errors = [error.message for error in app.exception]
         self.assertFalse(errors, f"{page}: {errors}")
         markdown = "\n".join(item.value for item in app.markdown)
@@ -67,7 +70,7 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
         ]
         for algorithm in algorithms:
             with self.subTest(algorithm=algorithm):
-                app = self.run_page("Algorithm Workbench")
+                app = self.run_page("Algorithm Results")
                 app.selectbox[0].set_value(algorithm).run(timeout=120)
                 errors = [error.message for error in app.exception]
                 self.assertFalse(errors, f"{algorithm}: {errors}")
@@ -96,7 +99,7 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
     def test_cross_algorithm_benchmark_supports_all_tasks(self) -> None:
         for task in ["Classification", "Regression", "Clustering"]:
             with self.subTest(task=task):
-                app = self.run_page("Cross-Algorithm Benchmark")
+                app = self.run_page("All Algorithms Comparison")
                 app.selectbox[0].set_value(task).run(timeout=120)
                 errors = [error.message for error in app.exception]
                 self.assertFalse(errors, f"{task}: {errors}")
@@ -109,6 +112,25 @@ class DashboardBenchmarkViewTests(unittest.TestCase):
                         any("Paired-test manifest passed" in item.value for item in app.success),
                         "Current paired-comparison manifest should be verified before displaying significance results.",
                     )
+
+
+    def test_navigation_switches_cleanly_between_main_and_advanced_views(self) -> None:
+        app = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
+        app.sidebar.selectbox[0].set_value("Dataset Explorer").run(timeout=120)
+        self.assertFalse([error.message for error in app.exception])
+        self.assertTrue(any("Dataset Explorer" in item.value for item in app.markdown) or any("Dataset Explorer" in item.value for item in app.title))
+
+        app.sidebar.radio[0].set_value("Algorithm Results").run(timeout=120)
+        self.assertFalse([error.message for error in app.exception])
+        self.assertTrue(any("Algorithm Results" in item.value for item in app.markdown) or any("Algorithm Results" in item.value for item in app.title))
+
+        app.sidebar.selectbox[0].set_value("Model Advisor").run(timeout=120)
+        self.assertFalse([error.message for error in app.exception])
+        self.assertTrue(any("Model Advisor" in item.value for item in app.markdown) or any("Model Advisor" in item.value for item in app.title))
+
+        app.sidebar.radio[0].set_value("All Algorithms Comparison").run(timeout=120)
+        self.assertFalse([error.message for error in app.exception])
+        self.assertTrue(any("All Algorithms Comparison" in item.value for item in app.markdown) or any("All Algorithms Comparison" in item.value for item in app.title))
 
 
 if __name__ == "__main__":

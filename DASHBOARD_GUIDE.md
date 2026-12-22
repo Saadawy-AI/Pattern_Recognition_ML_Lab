@@ -8,30 +8,34 @@
 
 For Streamlit Community Cloud, select streamlit_app.py as the Main file path. On Windows, double-click RUN_FORESTIQ.bat.
 
-## Sections
+## Main dashboards
+
+The sidebar presents three primary destinations: Overview, Algorithm Results, and All Algorithms Comparison. The other specialist pages are grouped under the Advanced Tools selector to keep the main navigation focused.
 
 1. Overview — project summary and a benchmark executive brief showing report integrity, family/trial counts, classification quality/speed trade-offs, regression performance and clustering stability.
-2. Cross-Algorithm Benchmark — task-aware comparison across all seven algorithms. Classification, regression and clustering are shown separately with direction-aware metrics and quality-gate filtering. Classification adds a Macro-F1 versus inference-latency plot, a readable paired bootstrap/McNemar table, and a downloadable leaderboard.
-3. Algorithm Workbench — a dedicated deep dive for each algorithm. Inspect held-out metrics, compare model families and their best validation configurations, browse the actual hyperparameter trials, filter by family, compare up to three tested configurations side-by-side, and see explanations for common hyperparameters.
-4. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
-5. Data Quality Studio — auditable cleaning of uploaded feature files, including numeric coercion, missing-value imputation, infinity/domain checks, duplicate removal and soil/wilderness one-hot repair.
-6. Model Arena — compare classification, regression and clustering metrics.
-7. Model Advisor — weighted ranking of measured classifiers based on balanced performance, minority-class recall or overall accuracy.
-8. Explainability & Importance — global permutation feature importance, local model-agnostic SHAP values and a fast one-feature-at-a-time sensitivity view.
-9. Anomaly Detection — reference-trained Isolation Forest scores current or uploaded CSV observations.
-10. Algorithm Guide — explanation and metrics for the seven algorithms.
-11. Prediction Studio — built-in or CSV batch inference and a manual single-observation form. Predictions are processed in bounded chunks.
-12. Live Prediction Stream — replays built-in or uploaded rows in two-second windows, with start/pause/reset controls and a bounded 200-row history.
-13. Clustering Studio — K-Means cluster assignment with CSV upload and export.
-14. Experiment Monitor — training sample sizes, tuning effort, timings and model parameters.
-15. Performance Lab — artifact size/load time, repeated batch latency, p95 latency and throughput across multiple batch sizes.
-16. Model Monitoring — on-demand feature and prediction drift checks.
+2. Algorithm Results — choose one of the seven algorithms to inspect its held-out results, model-family comparison, best family configurations, final selected hyperparameters, and the parameter trials that were actually evaluated. Up to three tested configurations can be compared side-by-side.
+3. All Algorithms Comparison — compare all eligible Full-run classifiers on the shared test set. Regression and clustering are available as separate leaderboards with task-appropriate metrics and ranking direction. Classification adds a Macro-F1 versus inference-latency plot, paired bootstrap/McNemar results, and a downloadable leaderboard.
+## Advanced tools
+
+1. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
+2. Data Quality Studio — auditable cleaning of uploaded feature files, including numeric coercion, missing-value imputation, infinity/domain checks, duplicate removal and soil/wilderness one-hot repair.
+3. Model Arena — compare classification, regression and clustering metrics.
+4. Model Advisor — weighted ranking of measured classifiers based on balanced performance, minority-class recall or overall accuracy.
+5. Explainability & Importance — global permutation feature importance, local model-agnostic SHAP values and a fast one-feature-at-a-time sensitivity view.
+6. Anomaly Detection — reference-trained Isolation Forest scores current or uploaded CSV observations.
+7. Algorithm Guide — explanation and metrics for the seven algorithms.
+8. Prediction Studio — built-in or CSV batch inference and a manual single-observation form. Predictions are processed in bounded chunks.
+9. Live Prediction Stream — replays built-in or uploaded rows in two-second windows, with start/pause/reset controls and a bounded 200-row history.
+10. Clustering Studio — K-Means cluster assignment with CSV upload and export.
+11. Experiment Monitor — training sample sizes, tuning effort, timings and model parameters.
+12. Performance Lab — artifact size/load time, repeated batch latency, p95 latency and throughput across multiple batch sizes.
+13. Model Monitoring — on-demand feature and prediction drift checks.
 
 ## Benchmark data and interpretation
 
 The dashboards read the consolidated artifacts/metrics/all_algorithms_metrics.csv report from Notebook 09 and the associated family-comparison, parameter-trial, quality-audit and paired-test exports. The checked-in metric exports, model cards and joblib bundles are refreshed together after a verified Full run.
 
-The Algorithm Workbench shows every recorded configuration actually sampled during model selection. Randomized searches do not evaluate every possible combination in a parameter distribution; the UI labels these as tested trials, not exhaustive search-space enumeration. For classification, use Macro F1 and per-class recall alongside accuracy. Regression is judged with MAE/RMSE/R². Clustering uses Silhouette, Davies–Bouldin, Calinski–Harabasz and stability measures. Results from different task types are never placed on a single cross-task leaderboard.
+The Algorithm Results dashboard shows every recorded configuration actually sampled during model selection. Randomized searches do not evaluate every possible combination in a parameter distribution; the UI labels these as tested trials, not exhaustive search-space enumeration. For classification, use Macro F1 and per-class recall alongside accuracy. Regression is judged with MAE/RMSE/R². Clustering uses Silhouette, Davies–Bouldin, Calinski–Harabasz and stability measures. Results from different task types are never placed on a single cross-task leaderboard.
 
 ### Configuration comparison
 

@@ -656,9 +656,9 @@ def _render_parameter_trials(trials: pd.DataFrame, task: str) -> None:
 def render_algorithm_workbench(metrics: pd.DataFrame, metrics_dir: Path) -> None:
     st.markdown(
         "<div class='kicker'>ALGORITHM DEEP DIVE</div>"
-        "<h1>Algorithm Workbench</h1>"
-        "<p class='muted'>Inspect every algorithm, compare its model families, and review the "
-        "hyperparameter configurations evaluated during the latest full experiment.</p>",
+        "<h1>Algorithm Results</h1>"
+        "<p class='muted'>Choose any of the seven algorithms to review its test results, compare the "
+        "model variants that were evaluated, and inspect the selected and tested hyperparameters.</p>",
         unsafe_allow_html=True,
     )
     if metrics.empty or "algorithm_id" not in metrics.columns:
@@ -840,9 +840,9 @@ def render_algorithm_workbench(metrics: pd.DataFrame, metrics_dir: Path) -> None
 def render_cross_algorithm_benchmark(metrics: pd.DataFrame, metrics_dir: Path) -> None:
     st.markdown(
         "<div class='kicker'>MODEL COMPARISON</div>"
-        "<h1>Cross-Algorithm Benchmark</h1>"
-        "<p class='muted'>A task-aware leaderboard comparing all algorithms on their own "
-        "evaluation objective, with quality gates and paired classification statistics.</p>",
+        "<h1>All Algorithms Comparison</h1>"
+        "<p class='muted'>Compare the algorithms using metrics that match each task. Classification, "
+        "regression and clustering stay in separate leaderboards so unlike scores are never mixed.</p>",
         unsafe_allow_html=True,
     )
     if metrics.empty:

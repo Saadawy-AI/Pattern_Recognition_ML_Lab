@@ -190,11 +190,46 @@ metrics, metrics_source = load_metrics(metrics_fingerprint(METRICS_DIR))
 if not metrics.empty:
     metrics.columns = [str(c).strip() for c in metrics.columns]
 
+def _activate_primary_view() -> None:
+    st.session_state["forestiq_active_navigation"] = "primary"
+
+
+def _activate_advanced_view() -> None:
+    st.session_state["forestiq_active_navigation"] = "advanced"
+
+
+PRIMARY_PAGES = ["Overview", "Algorithm Results", "All Algorithms Comparison"]
+ADVANCED_PAGES = [
+    "Dataset Explorer", "Data Quality Studio", "Model Arena", "Model Advisor",
+    "Explainability & Importance", "Anomaly Detection", "Algorithm Guide",
+    "Prediction Studio", "Live Prediction Stream", "Clustering Studio",
+    "Experiment Monitor", "Performance Lab", "Model Monitoring",
+]
+ADVANCED_PLACEHOLDER = "Choose an advanced tool…"
+
 with st.sidebar:
     st.markdown("<div style='font-family:Space Grotesk;font-size:1.45rem;font-weight:800'>🌲 Forest<span style='color:#5eead4'>IQ</span></div>", unsafe_allow_html=True)
     st.caption("PATTERN RECOGNITION LAB")
     st.markdown("---")
-    page = st.radio("WORKSPACE", ["Overview","Cross-Algorithm Benchmark","Algorithm Workbench","Dataset Explorer","Data Quality Studio","Model Arena","Model Advisor","Explainability & Importance","Anomaly Detection","Algorithm Guide","Prediction Studio","Live Prediction Stream","Clustering Studio","Experiment Monitor","Performance Lab","Model Monitoring"])
+    st.markdown("**MAIN DASHBOARDS**")
+    primary_page = st.radio(
+        "MAIN DASHBOARDS",
+        PRIMARY_PAGES,
+        label_visibility="collapsed",
+        key="forestiq_primary_page",
+        on_change=_activate_primary_view,
+    )
+    st.markdown("---")
+    st.markdown("**ADVANCED TOOLS**")
+    advanced_page = st.selectbox(
+        "ADVANCED TOOLS",
+        [ADVANCED_PLACEHOLDER, *ADVANCED_PAGES],
+        label_visibility="collapsed",
+        key="forestiq_advanced_page",
+        on_change=_activate_advanced_view,
+    )
+    active_navigation = st.session_state.get("forestiq_active_navigation", "primary")
+    page = advanced_page if active_navigation == "advanced" and advanced_page != ADVANCED_PLACEHOLDER else primary_page
     st.markdown("---")
     st.markdown("**DATASET**")
     st.caption("UCI Forest CoverType · Auto-loaded")
@@ -283,10 +318,10 @@ if page == "Overview":
     render_overview_benchmark_brief(metrics, METRICS_DIR)
 
 
-elif page == "Cross-Algorithm Benchmark":
+elif page == "All Algorithms Comparison":
     render_cross_algorithm_benchmark(metrics, METRICS_DIR)
 
-elif page == "Algorithm Workbench":
+elif page == "Algorithm Results":
     render_algorithm_workbench(metrics, METRICS_DIR)
 
 

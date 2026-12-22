@@ -67,11 +67,12 @@ Launch the professional dashboard locally with:
 
     streamlit run dashboard/app.py
 
-The sidebar includes two benchmark workspaces:
+The sidebar keeps the two requested result dashboards at the top, with specialist utilities grouped separately:
 
-- Algorithm Workbench — inspect held-out metrics and compare each algorithm's model families. The Parameter Trials tab lets you filter a family, compare up to three tested configurations side-by-side, inspect their actual parameter dictionaries, and read explanations for common hyperparameters.
-- Cross-Algorithm Benchmark — compare eligible Full-run results by task. Classification includes a Macro-F1 versus inference-latency trade-off view, paired bootstrap intervals and Holm-adjusted McNemar evidence; regression and clustering have separate metric guides and are not mixed into the classification leaderboard.
-- Overview — includes a benchmark executive brief with the current export-integrity check, family/trial counts, best Macro F1, best balanced accuracy, fastest measured classifier and smallest model artifact.
+- Algorithm Results — select any of the seven algorithms to review its held-out metrics, compare the model families tested for that algorithm, inspect the final selected hyperparameters, and compare up to three recorded parameter trials side-by-side.
+- All Algorithms Comparison — compare all eligible Full-run classifiers on a shared test set, plus separate Regression and Clustering leaderboards using task-appropriate metrics. Classification includes a Macro-F1 versus inference-latency trade-off view and paired statistical comparisons.
+- Overview — a compact executive brief with the export-integrity check, family/trial counts and the main benchmark highlights.
+- Advanced Tools — dataset exploration, data quality, model advisor, explainability, anomaly detection, prediction, clustering and performance/monitoring utilities remain available in a separate selector.
 
 The dashboard reads the refreshed consolidated benchmark exports, source manifest, model cards and seven trained bundles from artifacts/. Inference time and model size are run-specific measurements, not a promise of cloud-serving performance. See DASHBOARD_GUIDE.md for methodology and interpretation notes.
 

@@ -11,8 +11,8 @@ os.environ["FORESTIQ_SMOKE_TEST"] = "1"
 
 pages = [
     "Overview",
-    "Cross-Algorithm Benchmark",
-    "Algorithm Workbench",
+    "Algorithm Results",
+    "All Algorithms Comparison",
     "Dataset Explorer",
     "Data Quality Studio",
     "Model Arena",
@@ -30,7 +30,10 @@ pages = [
 
 for page in pages:
     at = AppTest.from_file(str(APP), default_timeout=120).run(timeout=120)
-    at.sidebar.radio[0].set_value(page)
+    if page in {"Overview", "Algorithm Results", "All Algorithms Comparison"}:
+        at.sidebar.radio[0].set_value(page)
+    else:
+        at.sidebar.selectbox[0].set_value(page)
     at.run(timeout=120)
     errors = [error.message for error in at.exception]
     assert not errors, f"{page}: {errors}"
