@@ -1,34 +1,37 @@
 # ForestIQ — Submission Readiness
 
-**Automated file checks:** passed on 22 December 2026.  
-**Latest GitHub Actions run:** passed on 22 December 2026 (run #90, commit 3e7483e).
+**Last reviewed:** 22 December 2026  
+**Latest GitHub Actions run:** run #95 — successful, including compile checks, unit/notebook structure tests, saved-model validation, offline dashboard/inference smoke tests, and live Streamlit health verification.
 
-| Item | Verified value | Limit |
-|---|---:|---:|
-| Source Code ZIP | Within 10 MB (exact size in ARCHIVE_MANIFEST.txt) | 10 MB |
-| Project Report PDF | 3 pages, under 5 MB | 5 MB; 2–3 pages |
-| Dashboard screenshot | 494,999 bytes | — |
-| Latest CI | Successful — build, unit/structure tests, saved model validation, offline dashboard/inference smoke tests and live Streamlit health check | Pass required |
-
-The source ZIP passed its size check and contains the source, notebooks, dashboard, tests, report, requirements, screenshot and project documentation. It excludes the large trained model bundles and dataset payloads; see submission/README.md and submission/ARCHIVE_MANIFEST.txt.
+| Item | Verified value | Limit / note |
+|---|---:|---|
+| Source Code ZIP | 5,193,445 bytes (4.95 MiB) at last refresh | ≤ 10 MB |
+| Project Report PDF | 3 pages; approx. 181 KB | 2–3 pages and ≤ 5 MB |
+| Dashboard screenshot | 494,999 bytes | Real deployed-dashboard capture |
+| Latest CI run | Successful — run #95 | Pass |
+| Team responsibility plan | Recorded in TEAM_RESPONSIBILITIES.md | All seven members assigned |
 
 ## Submission links
+
 - Repository: https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab
 - Dashboard: https://patternrecognitionmllab.streamlit.app/
 - Dataset: https://archive.ics.uci.edu/dataset/31/covertype
-- PDF: reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf
-- ZIP: submission/ForestIQ_Source_Code.zip
+- Project report: reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf
+- Source ZIP: submission/ForestIQ_Source_Code.zip
+- Team allocation: TEAM_RESPONSIBILITIES.md
+- Contribution declarations: TEAM_CONTRIBUTIONS.md
 
-## Confirmed team roster
+## Confirmed team roster and allocation
 
-The seven team names have been supplied and recorded in TEAM_CONTRIBUTIONS.md and submission/FINAL_FORM_DETAILS.md.
+The seven names supplied by the team are recorded. The agreed responsibilities for notebooks 00–09, source modules, dashboard, QA, documentation, deployment, report, and presentation are documented in TEAM_RESPONSIBILITIES.md. Mohamed Mahmoud's scope is intentionally limited to the final Notebook 09 review/conclusion and the closing presentation slide.
 
-## Remaining human confirmations
+## Final confirmations still required
 
-1. **Individual contributions:** all seven names are present, but each student's actual tasks and evidence still need to be stated and confirmed. The current Git history documents activity from the Saadawy-AI account only; it cannot verify other non-GitHub contributions.
-2. **Official course requirements:** compare the final implementation against the official Pattern Recognition Project Requirements handout. That handout was not present in the available project files, so the matrix's rubric mapping is provisional.
-3. **Form credentials:** the team leader must enter the team number and follow-up code on the official submission platform.
+1. **Actual contribution evidence:** each member must confirm the work they actually completed and attach a notebook/file/commit/result/report/slide reference. An assigned role must not be reported as completed until verified.
+2. **Official course requirements:** compare the implementation with the original Pattern Recognition Project Requirements handout. That handout was not available during this review; rubric compliance and formal bonus eligibility are therefore provisional.
+3. **Submission credentials:** the team leader must enter the team number and follow-up/tracking code on the official form and confirm their identity if requested.
+4. **Final archive refresh:** the ZIP must be rebuilt after the latest allocation/documentation changes and rechecked against the 10 MB limit before upload.
 
-The optional video was not included; the supplied announcement marks it optional.
+The optional demo video has not been supplied; the provided announcement marks it optional.
 
-Do not enter invented student roles, team IDs, tracker codes or a claim of full course-rubric compliance.
+Do not invent student completion statements, team IDs, tracking codes, or claims of full rubric compliance.
