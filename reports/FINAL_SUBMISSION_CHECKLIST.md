@@ -1,65 +1,54 @@
+# ForestIQ — Release and Submission Checklist
 
-# Final Submission Checklist
+## Repository and release
 
-## Core requirements
-- [x] Real-world dataset selected (UCI Forest CoverType).
-- [x] Regression, multiclass classification and clustering tasks represented.
-- [x] Seven required algorithms included.
-- [x] EDA and data-quality checks.
-- [x] Missing-value and duplicate inspection.
-- [x] Scaling inside leakage-safe supervised pipelines where required.
-- [x] Feature selection and PCA inside training/CV pipelines.
-- [x] Stratified classification split and stratified evaluation sample.
-- [x] Five-fold cross-validation for supervised model searches.
-- [x] Multiple estimator families compared for each of the seven algorithms.
-- [x] Multiple hyperparameter values sampled for every supervised estimator family.
-- [x] Independent validation-based estimator-family selection before final test evaluation.
-- [x] Export of per-family comparison tables and sampled CV parameter-trial tables.
-- [x] Unsupervised K-Means family and parameter comparison using held-out silhouette selection.
-- [x] Task-appropriate metrics, class-wise reports, ROC/PR diagnostics and confusion matrices.
-- [x] Streamlit dashboard with batch CSV prediction, model inference and clustering.
-- [x] Automatic data cleaning and imputation with per-column audit and downloadable clean data.
-- [x] Manual single-observation prediction form.
-- [x] Auto-refreshing simulated prediction stream with start/pause/reset and bounded history.
-- [x] Local performance benchmark for model-load time, artifact size, latency, p95 and throughput.
-- [x] Chunked inference for large uploaded batches.
-- [x] Modular functions, modules and unit tests.
-- [x] Colab controller to run notebooks and collect results.
-- [x] Run notebooks/00_Run_All_Notebooks_Colab.ipynb in Colab with RUN_MODE="full"; the Dec 21, 2026 run passed 9/9 notebooks and 155/155 code cells, with zero errors and verified result-archive integrity. Review the outputs from notebooks 01–09, including CV trials, estimator-family comparisons and final metrics.
+- [x] Canonical notebook workflow (00–09) checked into the repository.
+- [x] Shared data preparation and leakage-aware experiment pipelines.
+- [x] Seven algorithm studies and consolidated benchmark exports.
+- [x] Trained model bundles, model cards and benchmark manifests retained.
+- [x] Streamlit Community Cloud entry point and app configuration included.
+- [x] Public dashboard URL verified: https://patternrecognitionmllab.streamlit.app/
+- [x] Pull Request #1 merged into `main`.
+- [x] GitHub Actions PR validation passed.
+- [x] GitHub Actions post-merge validation passed.
+- [x] GitHub Actions documentation-update validation passed.
+- [x] README, deployment guide and run report describe the current repository state.
 
-## Bonus features implemented
-- [x] Hyperparameter optimization.
-- [x] Feature selection and PCA / dimensionality reduction.
-- [x] Feature engineering and ablation experiment.
-- [x] Baselines for all five classifiers.
-- [x] Training-only random oversampling experiment for class imbalance.
-- [x] Repeated stratified-subsample robustness experiment.
-- [x] Global permutation feature importance.
-- [x] Local SHAP explainability (model-agnostic permutation explainer).
-- [x] Fast local feature-perturbation sensitivity view.
-- [x] Automatic model recommendation from measured benchmark results.
-- [x] Isolation Forest anomaly detection using a separate reference population.
-- [x] On-demand feature/prediction drift monitoring.
-- [x] Interactive Plotly charts, batch CSV uploads and downloadable outputs.
-- [x] Shared data-cleaning module for prediction, clustering, monitoring, anomaly detection and stream playback.
-- [x] Two-second replay stream simulator and rolling prediction history.
-- [x] Model inference benchmarking and bounded batch prediction helpers.
-- [x] Streamlit Community Cloud entry point, Python runtime configuration and GitHub Actions validation.
-- [x] Contribution workflow and team contribution-record templates.
+## Machine-learning methodology
 
-## Production deployment caveats
-- [ ] Publish the Streamlit app and verify its live public URL. This requires the repository owner to authorize Streamlit Community Cloud or configure another cloud provider.
-- [ ] Configure managed cloud secrets, HTTPS and access controls before public business use.
-- [ ] Scheduled monitoring, historical drift persistence and alerts are not implemented.
-- [ ] Live stream is a replay simulator; external Kafka/IoT ingestion is not connected.
-- [ ] SHAP explanations need to be exercised against all selected models and reviewed for interpretation.
+- [x] Regression, multiclass classification and clustering tasks included.
+- [x] Exploratory data analysis and data-quality validation.
+- [x] Scaling and learned preprocessing are placed inside relevant pipelines.
+- [x] Feature selection and PCA are fitted within model-training pipelines.
+- [x] Cross-validation and validation-based model-family selection.
+- [x] Shared held-out test rows validated for the five classifiers.
+- [x] Task-appropriate metrics and per-class diagnostics exported.
+- [x] Parameter trials, family comparisons and model cards retained.
+- [x] K-Means excludes Cover_Type from fitting and selection.
 
-## Final submission preparation
-- [ ] Capture screenshots of the dashboard and key notebook results.
-- [ ] Fill TEAM_CONTRIBUTIONS.md with verified member names, GitHub usernames and evidence.
-- [x] Add CONTRIBUTING.md and TEAM_CONTRIBUTIONS.md templates to the repository.
-- [ ] Repository owner must invite the actual teammates through GitHub Collaborators; invitations cannot be sent until their usernames are known.
-- [ ] Prepare and review the final PDF report.
-- [x] Validate the dashboard against the latest Colab result artifacts: all seven saved model bundles passed prediction smoke tests, all dashboard pages and inference paths passed offline smoke tests, and the local Streamlit health check returned HTTP 200.
+## Application and engineering
 
-**Important:** Never write estimated model scores into the report. Use only values generated by completed experiments.
+- [x] Streamlit dashboard with classification, regression and clustering results.
+- [x] Batch and manual prediction workflows.
+- [x] Data cleaning and audit for uploaded feature tables.
+- [x] Explainability and feature-importance tools.
+- [x] Anomaly detection and on-demand monitoring diagnostics.
+- [x] Replay-based streaming simulator.
+- [x] Model and inference performance diagnostics.
+- [x] Unit, artifact, notebook-schema and dashboard smoke tests.
+- [x] GitHub Actions CI validation.
+
+## Remaining academic submission items
+
+- [ ] Complete team member names, roles and evidence in `TEAM_CONTRIBUTIONS.md`.
+- [ ] Capture and review approved screenshots of key dashboard pages and notebook outputs.
+- [ ] Complete the report template with course/team metadata.
+- [ ] Export and proofread the final PDF report.
+- [ ] Review the course rubric for any required materials not covered above.
+
+## Operational limitations to disclose
+
+- The replay stream is not connected to Kafka, MQTT or an external IoT event source.
+- Drift checks run on demand; scheduled monitoring, persistent history and alerts are not implemented.
+- Cloud HTTP checks verify reachability and health endpoints, not every browser interaction.
+- Training sample caps differ across algorithm families and should be considered when interpreting model comparisons.

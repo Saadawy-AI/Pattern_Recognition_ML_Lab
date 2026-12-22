@@ -15,7 +15,7 @@ The transformation is deterministic and row-wise. It is placed inside each sciki
 |---|---|
 | Linear Regression | Standard, Robust, and MinMax scaling; SelectKBest; PCA |
 | Logistic Regression | Standard and Robust scaling; SelectKBest; PCA |
-| SVM | Standard and Robust scaling; variance filtering; SelectKBest; PCA; optional Nystroem RBF map |
+| SVM | StandardScaler and NumericScaler representations; variance filtering; SelectKBest; PCA; optional Nystroem RBF map |
 | KNN | Standard, MinMax, and Robust scaling; variance filtering; SelectKBest; PCA |
 | Naive Bayes | Distribution-appropriate Gaussian, non-negative, binary, and discretized representations; SelectKBest; PCA |
 | Decision Tree / ensembles | Variance filtering; SelectKBest; PCA; scaling intentionally omitted for tree-based estimators |
