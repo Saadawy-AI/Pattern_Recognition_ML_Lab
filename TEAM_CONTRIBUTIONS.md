@@ -1,29 +1,57 @@
 # Team Contribution Record — ForestIQ
 
 **Repository:** https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab  
-**Evidence source:** reachable GitHub commit history on main, checked 22 December 2026.
+**Team size:** 7 students  
+**Roster supplied by the team:** 22 December 2026
 
-## Verified repository contribution
+## Confirmed team roster
 
-| Student / contributor | GitHub account | Evidence-backed contribution | Evidence |
+The following names are recorded exactly as supplied for the final submission:
+
+1. Muhammad Mostafa Saadawy Amin
+2. Mohamad Mohey Mohamad Shehata
+3. Mohamad Ali Khalifa Ismaiel
+4. Mohamed Emad Soliman Abd-Elrahman
+5. Youssef Khairy Youssef Mahmoud
+6. Mostafa Mahmoud Mohamed Shehata
+7. Mohamed Mahmoud Hassan-Wafdy Mohamad
+
+## Evidence-backed repository activity
+
+| Student | GitHub account / evidence | What the current evidence supports |
+|---|---|---|
+| Muhammad Mostafa Saadawy Amin | [Saadawy-AI](https://github.com/Saadawy-AI) — repository commit history | The reachable history reviewed on 22 December 2026 attributes 86 commits to the Saadawy-AI account. Commit subjects cover repository setup, notebook and model workflows, dashboard integration, tests, documentation, and submission preparation. This is evidence of account-level repository activity; it is not proof that this student personally authored every line or completed every listed task. |
+| Mohamad Mohey Mohamad Shehata | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+| Mohamad Ali Khalifa Ismaiel | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+| Mohamed Emad Soliman Abd-Elrahman | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+| Youssef Khairy Youssef Mahmoud | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+| Mostafa Mahmoud Mohamed Shehata | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+| Mohamed Mahmoud Hassan-Wafdy Mohamad | No individual GitHub account or contribution evidence supplied yet | Actual work and evidence require confirmation by the student/team. |
+
+**Important:** Missing GitHub attribution does not mean a student did not contribute. Contributions may include notebook experiments, data preparation, literature review, evaluation, dashboard work, testing, report writing, presentation, or other tasks that are not represented by commits. They must be recorded accurately and confirmed by the relevant student.
+
+## Individual contribution declarations — complete before submission
+
+For each student, replace the pending note with:
+- The specific tasks personally completed (not a general team-wide description).
+- The notebook, module, experiment, dashboard page, report section, or presentation part involved.
+- Evidence such as a commit/PR link, notebook section, file, experiment output, or other verifiable work.
+- Confirmation that the statement is accurate.
+
+| Student | Actual tasks personally completed | Evidence / file / link | Confirmed by student |
 |---|---|---|---|
-| Muhammad Mostafa Saadawy | [Saadawy-AI](https://github.com/Saadawy-AI) | Public repository owner and sole GitHub-attributed committer in the reachable history reviewed on 22 December 2026 (86 commits). The history records repository setup, project integration, notebook/model/dashboard updates, testing/documentation and the final visual report. This row records repository activity; it does not independently certify every non-GitHub task or individual authorship of every line. | [Commit history](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/commits/main) |
-
-## Other team members — must be confirmed before submission
-
-The project notice requires individual contribution declarations. Names and responsibilities for other students were not present in the repository or verified commit history. Do not submit invented names or roles.
-
-| Student full name | GitHub username (if any) | Actual work completed | Evidence / notebook / PR | Student confirmation |
-|---|---|---|---|---|
-| [Enter actual member 2] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
-| [Enter actual member 3] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
-| [Enter actual member 4] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
-| [Add or remove rows to match the actual team roster] | | | | |
+| Muhammad Mostafa Saadawy Amin | Pending confirmation | GitHub account activity: https://github.com/Saadawy-AI | Pending |
+| Mohamad Mohey Mohamad Shehata | Pending confirmation | Pending | Pending |
+| Mohamad Ali Khalifa Ismaiel | Pending confirmation | Pending | Pending |
+| Mohamed Emad Soliman Abd-Elrahman | Pending confirmation | Pending | Pending |
+| Youssef Khairy Youssef Mahmoud | Pending confirmation | Pending | Pending |
+| Mostafa Mahmoud Mohamed Shehata | Pending confirmation | Pending | Pending |
+| Mohamed Mahmoud Hassan-Wafdy Mohamad | Pending confirmation | Pending | Pending |
 
 ## Before the team leader submits
 
-- Confirm the complete roster and spelling of every student's name.
-- Ask each member to review and approve their contribution statement.
-- Add concrete evidence (commit/PR, notebook section, experiment, dashboard component, testing, research, presentation, or report section).
-- Do not assign work based solely on who uploaded or committed the final files.
+- Verify the spelling of the seven names against the official student records.
+- Ask each student to review and confirm their own contribution statement.
+- Record real, specific tasks and supporting evidence; do not distribute tasks among members without confirmation.
+- Identify the team leader separately if the form requires it.
 - Follow the course policy for declaring AI-assisted tools, if applicable.
