@@ -2,17 +2,17 @@
 
 **Snapshot date:** 2026-12-22
 
-**Working branch:** `accuracy-boost` (local, uncommitted)
+**Working branch:** `accuracy-boost` (merged into `main` through [PR #1](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/pull/1))
 
 **Base revision:** `ffb9258` (fast-forwarded to the latest fetched `origin/main` before final validation)
 
 **Local validation environment:** Windows 11, Python 3.13.5, scikit-learn 1.6.1
 
-**Cloud CI target:** Python 3.14, scikit-learn 1.8.0 (configured; not run from this local session)
+**Cloud CI target:** Python 3.14, scikit-learn 1.8.0 (GitHub Actions post-merge run #70 completed successfully)
 
 **Dataset:** UCI Forest CoverType — 581,012 rows, 54 predictors, 7 classes
 
-> This report describes the refreshed local experiment artifacts on the accuracy-boost branch. It is not the older canonical `main`-branch run and has not been committed or pushed.
+> This report describes the refreshed experiment artifacts from `accuracy-boost`, merged into `main` on 2026-12-22 through PR #1. The results below are now the current repository benchmark snapshot.
 
 ## Refreshed held-out classification results
 
@@ -72,12 +72,14 @@ Regression and clustering use task-specific metrics and must not be ranked again
 | `09_Model_Comparison.ipynb` execution | Completed; 14 code cells executed; no cell errors |
 | Root test suite after syncing latest `origin/main` and final source changes | **111 passed** |
 | Dashboard model-artifact smoke test | All seven bundles loaded; eight sample predictions/assignments per model; consolidated metrics passed |
-| Notebook JSON/nbformat validation | Passed for refreshed SVM, KNN and comparison notebooks |
+| Notebook JSON/nbformat validation | All 10 canonical notebooks passed JSON validation |
 | KNN compressed artifact parity | Passed on 20 rows |
 | `git diff --check` | Clean after adding `.gitattributes` to mark joblib/parquet/zip artifacts as binary |
 | Streamlit AppTest | All 16 dashboard pages rendered without application errors. Permutation importance, local sensitivity, anomaly detection, batch/manual prediction, clustering assignment and performance benchmark interactions passed. Live stream page rendering and Streamlit Cloud entry point passed; live playback scoring remains covered by unit tests. |
 | Live Streamlit HTTP smoke | Health endpoint and entry page both returned HTTP 200; server shut down cleanly. |
 | Artifact compatibility tests | Supervised and K-Means legacy bundles passed verified prediction/assignment parity checks after the updated compatibility tests. |
+| GitHub Actions PR validation | Run #69 completed successfully; compile, unit/notebook tests, artifact smoke, Streamlit AppTest and live HTTP smoke all passed. |
+| GitHub Actions post-merge validation | Run #70 on `main` completed successfully; all workflow steps passed. |
 
 The warning emitted by joblib on this Windows environment concerns physical-core detection and did not fail the test suite. Earlier notebook runs also emitted a Proactor event-loop warning from Jupyter/ZeroMQ; it did not prevent notebook execution. Streamlit AppTest also emits its standard missing-ScriptRunContext warnings when running outside the Streamlit server.
 
@@ -92,7 +94,7 @@ The warning emitted by joblib on this Windows environment concerns physical-core
 
 ## Repository state
 
-The working tree remains on `accuracy-boost`. Model artifacts, metrics, executed notebooks and source/test changes remain local. No commit or push has been performed. The pre-refinement SVM notebook backup was moved outside the repository to `D:\Projects\Pattern_Recognition_ML_Lab_Starter\artifacts_backup_before_boost_saved`.
+The experiment changes were committed as `d5be051` and pushed to `accuracy-boost`, then merged into `main` through PR #1 using squash commit `c52ea33`. GitHub Actions PR validation (run #69) and post-merge `main` validation (run #70) both completed successfully. The local working copy remains on `accuracy-boost` at the feature commit; the published `main` branch contains the merged snapshot. The pre-refinement SVM notebook backup remains outside the repository at `D:\Projects\Pattern_Recognition_ML_Lab_Starter\artifacts_backup_before_boost_saved`.
 
 
 ## Public Streamlit Community Cloud verification — 2026-12-22
