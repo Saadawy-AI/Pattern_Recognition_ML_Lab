@@ -164,3 +164,16 @@ Blackard, J. A., & Dean, D. J. (1999). *Comparative accuracies of artificial neu
 [Live Dashboard](https://patternrecognitionmllab.streamlit.app/) · [GitHub Repository](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab)
 
 </div>
+
+
+## Final submission pack
+
+- [Download Source Code ZIP](submission/ForestIQ_Source_Code.zip) — under the 10 MB direct-upload limit. Large trained model binaries are excluded from this source-only archive; the full GitHub repository retains them.
+- [Three-page visual Project Report (PDF)](reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf)
+- [Submission requirements matrix](reports/SUBMISSION_REQUIREMENTS_MATRIX.md)
+- [Final form details](submission/FINAL_FORM_DETAILS.md)
+- [Submission readiness and remaining confirmations](submission/READY_TO_SUBMIT.md)
+- [Team contributions record](TEAM_CONTRIBUTIONS.md)
+- [Dashboard screenshot and evidence index](submission_evidence/README.md)
+
+![ForestIQ hosted dashboard overview](submission_evidence/dashboard_overview.png)

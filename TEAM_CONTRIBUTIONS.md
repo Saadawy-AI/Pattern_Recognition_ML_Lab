@@ -1,22 +1,29 @@
+# Team Contribution Record — ForestIQ
 
-# Team Contribution Record
+**Repository:** https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab  
+**Evidence source:** reachable GitHub commit history on main, checked 22 December 2026.
 
-Complete this table with the actual team members and verified work. Do not invent names, usernames, hours or contribution percentages.
+## Verified repository contribution
 
-| Member name | GitHub username | Verified responsibility / contribution | Evidence (commit or PR link) | Reviewer |
+| Student / contributor | GitHub account | Evidence-backed contribution | Evidence |
+|---|---|---|---|
+| Muhammad Mostafa Saadawy | [Saadawy-AI](https://github.com/Saadawy-AI) | Public repository owner and sole GitHub-attributed committer in the reachable history reviewed on 22 December 2026 (84 commits). The history records repository setup, project integration, notebook/model/dashboard updates, testing/documentation and the final visual report. This row records repository activity; it does not independently certify every non-GitHub task or individual authorship of every line. | [Commit history](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/commits/main) |
+
+## Other team members — must be confirmed before submission
+
+The project notice requires individual contribution declarations. Names and responsibilities for other students were not present in the repository or verified commit history. Do not submit invented names or roles.
+
+| Student full name | GitHub username (if any) | Actual work completed | Evidence / notebook / PR | Student confirmation |
 |---|---|---|---|---|
-| [Fill in] | [Fill in] | [Describe completed work] | [Commit/PR URL] | [Fill in] |
-| [Fill in] | [Fill in] | [Describe completed work] | [Commit/PR URL] | [Fill in] |
-| [Fill in] | [Fill in] | [Describe completed work] | [Commit/PR URL] | [Fill in] |
-| [Fill in] | [Fill in] | [Describe completed work] | [Commit/PR URL] | [Fill in] |
+| [Enter actual member 2] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
+| [Enter actual member 3] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
+| [Enter actual member 4] | [Enter] | [Enter only work personally completed] | [Link] | [Pending] |
+| [Add or remove rows to match the actual team roster] | | | | |
 
-## Invitation and review status
+## Before the team leader submits
 
-- Repository URL: https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab
-- Collaborator invitations: [Record invited GitHub usernames and invitation status after the repository owner sends invitations.]
-- Pull requests reviewed: [Record PR numbers and reviewer names.]
-- Final verification date: [Fill in after the team reviews this record.]
-
-## Evidence rules
-
-Use commit history, pull requests, notebook ownership and documented project tasks as evidence. A shared team assignment does not by itself prove that every member completed the same work. Ask each member to review and confirm the row attributed to them before submission.
+- Confirm the complete roster and spelling of every student's name.
+- Ask each member to review and approve their contribution statement.
+- Add concrete evidence (commit/PR, notebook section, experiment, dashboard component, testing, research, presentation, or report section).
+- Do not assign work based solely on who uploaded or committed the final files.
+- Follow the course policy for declaring AI-assisted tools, if applicable.
