@@ -13,7 +13,6 @@ import time
 for _thread_env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_thread_env] = "1"
 
-import joblib
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -78,7 +77,7 @@ footer{visibility:hidden}
 def load_forest_dataset():
     # Lightweight deterministic data keeps UI smoke tests offline and reproducible.
     if os.environ.get("FORESTIQ_SMOKE_TEST") == "1":
-        bundle = joblib.load(MODELS_DIR / "decision_tree.joblib")
+        bundle = load_bundle(str(MODELS_DIR / "decision_tree.joblib"))
         feature_names = bundle["feature_names"]
         rng = np.random.default_rng(42)
         frame = pd.DataFrame(rng.normal(size=(512, len(feature_names))), columns=feature_names)
@@ -113,7 +112,11 @@ def load_metrics(cache_token):
 
 @st.cache_resource(show_spinner=False, max_entries=7)
 def load_bundle(path):
-    return joblib.load(path)
+    # Convert legacy sklearn pickle metadata once, cache the verified runtime copy,
+    # and refuse conversion if a deterministic prediction changes.
+    from src.artifact_compat import load_compatible_artifact
+
+    return load_compatible_artifact(path, DATA_CACHE / "compatible_models")
 
 def section(kicker, title, subtitle=""):
     st.markdown(f"<div class='kicker'>{kicker}</div>", unsafe_allow_html=True)
