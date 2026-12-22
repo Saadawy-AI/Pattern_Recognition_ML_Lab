@@ -173,7 +173,8 @@ Blackard, J. A., & Dean, D. J. (1999). *Comparative accuracies of artificial neu
 - [Submission requirements matrix](reports/SUBMISSION_REQUIREMENTS_MATRIX.md)
 - [Final form details](submission/FINAL_FORM_DETAILS.md)
 - [Submission readiness and remaining confirmations](submission/READY_TO_SUBMIT.md)
-- [Team contributions record](TEAM_CONTRIBUTIONS.md)
+- [Team responsibilities and work allocation](TEAM_RESPONSIBILITIES.md) — approved notebook, source-module, QA, documentation, report, and presentation ownership.
+- [Team contributions record](TEAM_CONTRIBUTIONS.md) — assigned work vs. individually confirmed completion.
 - [Dashboard screenshot and evidence index](submission_evidence/README.md)
 
 ![ForestIQ hosted dashboard overview](submission_evidence/dashboard_overview.png)
