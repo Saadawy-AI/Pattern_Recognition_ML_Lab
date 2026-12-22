@@ -1,0 +1,7 @@
+# Test and notebook-smoke dependencies; runtime dependencies are shared with Streamlit.
+-r requirements.txt
+nbformat>=5.9
+nbclient>=0.10
+ipykernel>=6.29
+pyarrow>=17.0
+seaborn>=0.13
