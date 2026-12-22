@@ -47,3 +47,6 @@ jobs:
 
       - name: Run offline Streamlit page and inference smoke tests
         run: python tests/streamlit_app_smoke.py
+
+      - name: Verify live Streamlit HTTP health and entrypoint
+        run: python tests/streamlit_http_smoke.py
