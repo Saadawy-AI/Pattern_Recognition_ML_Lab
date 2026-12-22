@@ -29,7 +29,7 @@ from dashboard.benchmark_views import (
 ARTIFACTS = ROOT / "artifacts"
 METRICS_DIR = ARTIFACTS / "metrics"
 MODELS_DIR = ARTIFACTS / "models"
-DATA_CACHE = ROOT / "data" / "cache"
+DATA_CACHE = Path(os.environ.get("FORESTIQ_CACHE_DIR", Path.home() / ".cache" / "forestiq"))
 
 st.set_page_config(page_title="ForestIQ | Pattern Recognition Lab", page_icon="🌲", layout="wide", initial_sidebar_state="expanded")
 

@@ -57,7 +57,7 @@ For the Streamlit dashboard only, install the lean runtime dependencies:
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-streamlit run dashboard/app.py
+streamlit run dashboard/app.py --server.fileWatcherType=watchdog
 ```
 
 For tests and notebook smoke execution, install the development dependencies instead:
