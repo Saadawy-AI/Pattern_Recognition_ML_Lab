@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import base64
 import json
 import os
 import time
@@ -61,6 +62,9 @@ h1,h2,h3{font-family:'Space Grotesk',sans-serif!important;color:var(--pine)}
 .kicker{color:#347b58;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.7px;margin-bottom:4px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 8px 25px rgba(30,65,46,.045)}
 .panel h3{margin-top:0;color:var(--pine)}
+.quick-card{height:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px 19px;box-shadow:0 7px 22px rgba(30,65,46,.04)}
+.quick-card h4{margin:0 0 7px;color:var(--pine);font-size:1rem}
+.quick-card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.55}
 .muted{color:var(--muted);font-size:.88rem}
 .pill{display:inline-block;padding:6px 11px;border-radius:30px;background:#e3f1e5;color:#205c43;font-size:.75rem;font-weight:800;margin-right:6px;border:1px solid #cfe5d3}
 .algo-hero{padding:24px 28px;border-radius:20px;background:linear-gradient(115deg,#153d34,#236c52 65%,#4d8b68);color:#f4fbf5;margin:10px 0 20px;box-shadow:0 12px 32px rgba(23,63,53,.14)}
@@ -133,6 +137,20 @@ def chart_style(fig, height=380):
         font=dict(family="DM Sans",color="#334155"), margin=dict(l=15,r=15,t=55,b=20),
         legend_title_text="", xaxis=dict(showgrid=False), yaxis=dict(gridcolor="#edf1f7"))
     return fig
+
+def render_svg_image(filename: str, alt: str) -> None:
+    """Render a repository SVG as a responsive, self-contained image."""
+    image_path = ROOT / "assets" / filename
+    if not image_path.is_file():
+        st.caption(f"Illustration unavailable: {filename}")
+        return
+    encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    st.markdown(
+        f'<img src="data:image/svg+xml;base64,{encoded}" alt="{alt}" '
+        'style="display:block;width:100%;height:auto;border-radius:18px;">',
+        unsafe_allow_html=True,
+    )
+
 
 def task_metrics(task):
     if metrics.empty or "task" not in metrics:
@@ -267,28 +285,52 @@ if (
     )
 
 if page == "Overview":
-    st.markdown("""
-    <div class="hero">
-      <div class="eyebrow">Machine Learning · Benchmarking · Analytics</div>
-      <h1>ForestIQ Pattern Recognition Lab</h1>
-      <p>Explore terrain data, compare machine-learning algorithms, inspect experiments,
-      and generate predictions through one unified interactive workspace.</p>
-      <div style="margin-top:17px"><span class="pill">Regression</span><span class="pill">Classification</span><span class="pill">Clustering</span></div>
-    </div>""", unsafe_allow_html=True)
-    a,b,c,d=st.columns(4)
-    a.metric("Dataset records","581,012")
-    b.metric("Input predictors","54")
-    c.metric("Cover classes","7")
-    d.metric("Algorithms benchmarked","7")
-    left,right=st.columns([1.15,.85],gap="large")
+    hero_copy, hero_art = st.columns([1.15, 0.85], vertical_alignment="center")
+    with hero_copy:
+        st.markdown("""
+        <div class="hero">
+          <div class="eyebrow">PATTERN RECOGNITION · MACHINE LEARNING</div>
+          <h1>ForestIQ</h1>
+          <p>Understand forest terrain data, compare machine-learning models, and explore predictions — all in one clear workspace.</p>
+          <div style="margin-top:17px"><span class="pill">Explore</span><span class="pill">Compare</span><span class="pill">Predict</span></div>
+        </div>""", unsafe_allow_html=True)
+    with hero_art:
+        render_svg_image("forestiq-hero.svg", "Forest landscape and data illustration")
+
+    a, b, c, d = st.columns(4)
+    a.metric("Dataset records", "581,012")
+    b.metric("Input features", "54")
+    c.metric("Forest-cover classes", "7")
+    d.metric("Algorithm studies", "7")
+
+    st.markdown("### Start here")
+    quick = st.columns(3)
+    cards = [
+        ("01 · Explore", "Understand the dataset, feature distributions, and data quality."),
+        ("02 · Compare", "Review model scores and settings using task-appropriate metrics."),
+        ("03 · Predict", "Try a single observation or upload a CSV to generate predictions."),
+    ]
+    for column, (title, description) in zip(quick, cards):
+        column.markdown(
+            f'<div class="quick-card"><h4>{title}</h4><p>{description}</p></div>',
+            unsafe_allow_html=True,
+        )
+
+    with st.expander("How the project works", expanded=False):
+        st.markdown("The workflow moves from raw terrain observations to evaluated models and predictions.")
+        render_svg_image("forestiq-workflow.svg", "Five-step ForestIQ data and machine-learning workflow")
+        st.markdown("### Three different machine-learning tasks")
+        render_svg_image("forestiq-learning-tasks.svg", "Regression, classification and clustering explained")
+
+    left, right = st.columns([1.15, 0.85], gap="large")
     with left:
-        st.markdown("""<div class="panel"><h3>🌿 Three machine-learning perspectives</h3>
-        <p><b>Regression</b> estimates Elevation from terrain and wilderness features.</p>
-        <p><b>Classification</b> predicts one of seven forest-cover types using five algorithms.</p>
-        <p><b>Clustering</b> discovers structure in feature space using K-Means without target labels.</p>
-        <p class="muted">The official dataset is downloaded automatically on first use and cached locally.</p></div>""",unsafe_allow_html=True)
+        st.markdown("""<div class="panel"><h3>What the models do</h3>
+        <p><b>Regression</b> estimates a numeric value: terrain elevation in metres.</p>
+        <p><b>Classification</b> predicts one of seven forest-cover categories.</p>
+        <p><b>Clustering</b> groups similar terrain observations without using cover labels.</p>
+        <p class="muted">The benchmark uses the UCI Forest CoverType dataset. Model comparisons use the project's saved evaluation results.</p></div>""", unsafe_allow_html=True)
     with right:
-        st.markdown("<div class='panel'><h3>🏆 Benchmark highlights</h3></div>",unsafe_allow_html=True)
+        st.markdown("<div class='panel'><h3>Benchmark highlights</h3></div>", unsafe_allow_html=True)
         overview_classification = task_metrics("classification")
         overview_regression = task_metrics("regression")
         if {"algorithm", "f1_macro", "accuracy"}.issubset(overview_classification.columns):
@@ -297,13 +339,15 @@ if page == "Overview":
             ).dropna(subset=["_f1"])
             if not ranked.empty:
                 best_classifier = ranked.sort_values("_f1", ascending=False).iloc[0]
-                st.metric("Top classifier", str(best_classifier["algorithm"]))
-                st.metric("Accuracy · Macro F1",
-                          f"{float(best_classifier['accuracy']):.2%} · {float(best_classifier['f1_macro']):.2%}")
+                st.metric("Top classifier · Macro F1", str(best_classifier["algorithm"]))
+                st.metric(
+                    "Accuracy · Macro F1",
+                    f"{float(best_classifier['accuracy']):.1%} · {float(best_classifier['f1_macro']):.1%}",
+                )
             else:
-                st.caption("No valid classification scores are available yet.")
+                st.caption("Classification scores are not available in the current export.")
         else:
-            st.caption("No classification benchmark is available yet.")
+            st.caption("Classification scores are not available in the current export.")
         if {"R2", "RMSE"}.issubset(overview_regression.columns):
             regression_scores = overview_regression.assign(
                 _rmse=pd.to_numeric(overview_regression["RMSE"], errors="coerce")
@@ -312,19 +356,40 @@ if page == "Overview":
                 best_regression = regression_scores.sort_values("_rmse").iloc[0]
                 st.metric("Regression R²", f"{float(best_regression['R2']):.3f}")
             else:
-                st.caption("No valid regression scores are available yet.")
+                st.caption("Regression scores are not available in the current export.")
         else:
-            st.caption("No regression benchmark is available yet.")
-    cls=task_metrics("classification")
-    if not cls.empty:
-        fig=px.bar(cls.sort_values("f1_macro"),x="f1_macro",y="algorithm",orientation="h",color="f1_macro",
-            color_continuous_scale=["#dcefe4","#246b52"],text=cls.sort_values("f1_macro")["f1_macro"].map(lambda x:f"{x:.1%}"),
-            title="Classification benchmark · Macro F1")
-        fig.update_layout(coloraxis_showscale=False,xaxis_tickformat=".0%")
-        st.plotly_chart(chart_style(fig,350),use_container_width=True)
-    st.info("Evaluation uses task-appropriate metrics. K-Means is assessed with unsupervised clustering measures, not classification accuracy.")
-    render_overview_benchmark_brief(metrics, METRICS_DIR)
+            st.caption("Regression scores are not available in the current export.")
 
+    cls = task_metrics("classification")
+    chart_metrics = [name for name in ("accuracy", "balanced_accuracy", "f1_macro") if name in cls.columns]
+    if not cls.empty and chart_metrics:
+        chart_data = cls[["algorithm", *chart_metrics]].copy()
+        chart_data[chart_metrics] = chart_data[chart_metrics].apply(pd.to_numeric, errors="coerce")
+        chart_data = chart_data.melt("algorithm", var_name="Metric", value_name="Score").dropna()
+        chart_data["Metric"] = chart_data["Metric"].map({
+            "accuracy": "Accuracy",
+            "balanced_accuracy": "Balanced accuracy",
+            "f1_macro": "Macro F1",
+        })
+        fig = px.bar(
+            chart_data,
+            x="Score",
+            y="algorithm",
+            color="Metric",
+            barmode="group",
+            orientation="h",
+            range_x=[0, 1],
+            title="Classification results · higher is better",
+            color_discrete_sequence=["#8ab99a", "#d5a84f", "#246b52"],
+        )
+        fig.update_layout(xaxis_tickformat=".0%")
+        st.plotly_chart(chart_style(fig, 390), use_container_width=True)
+        st.caption("Accuracy measures overall correctness. Balanced accuracy and Macro F1 give each class more equal importance.")
+    else:
+        st.info("Classification comparison charts will appear when valid benchmark metrics are available.")
+
+    st.info("Regression, classification, and clustering answer different questions. Their scores should not be ranked on one shared scale.")
+    render_overview_benchmark_brief(metrics, METRICS_DIR)
 
 elif page == "All Algorithms Comparison":
     render_cross_algorithm_benchmark(metrics, METRICS_DIR)
