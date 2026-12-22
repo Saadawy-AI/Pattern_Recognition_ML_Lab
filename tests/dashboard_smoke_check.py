@@ -1,14 +1,15 @@
-"""Offline smoke test for all tracked model artifacts and the metrics exports."""
+"""Offline smoke test for every tracked model and verified sklearn migration."""
 from __future__ import annotations
 
 import gc
 import os
 import sys
+import tempfile
 from pathlib import Path
 
-os.environ.setdefault("LOKY_MAX_CPU_COUNT", "2")
-
-import joblib
+os.environ.setdefault("LOKY_MAX_CPU_COUNT", "1")
+for _name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_name] = "1"
 
 import numpy as np
 import pandas as pd
@@ -16,6 +17,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from src.artifact_compat import load_compatible_artifact
 from src.benchmark_metrics import load_benchmark_metrics
 
 MODELS_DIR = ROOT / "artifacts" / "models"
@@ -57,9 +59,9 @@ def make_smoke_features(feature_names: list[str], rows: int = 8) -> pd.DataFrame
     return frame
 
 
-def check_supervised_artifact(name: str) -> None:
+def check_supervised_artifact(name: str, cache_dir: Path) -> None:
     path = MODELS_DIR / name
-    bundle = joblib.load(path)
+    bundle = load_compatible_artifact(path, cache_dir)
     feature_names = list(bundle["feature_names"])
     features = make_smoke_features(feature_names)
     predictions = bundle["model"].predict(features)
@@ -69,9 +71,9 @@ def check_supervised_artifact(name: str) -> None:
     gc.collect()
 
 
-def check_kmeans_artifact() -> None:
+def check_kmeans_artifact(cache_dir: Path) -> None:
     path = MODELS_DIR / "kmeans_bundle.joblib"
-    bundle = joblib.load(path)
+    bundle = load_compatible_artifact(path, cache_dir)
     features = make_smoke_features(list(bundle["feature_names"]))
     transformed = bundle["scaler"].transform(features)
     labels = bundle["model"].predict(transformed)
@@ -89,16 +91,18 @@ def check_metrics() -> None:
 
 
 if __name__ == "__main__":
-    model_files = [
-        "linear_regression.joblib",
-        "logistic_regression.joblib",
-        "svm.joblib",
-        "knn.joblib",
-        "naive_bayes.joblib",
-        "decision_tree.joblib",
-    ]
-    for model_file in model_files:
-        check_supervised_artifact(model_file)
-    check_kmeans_artifact()
-    check_metrics()
+    with tempfile.TemporaryDirectory(prefix="forestiq-compatible-models-") as directory:
+        compat_cache = Path(directory)
+        model_files = [
+            "linear_regression.joblib",
+            "logistic_regression.joblib",
+            "svm.joblib",
+            "knn.joblib",
+            "naive_bayes.joblib",
+            "decision_tree.joblib",
+        ]
+        for model_file in model_files:
+            check_supervised_artifact(model_file, compat_cache)
+        check_kmeans_artifact(compat_cache)
+        check_metrics()
     print("ALL_MODEL_ARTIFACT_SMOKE_TESTS_PASS", flush=True)
