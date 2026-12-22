@@ -1,11 +1,11 @@
 ForestIQ Source ZIP — Archive Manifest
 Generated: 2026-12-22
 Archive: submission/ForestIQ_Source_Code.zip
-Compressed size: 5,193,445 bytes (4.95 MiB)
-SHA256: 5c2b10cb0f7e7abbf18a2cd32888a9be567f52ba2b639cc06b7d5c16b3983ebe
+Compressed size: 5,198,560 bytes (4.96 MiB)
+SHA256: b900afa7bdac28aa76abf2670bbddbb625625a65da01a51ddd45854c9cba91d2
 Upload limit: 10 MiB (passed: True)
-Files included: 192
-Uncompressed source bytes: 10,035,063
+Files included: 193
+Uncompressed source bytes: 10,048,340
 
 Large omissions (retained in the full GitHub repository):
 - artifacts/models/*.joblib (trained model bundles; combined raw size about 90 MB)
@@ -25,6 +25,7 @@ Archive inventory:
 - RUN_FORESTIQ.bat
 - RUN_REPORT.md
 - TEAM_CONTRIBUTIONS.md
+- TEAM_RESPONSIBILITIES.md
 - artifacts/metrics/ADVANCED_BASELINE_IMBALANCE.csv
 - artifacts/metrics/ADVANCED_PER_CLASS_REPORT.csv
 - artifacts/metrics/FEATURE_ENGINEERING_ABLATION.csv

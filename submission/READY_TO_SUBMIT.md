@@ -1,37 +1,37 @@
 # ForestIQ — Submission Readiness
 
 **Last reviewed:** 22 December 2026  
-**Latest GitHub Actions run:** run #95 — successful, including compile checks, unit/notebook structure tests, saved-model validation, offline dashboard/inference smoke tests, and live Streamlit health verification.
+**Most recently confirmed successful CI:** run #95 — all jobs passed, including compile checks, unit/notebook-structure tests, saved-model validation, dashboard/inference smoke tests, and the live Streamlit health check. Check the repository Actions page for the workflow triggered by the latest documentation and archive commit.
 
-| Item | Verified value | Limit / note |
-|---|---:|---|
-| Source Code ZIP | 5,193,445 bytes (4.95 MiB) at last refresh | ≤ 10 MB |
-| Project Report PDF | 3 pages; approx. 181 KB | 2–3 pages and ≤ 5 MB |
-| Dashboard screenshot | 494,999 bytes | Real deployed-dashboard capture |
-| Latest CI run | Successful — run #95 | Pass |
-| Team responsibility plan | Recorded in TEAM_RESPONSIBILITIES.md | All seven members assigned |
+| Item | Status | Evidence / note |
+|---|---|---|
+| Source Code ZIP | Refreshed with the approved team allocation and latest submission documents | Exact compressed size, SHA256, and file inventory are in submission/ARCHIVE_MANIFEST.txt; upload limit is 10 MiB. |
+| Project Report PDF | Complete | reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf — 3 pages and under 5 MB. |
+| Dashboard screenshot | Complete | submission_evidence/dashboard_overview.png — real deployed-dashboard capture. |
+| GitHub repository | Complete | Public repository: https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab |
+| Dataset source | Complete | UCI Covertype: https://archive.ics.uci.edu/dataset/31/covertype |
+| README and dependencies | Complete | Root README.md, requirements.txt, requirements-notebooks.txt, and requirements-dev.txt. |
+| Dashboard and result evidence | Complete | Screenshot in submission_evidence/ and diagrams/benchmarks in assets/. |
+| Team responsibility plan | Complete as an allocation | TEAM_RESPONSIBILITIES.md records all seven members, notebooks, source modules, shared workstreams, report sections, and presentation roles. |
+| Individual contribution confirmations | Pending | Each student must confirm what they actually completed and provide evidence. Assignment is not proof of completion. |
+| Official course-rubric match | Pending | The official Pattern Recognition Project Requirements handout must be checked before claiming full compliance or bonus eligibility. |
+| Submission form credentials | Pending | Team leader must enter the team number and follow-up/tracking code. |
+| Optional demo video | Optional / not supplied | The supplied announcement marks it optional. |
 
-## Submission links
+## Approved allocation
 
-- Repository: https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab
-- Dashboard: https://patternrecognitionmllab.streamlit.app/
-- Dataset: https://archive.ics.uci.edu/dataset/31/covertype
-- Project report: reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf
-- Source ZIP: submission/ForestIQ_Source_Code.zip
-- Team allocation: TEAM_RESPONSIBILITIES.md
-- Contribution declarations: TEAM_CONTRIBUTIONS.md
+The seven-person responsibility plan is recorded in [TEAM_RESPONSIBILITIES.md](../TEAM_RESPONSIBILITIES.md). In particular:
+- Youssef is the primary owner of Notebook 09 and Notebook 07.
+- Mohamed Mahmoud has a deliberately limited Notebook 09 review/conclusion role and the closing slide; no full notebook or independent source module is assigned.
+- Muhammad Mostafa owns Notebook 00, dashboards, data validation, and project integration.
+- Other notebook and source-module assignments are listed in the responsibility plan.
 
-## Confirmed team roster and allocation
+## Final actions before submission
 
-The seven names supplied by the team are recorded. The agreed responsibilities for notebooks 00–09, source modules, dashboard, QA, documentation, deployment, report, and presentation are documented in TEAM_RESPONSIBILITIES.md. Mohamed Mahmoud's scope is intentionally limited to the final Notebook 09 review/conclusion and the closing presentation slide.
+1. Each member confirms the tasks actually completed and attaches evidence (notebook, source file, commit/PR, result, report section, or slide).
+2. Compare the actual implementation with the official course requirements handout.
+3. The team leader enters the team number and follow-up/tracking code in the official form.
+4. Upload the ZIP and PDF, enter the public repository and dataset links, and verify access to all supporting files.
+5. Save the submission receipt after the platform confirms success.
 
-## Final confirmations still required
-
-1. **Actual contribution evidence:** each member must confirm the work they actually completed and attach a notebook/file/commit/result/report/slide reference. An assigned role must not be reported as completed until verified.
-2. **Official course requirements:** compare the implementation with the original Pattern Recognition Project Requirements handout. That handout was not available during this review; rubric compliance and formal bonus eligibility are therefore provisional.
-3. **Submission credentials:** the team leader must enter the team number and follow-up/tracking code on the official form and confirm their identity if requested.
-4. **Final archive refresh:** the ZIP must be rebuilt after the latest allocation/documentation changes and rechecked against the 10 MB limit before upload.
-
-The optional demo video has not been supplied; the provided announcement marks it optional.
-
-Do not invent student completion statements, team IDs, tracking codes, or claims of full rubric compliance.
+The submission package is prepared, but do not claim the form has been submitted until a success receipt is issued. Do not invent individual contributions, team credentials, or formal bonus credit.
