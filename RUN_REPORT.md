@@ -94,7 +94,7 @@ The warning emitted by joblib on this Windows environment concerns physical-core
 
 ## Repository state
 
-The experiment changes were committed as `d5be051` and pushed to `accuracy-boost`, then merged into `main` through PR #1 using squash commit `c52ea33`. GitHub Actions PR validation (run #69) and post-merge `main` validation (run #70) both completed successfully. The local working copy remains on `accuracy-boost` at the feature commit; the published `main` branch contains the merged snapshot. The pre-refinement SVM notebook backup remains outside the repository at `D:\Projects\Pattern_Recognition_ML_Lab_Starter\artifacts_backup_before_boost_saved`.
+The experiment changes were committed as `d5be051` and merged into `main` through PR #1 using squash commit `c52ea33`. The documentation and repository-polish updates were committed on `main` afterward. GitHub Actions PR validation (run #69), post-merge validation (run #70), documentation validation (run #72), and repository-polish validation (run #73) all completed successfully. The local working copy is synchronized to `origin/main` with a clean working tree. The merged `accuracy-boost` branch was removed from both the local clone and GitHub after the squash merge. Generated smoke outputs, duplicate notebook execution folders, old test logs and results ZIP archives were removed from the local project; the reusable processed dataset and the external pre-refinement SVM backup were preserved. The backup remains outside the repository at `D:\Projects\Pattern_Recognition_ML_Lab_Starter\artifacts_backup_before_boost_saved`.
 
 
 ## Public Streamlit Community Cloud verification — 2026-12-22
