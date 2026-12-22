@@ -147,6 +147,7 @@ GitHub Actions runs the same main validation workflow on pushes and pull request
 - [Feature Engineering Guide](FEATURE_ENGINEERING_GUIDE.md) — features, preprocessing and leakage controls.
 - [Run Report](RUN_REPORT.md) — experiment methods, detailed results and validation notes.
 - [Final Submission Checklist](reports/FINAL_SUBMISSION_CHECKLIST.md) — release and academic review.
+- [Project Report](reports/FORESTIQ_PROJECT_REPORT.md) — concise overview, methodology, benchmark results, dashboard and limitations.
 
 ## Dataset reference
 
