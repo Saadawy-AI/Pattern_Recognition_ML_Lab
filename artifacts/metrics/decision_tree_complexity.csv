@@ -1,2 +1,2 @@
 selected_variant,estimator_count,max_base_tree_depth,mean_base_tree_depth,total_leaf_count,total_node_count,tree_depth,leaf_count,node_count,max_depth_setting,max_leaf_nodes_setting,min_samples_split,min_samples_leaf,min_impurity_decrease,ccp_alpha,criterion,splitter,class_weight
-Histogram Gradient Boosting,1120,14,13.574107142857143,59055,116990,14,59055,116990,14,63,,60,,,,,None
+Histogram Gradient Boosting,2100,10,10.0,243594,485088,10,243594,485088,10,127,,60,,,,,None

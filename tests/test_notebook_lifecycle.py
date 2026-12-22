@@ -102,7 +102,7 @@ class NotebookLifecycleTests(unittest.TestCase):
         for capability in [
             "ForestFeatureEngineer()",
             "StandardScaler()",
-            "RobustScaler()",
+            "NumericScaler()",
             "SCALER_OPTIONS",
             "SelectKBest(score_func=f_classif, k=40)",
             "PCA(n_components=0.95",

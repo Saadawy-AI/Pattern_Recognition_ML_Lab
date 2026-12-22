@@ -233,12 +233,18 @@ class ForestFeatureEngineer(BaseEstimator, TransformerMixin):
                 name for name in self.feature_names_in_
                 if name.startswith("Soil_Type_") or name.startswith("Wilderness_Area_")
             ]
+            interaction_features = {}
             for category in category_columns:
                 indicator = pd.to_numeric(out[category], errors="coerce")
                 for source in interaction_sources:
-                    out[f"{category}__x__{source}"] = indicator * pd.to_numeric(
-                        out[source], errors="coerce"
+                    interaction_features[f"{category}__x__{source}"] = (
+                        indicator * pd.to_numeric(out[source], errors="coerce")
                     )
+            if interaction_features:
+                interaction_frame = pd.DataFrame(
+                    interaction_features, index=out.index
+                )
+                out = pd.concat([out, interaction_frame], axis=1)
 
         generated = self._all_generated_names(list(self.feature_names_in_))
         out = out.loc[:, list(self.feature_names_in_) + generated]
@@ -326,3 +332,25 @@ class FeatureGroupScaler(BaseEstimator, TransformerMixin):
     def get_feature_names_out(self, input_features=None):
         check_is_fitted(self, "feature_names_in_")
         return np.asarray(self.feature_names_in_, dtype=object)
+
+
+class NumericScaler(BaseEstimator, TransformerMixin):
+    """Standardise continuous columns only; 0/1 indicators are multiplied by a weight."""
+
+    def __init__(self, binary_weight: float = 1.0):
+        self.binary_weight = binary_weight
+
+    def fit(self, X, y=None):
+        values = np.asarray(X, dtype=np.float64)
+        self.binary_ = np.all((values == 0) | (values == 1), axis=0)
+        self.mean_ = np.where(self.binary_, 0.0, values.mean(axis=0))
+        std = values.std(axis=0)
+        self.scale_ = np.where(self.binary_ | (std == 0), 1.0, std)
+        self.n_features_in_ = values.shape[1]
+        return self
+
+    def transform(self, X):
+        check_is_fitted(self, "scale_")
+        values = (np.asarray(X, dtype=np.float64) - self.mean_) / self.scale_
+        values[:, self.binary_] *= self.binary_weight
+        return values

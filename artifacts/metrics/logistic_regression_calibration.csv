@@ -1,6 +1,6 @@
 ,value
-log_loss,0.9430911560927552
-brier_multiclass,0.5252511478601823
-expected_calibration_error,0.06858418871634317
-mean_top_confidence,0.5528202015993583
-top_label_accuracy,0.6088
+log_loss,0.6330190305780375
+brier_multiclass,0.37918489992360194
+expected_calibration_error,0.016251624038705014
+mean_top_confidence,0.7197014507330559
+top_label_accuracy,0.7271

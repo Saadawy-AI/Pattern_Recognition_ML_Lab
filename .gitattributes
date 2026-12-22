@@ -1,0 +1,4 @@
+# Treat serialized model/data artifacts as binary to prevent meaningless line diffs.
+*.joblib binary
+*.parquet binary
+*.zip binary

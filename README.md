@@ -93,30 +93,30 @@ The dashboard reads the refreshed consolidated benchmark exports, source manifes
 4. Choose `RUN_MODE="smoke"` for a quick pipeline check or `RUN_MODE="full"` for full searches.
 5. The master notebook packages generated artifacts and downloads a results ZIP when running in Colab.
 
-## Latest full-run results
+## Latest refreshed benchmark artifacts — accuracy-boost branch
 
-The latest canonical **Full** run was completed locally on **2026-12-22**, using source revision `d432751` as its execution base. All nine workflow notebooks passed: **155/155 code cells executed**, zero notebook execution errors. The full-run manifest is saved at `colab_execution/run_manifest.json`; a detailed interpretation, including trade-offs and statistical-comparison notes, is available in [RUN_REPORT.md](RUN_REPORT.md).
+The benchmark exports below were refreshed locally on **2026-12-22** on the `accuracy-boost` working branch. These are current experiment results, not the older canonical `main`-branch run; the working-tree changes have not yet been committed. The five Cover_Type classifiers use the same 10,000-row held-out test set, and Notebook 09 validates their shared row IDs and actual labels before paired comparisons. See [RUN_REPORT.md](RUN_REPORT.md) for experiment details, validation status and limitations.
 
 ### Cover_Type classification — shared 10,000-row test set
 
 | Algorithm | Accuracy | Balanced accuracy | Macro F1 |
 |---|---:|---:|---:|
-| Decision Tree / Histogram Gradient Boosting | 81.84% | 71.94% | 76.14% |
-| KNN | 64.72% | 48.40% | 52.63% |
-| Logistic Regression | 60.88% | 60.35% | 52.38% |
-| Support Vector Machines | 61.07% | 61.54% | 52.28% |
-| Naive Bayes | 61.59% | 52.63% | 48.78% |
+| Decision Tree / Histogram Gradient Boosting | **96.70%** | **91.63%** | **93.03%** |
+| KNN | **95.06%** | **87.54%** | **89.30%** |
+| Support Vector Machines | **86.28%** | **75.16%** | **78.45%** |
+| Logistic Regression | 72.71% | 50.00% | 51.17% |
+| Naive Bayes | 64.80% | 60.18% | 53.48% |
 
-All five classifiers were evaluated on the same held-out 10,000 observations. Notebook 09 validates the shared test-row IDs, builds paired class-stratified Macro-F1 bootstrap intervals, and runs exact McNemar tests with Holm-Bonferroni correction across the ten classifier pairs. Decision Tree/HGB remains the strongest classifier by Macro F1. Logistic Regression and SVM are close; their paired Macro-F1 interval includes zero.
+Use Macro F1, balanced accuracy and per-class recall alongside accuracy because the Cover_Type classes are imbalanced. Decision Tree/HGB is the strongest current classifier by Macro F1, followed by KNN. Notebook 09 exports paired bootstrap intervals and exact McNemar tests with Holm-Bonferroni correction for the ten classifier pairs; these answer different statistical questions and should be interpreted separately.
 
 ### Regression and clustering
 
 | Task | Model | Test results |
 |---|---|---|
-| Regression | Ridge Regression | RMSE 135.01; MAE 108.04; R² 0.7683 |
+| Regression | Ridge Regression | RMSE 134.75; MAE 107.63; R² 0.7691 |
 | Clustering | K-Means (9 clusters) | Silhouette 0.1709; stability ARI mean 0.9564; external ARI 0.0146 (diagnostic only) |
 
-The comparison with the pre-feature-engineering baseline is mixed, not a blanket improvement: Macro F1 increased for Logistic Regression (+2.08 percentage points), SVM (+2.98 points), Naive Bayes (+5.76 points) and Decision Tree/HGB (+0.67 points). KNN Macro F1 changed only slightly (+0.18 points) while accuracy fell; regression RMSE worsened slightly relative to its earlier selected model. K-Means has lower silhouette but materially greater stability and more balanced cluster sizes. See [RUN_REPORT.md](RUN_REPORT.md) for the full table and caveats.
+These results are not a claim that every algorithm improved over every earlier experiment. Search spaces, training caps and metrics differ by estimator; see the exported per-algorithm metrics and [RUN_REPORT.md](RUN_REPORT.md) before drawing conclusions. The compressed KNN joblib bundle is approximately 47.66 MB and remains below GitHub's 100 MB per-file limit.
 
 The dashboard reads current artifacts from `artifacts/`. Machine-specific inference times and artifact sizes are comparative measurements, not production-service SLAs.
 

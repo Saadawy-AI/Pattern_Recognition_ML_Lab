@@ -84,7 +84,11 @@ def load_forest_dataset():
         for name in feature_names:
             if name.startswith(("Wilderness_Area_", "Soil_Type_")):
                 frame[name] = rng.integers(0, 2, size=len(frame))
-        frame.insert(0, "Elevation", rng.integers(1800, 4000, size=len(frame)))
+        elevation = rng.integers(1800, 4000, size=len(frame))
+        if "Elevation" in frame.columns:
+            frame["Elevation"] = elevation
+        else:
+            frame.insert(0, "Elevation", elevation)
         frame["Cover_Type"] = rng.integers(1, 8, size=len(frame))
         return frame
 
@@ -956,7 +960,17 @@ elif page == "Live Prediction Stream":
             try:
                 with st.spinner("Preparing a reproducible stream source..."):
                     stream_data = load_forest_dataset()
-                stream_rows = st.slider("Rows in stream playback", 100, min(5000, len(stream_data)), 1000, step=100, key="live_stream_rows")
+                max_stream_rows = min(5000, len(stream_data))
+                min_stream_rows = min(100, max_stream_rows)
+                default_stream_rows = min(1000, max_stream_rows)
+                stream_rows = st.slider(
+                    "Rows in stream playback",
+                    min_stream_rows,
+                    max_stream_rows,
+                    default_stream_rows,
+                    step=100,
+                    key="live_stream_rows",
+                )
                 stream_seed = st.number_input("Playback seed", 0, 999999, 42, key="live_stream_seed")
                 stream_frame = stream_data.sample(n=stream_rows, random_state=int(stream_seed))[stream_features].reset_index(drop=True)
                 stream_source_signature = f"{source}|{stream_seed}|{stream_rows}"

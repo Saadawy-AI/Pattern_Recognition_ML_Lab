@@ -1,8 +1,8 @@
 ,value
-log_loss_calibrated,0.7423036191248451
-log_loss_raw_margin_softmax,1.203422910109529
+log_loss_calibrated,0.42878400449075627
+log_loss_raw_margin_softmax,0.5624194303122456
 log_loss_class_prior_only,1.2051839605883736
-brier_multiclass_calibrated,0.45178900715635334
-expected_calibration_error,0.022927348729741198
-mean_confidence,0.6063572144035316
-predicted_label_accuracy,0.6107
+brier_multiclass_calibrated,0.23653051993674015
+expected_calibration_error,0.006589504287314705
+mean_confidence,0.8631650461884749
+predicted_label_accuracy,0.8628

@@ -1,6 +1,6 @@
-variant,RobustScaler,StandardScaler
-Approximate Kernel SVM — Nystroem RBF + LinearSVC,0.4278443317562557,0.2863854748035857
-Kernel SVM — SVC / Linear Kernel,0.38016243894328283,0.4367930097387942
-Kernel SVM — SVC / RBF Kernel,0.264946671069757,0.4106501386125641
-Linear SVM — LinearSVC / Squared Hinge,0.3537153064747771,0.5034178506272196
-Linear SVM — SGDClassifier / Hinge,0.2276726037152639,0.4285956421661345
+variant,NumericScaler,StandardScaler
+Approximate Kernel SVM — Nystroem RBF + LinearSVC,0.66203,0.67115
+Kernel SVM — SVC / Linear Kernel,0.634,0.6616666666666666
+Kernel SVM — SVC / RBF Kernel (focused accuracy search),0.7788,
+Linear SVM — LinearSVC / Squared Hinge,0.6415571428571429,0.7052285714285715
+Linear SVM — SGDClassifier / Hinge,0.61635,0.60561

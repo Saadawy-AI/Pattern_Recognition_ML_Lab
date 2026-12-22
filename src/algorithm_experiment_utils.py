@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, KFold, train_test_split
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, mean_absolute_error, mean_squared_error, r2_score
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -151,15 +152,32 @@ def run_supervised_variants(
         search.fit(X_fit, y_fit)
         tuning_seconds = time.perf_counter() - started
         family_model = search.best_estimator_
+        # Tune cheaply on a sample, then refit the winning parameters on more rows.
+        fitted_rows = len(X_fit)
+        refit_rows = min(int(spec.get("refit_rows") or 0), len(X_train))
+        if not fast_smoke and refit_rows > fitted_rows:
+            if refit_rows == len(X_train):
+                X_big, y_big = X_train, y_train
+            else:
+                X_big, _, y_big, _ = train_test_split(
+                    X_train, y_train, train_size=refit_rows, random_state=random_state,
+                    stratify=y_train if task == "classification" else None,
+                )
+            started_refit = time.perf_counter()
+            family_model = clone(search.best_estimator_).fit(X_big, y_big)
+            tuning_seconds += time.perf_counter() - started_refit
+            fitted_rows = len(X_big)
         validation_prediction = family_model.predict(X_validation)
 
         if task == "classification":
-            validation_score = float(f1_score(
+            validation_f1 = float(f1_score(
                 y_validation, validation_prediction, average="macro", zero_division=0
             ))
+            validation_score = (float(accuracy_score(y_validation, validation_prediction))
+                                if scoring == "accuracy" else validation_f1)
             validation_metrics = {
                 "validation_accuracy": float(accuracy_score(y_validation, validation_prediction)),
-                "validation_f1_macro": validation_score,
+                "validation_f1_macro": validation_f1,
             }
         else:
             validation_rmse = float(np.sqrt(mean_squared_error(y_validation, validation_prediction)))
@@ -173,7 +191,7 @@ def run_supervised_variants(
         best_cv_score = float(search.best_score_)
         summaries.append({
             "variant": name,
-            "sample_rows": int(len(X_fit)),
+            "sample_rows": int(fitted_rows),
             "cv_splits": cv_splits,
             "cv_best_score": best_cv_score,
             "validation_score": validation_score,

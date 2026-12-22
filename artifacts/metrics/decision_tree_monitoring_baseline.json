@@ -6,35 +6,35 @@
   "current_rows": 10000,
   "max_feature_psi": 0.004202271013185004,
   "features_high_drift": 0,
-  "prediction_psi": 0.0006264041364251197,
+  "prediction_psi": 9.242891065725878e-05,
   "confidence_drift": {
-    "psi": 0.001670834282586131,
-    "ks_statistic": 0.0154,
-    "ks_pvalue": 0.186515593263376
+    "psi": 0.0019323085617398168,
+    "ks_statistic": 0.0144,
+    "ks_pvalue": 0.2509732672225685
   },
-  "reference_mean_confidence": 0.7711924881733314,
-  "current_mean_confidence": 0.7684569905146414,
+  "reference_mean_confidence": 0.957344386134869,
+  "current_mean_confidence": 0.9560369499348069,
   "reference_class_share": {
-    "1": 0.3215,
-    "2": 0.5434,
-    "3": 0.065,
-    "4": 0.004,
-    "5": 0.0084,
-    "6": 0.026,
-    "7": 0.0317
+    "1": 0.3602,
+    "2": 0.4928,
+    "3": 0.0617,
+    "4": 0.0042,
+    "5": 0.0158,
+    "6": 0.0299,
+    "7": 0.0354
   },
   "current_class_share": {
-    "1": 0.3264,
-    "2": 0.5398,
-    "3": 0.0655,
-    "4": 0.0036,
-    "5": 0.0084,
-    "6": 0.0229,
-    "7": 0.0334
+    "1": 0.3609,
+    "2": 0.4924,
+    "3": 0.0621,
+    "4": 0.0037,
+    "5": 0.0155,
+    "6": 0.0305,
+    "7": 0.0349
   },
-  "latency_ms_per_row": 0.21906499999886364,
-  "tree_depth": 14,
-  "tree_leaf_count": 59055,
+  "latency_ms_per_row": 0.4833944999882078,
+  "tree_depth": 10,
+  "tree_leaf_count": 243594,
   "alert_rules": {
     "feature_psi_high": 0.2,
     "prediction_psi_high": 0.2,

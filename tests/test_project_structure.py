@@ -149,8 +149,8 @@ class ProjectStructureTests(unittest.TestCase):
         self.assertIn("ENSEMBLE_SAMPLE_ROWS = min(45_000, len(X_train))", source)
         self.assertIn("early_stopping=True", source)
         self.assertIn("max_bins=127", source)
-        self.assertIn('"model__max_iter": [80, 120, 160]', source)
-        self.assertIn('"model__n_estimators": [60, 100, 120]', source)
+        self.assertIn('"model__max_iter": [300, 400]', source)
+        self.assertIn('"model__n_estimators": [100]', source)
 
         master = json.loads((NOTEBOOKS / "00_Run_All_Notebooks_Colab.ipynb").read_text(encoding="utf-8"))
         master_source = "\\n".join(
