@@ -51,10 +51,19 @@ also excluded unless they are explicitly loaded from the historical reference re
 
 ## Run locally
 
+For the Streamlit dashboard only, install the lean runtime dependencies:
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+streamlit run dashboard/app.py
+```
+
+For tests and notebook smoke execution, install the development dependencies instead:
+
+```bash
+pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 python run_notebook_smoke.py
 ```
