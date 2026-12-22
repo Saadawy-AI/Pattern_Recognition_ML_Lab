@@ -30,6 +30,7 @@ def benchmark_model_artifact(
     *,
     batch_sizes: tuple[int, ...] = (1, 32, 256, 1024),
     repeats: int = 5,
+    cache_dir: str | Path | None = None,
 ) -> tuple[pd.DataFrame, dict]:
     """Measure model load time and warm inference latency/throughput.
 
@@ -46,7 +47,12 @@ def benchmark_model_artifact(
 
     size_mb = path.stat().st_size / (1024 ** 2)
     load_start = perf_counter()
-    bundle = joblib.load(path)
+    if cache_dir is None:
+        bundle = joblib.load(path)
+    else:
+        from src.artifact_compat import load_compatible_artifact
+
+        bundle = load_compatible_artifact(path, cache_dir)
     load_ms = (perf_counter() - load_start) * 1000.0
     model = bundle["model"] if isinstance(bundle, dict) and "model" in bundle else bundle
 

@@ -10,7 +10,7 @@ import os
 import time
 
 # Keep native numerical libraries within the small shared CPU budget on Community Cloud.
-for _thread_env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+for _thread_env in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "LOKY_MAX_CPU_COUNT"):
     os.environ[_thread_env] = "1"
 
 import numpy as np
@@ -997,7 +997,8 @@ elif page == "Performance Lab":
                 with st.spinner("Measuring model load and batch inference..."):
                     report, details = benchmark_model_artifact(
                         performance_path, performance_frame,
-                        batch_sizes=(1, 32, 128, 512, 1024), repeats=int(repeats)
+                        batch_sizes=(1, 32, 128, 512, 1024), repeats=int(repeats),
+                        cache_dir=DATA_CACHE / "compatible_models",
                     )
                 a, b = st.columns(2)
                 a.metric("Artifact size", f"{details['artifact_size_mb']:.2f} MB")

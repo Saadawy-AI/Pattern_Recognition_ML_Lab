@@ -1,6 +1,7 @@
 """Version-safe loading and verified re-pickling for legacy scikit-learn artifacts."""
 from __future__ import annotations
 
+import hashlib
 import os
 import tempfile
 import warnings
@@ -91,11 +92,29 @@ def load_compatible_artifact(
     if not source.is_file():
         raise FileNotFoundError(f"Model artifact not found: {source}")
 
+    current_version = Version(sklearn.__version__)
+    digest = hashlib.sha256()
+    with source.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    destination_dir = Path(cache_dir)
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    destination = destination_dir / (
+        f"{source.stem}-sklearn-{current_version}-{digest.hexdigest()[:16]}.joblib"
+    )
+
+    # A previous migration is trusted only when keyed to the exact source bytes
+    # and sklearn runtime version. This avoids repeatedly unpickling old artifacts.
+    if destination.is_file():
+        cached_bundle, cached_warnings = _load_with_version_warnings(destination)
+        if not cached_warnings:
+            return cached_bundle
+        destination.unlink(missing_ok=True)
+
     bundle, version_warnings = _load_with_version_warnings(source)
     if not version_warnings:
         return bundle
 
-    current_version = Version(sklearn.__version__)
     old_versions = sorted({Version(item.original_sklearn_version) for item in version_warnings})
     if any(version > current_version for version in old_versions):
         versions = ", ".join(str(version) for version in old_versions)
@@ -109,21 +128,6 @@ def load_compatible_artifact(
         raise ValueError(f"{source.name} has no feature_names; safe migration cannot be verified.")
     probe = _smoke_features(feature_names)
     expected_predictions = _predict_bundle(bundle, probe)
-
-    stats = source.stat()
-    destination_dir = Path(cache_dir)
-    destination_dir.mkdir(parents=True, exist_ok=True)
-    destination = destination_dir / (
-        f"{source.stem}-sklearn-{current_version}-{stats.st_mtime_ns}-{stats.st_size}.joblib"
-    )
-
-    if destination.is_file():
-        cached_bundle, cached_warnings = _load_with_version_warnings(destination)
-        if not cached_warnings:
-            cached_predictions = _predict_bundle(cached_bundle, probe)
-            if _same_predictions(expected_predictions, cached_predictions):
-                return cached_bundle
-        destination.unlink(missing_ok=True)
 
     file_descriptor, temporary_name = tempfile.mkstemp(
         prefix=f".{source.stem}-",
