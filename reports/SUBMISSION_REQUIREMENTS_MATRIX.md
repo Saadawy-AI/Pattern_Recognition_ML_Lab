@@ -15,8 +15,20 @@
 | 7 | Project results and dashboard images | Complete | submission_evidence/dashboard_overview.png is a real capture of the deployed dashboard. Additional benchmark, workflow, metrics and architecture diagrams are under assets/. |
 | 8 | Identify requirements actually implemented | Provisional mapping complete | Implemented project scope is summarized below. Exact course-rubric compliance cannot be certified until the official Pattern Recognition Project Requirements handout is checked. |
 | 9 | Identify bonus features | Provisional mapping complete | Extra dashboard and engineering features are separated below. Whether each receives bonus credit depends on the official rubric. |
-| 10 | Individual student contributions | Partially complete — team confirmation required | Git history currently attributes all 84 reachable commits to Saadawy-AI. The record names the verified repository contributor only; other team members and their work must be entered and confirmed by the team. |
+| 10 | Individual student contributions | Roster complete; contribution declarations pending | All seven names have been added to TEAM_CONTRIBUTIONS.md and the final form details. Actual per-student tasks and evidence still require confirmation. The current Git history gives repository-account evidence for Saadawy-AI only; missing GitHub attribution is not proof of no contribution. |
 | 11 | Optional demo video | Optional / not supplied | No verified public video link was found in the repository. This is optional according to the supplied submission notice. |
+
+## Team roster (as supplied)
+
+1. Muhammad Mostafa Saadawy Amin
+2. Mohamad Mohey Mohamad Shehata
+3. Mohamad Ali Khalifa Ismaiel
+4. Mohamed Emad Soliman Abd-Elrahman
+5. Youssef Khairy Youssef Mahmoud
+6. Mostafa Mahmoud Mohamed Shehata
+7. Mohamed Mahmoud Hassan-Wafdy Mohamad
+
+See [TEAM_CONTRIBUTIONS.md](../TEAM_CONTRIBUTIONS.md) for the evidence record and per-student declaration table.
 
 ## Implemented project scope (evidence in repository)
 
