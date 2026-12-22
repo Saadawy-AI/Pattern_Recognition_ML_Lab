@@ -95,7 +95,7 @@ The dashboard reads the refreshed consolidated benchmark exports, source manifes
 
 ## Latest refreshed benchmark artifacts — accuracy-boost branch
 
-The benchmark exports below were refreshed locally on **2026-12-22** on the `accuracy-boost` working branch. These are current experiment results, not the older canonical `main`-branch run; the working-tree changes have not yet been committed. The five Cover_Type classifiers use the same 10,000-row held-out test set, and Notebook 09 validates their shared row IDs and actual labels before paired comparisons. See [RUN_REPORT.md](RUN_REPORT.md) for experiment details, validation status and limitations.
+The benchmark exports below were refreshed on **2026-12-22** on the `accuracy-boost` branch and merged into `main` through [PR #1](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/pull/1). These are the current repository benchmark results. The five Cover_Type classifiers use the same 10,000-row held-out test set, and Notebook 09 validates their shared row IDs and actual labels before paired comparisons. The five Cover_Type classifiers use the same 10,000-row held-out test set, and Notebook 09 validates their shared row IDs and actual labels before paired comparisons. See [RUN_REPORT.md](RUN_REPORT.md) for experiment details, validation status and limitations.
 
 ### Cover_Type classification — shared 10,000-row test set
 
