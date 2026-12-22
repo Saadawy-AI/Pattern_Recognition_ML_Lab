@@ -11,7 +11,7 @@
 | 3 | GitHub Repository Link | Complete | Public repository linked above. |
 | 4 | Dataset or source link | Complete | UCI Covertype: https://archive.ics.uci.edu/dataset/31/covertype. The Streamlit app downloads it through scikit-learn fetch_covtype; data files are not committed in data/raw. |
 | 5 | README with setup/run instructions | Complete | Root README.md documents Python 3.14, dependencies, launch command and tests. |
-| 6 | requirements.txt | Complete | Root requirements.txt pins the checked-in application runtime dependencies. |
+| 6 | requirements.txt | Complete | Root requirements.txt pins the checked-in dashboard runtime dependencies; requirements-notebooks.txt adds notebook execution dependencies while inheriting the same runtime pins. |
 | 7 | Project results and dashboard images | Complete | submission_evidence/dashboard_overview.png is a real capture of the deployed dashboard. Additional benchmark, workflow, metrics and architecture diagrams are under assets/. |
 | 8 | Identify requirements actually implemented | Provisional mapping complete | Implemented project scope is summarized below. Exact course-rubric compliance cannot be certified until the official Pattern Recognition Project Requirements handout is checked. |
 | 9 | Identify bonus features | Provisional mapping complete | Extra dashboard and engineering features are separated below. Whether each receives bonus credit depends on the official rubric. |

@@ -7,6 +7,9 @@ Use Python 3.14 and install:
     python -m pip install -r requirements.txt
     streamlit run streamlit_app.py
 
+For notebook execution, install the extra dependencies with:
+    python -m pip install -r requirements-notebooks.txt
+
 ## Dataset
 The app uses the UCI Covertype dataset and scikit-learn fetch_covtype for download. Dataset files are not bundled.
 

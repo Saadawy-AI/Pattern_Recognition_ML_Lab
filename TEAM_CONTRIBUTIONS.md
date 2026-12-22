@@ -7,7 +7,7 @@
 
 | Student / contributor | GitHub account | Evidence-backed contribution | Evidence |
 |---|---|---|---|
-| Muhammad Mostafa Saadawy | [Saadawy-AI](https://github.com/Saadawy-AI) | Public repository owner and sole GitHub-attributed committer in the reachable history reviewed on 22 December 2026 (84 commits). The history records repository setup, project integration, notebook/model/dashboard updates, testing/documentation and the final visual report. This row records repository activity; it does not independently certify every non-GitHub task or individual authorship of every line. | [Commit history](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/commits/main) |
+| Muhammad Mostafa Saadawy | [Saadawy-AI](https://github.com/Saadawy-AI) | Public repository owner and sole GitHub-attributed committer in the reachable history reviewed on 22 December 2026 (86 commits). The history records repository setup, project integration, notebook/model/dashboard updates, testing/documentation and the final visual report. This row records repository activity; it does not independently certify every non-GitHub task or individual authorship of every line. | [Commit history](https://github.com/Saadawy-AI/Pattern_Recognition_ML_Lab/commits/main) |
 
 ## Other team members — must be confirmed before submission
 

@@ -113,7 +113,7 @@ python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-On Windows, `RUN_FORESTIQ.bat` is also available.
+For Jupyter notebook execution, install the additional dependencies with: python -m pip install -r requirements-notebooks.txt. These extras inherit the same runtime pins, including scikit-learn 1.8.0. On Windows, `RUN_FORESTIQ.bat` is also available.
 
 ### Run the tests
 

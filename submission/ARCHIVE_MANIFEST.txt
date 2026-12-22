@@ -1,10 +1,11 @@
 ForestIQ Source ZIP — Archive Manifest
 Generated: 2026-12-22
 Archive: submission/ForestIQ_Source_Code.zip
-Compressed size: 5,191,797 bytes (4.95 MiB)
+Compressed size: 5,192,068 bytes (4.95 MiB)
+SHA256: ef28e4ad8166e6a6ebb73b499b30c340d985217afc507e1dcf9193ae9a59fbad
 Upload limit: 10 MiB (passed: True)
 Files included: 192
-Uncompressed source bytes: 10,030,105
+Uncompressed source bytes: 10,030,697
 
 Large omissions (retained in the full GitHub repository):
 - artifacts/models/*.joblib (trained model bundles; combined raw size about 90 MB)
