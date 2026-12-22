@@ -70,7 +70,7 @@ Launch the professional dashboard locally with:
 The sidebar keeps the two requested result dashboards at the top, with specialist utilities grouped separately:
 
 - Algorithm Results — select any of the seven algorithms to review its held-out metrics, compare the model families tested for that algorithm, inspect the final selected hyperparameters, and compare up to three recorded parameter trials side-by-side.
-- All Algorithms Comparison — compare all eligible Full-run classifiers on a shared test set, plus separate Regression and Clustering leaderboards using task-appropriate metrics. Classification includes a Macro-F1 versus inference-latency trade-off view and paired statistical comparisons.
+- All Algorithms Comparison — compare all eligible Full-run classifiers on a shared test set, plus separate Regression and Clustering leaderboards using task-appropriate metrics. It also provides a side-by-side matrix of each algorithm's selected hyperparameters, full parameter dictionaries, downloadable configurations, a Macro-F1 versus inference-latency view and paired statistical comparisons.
 - Overview — a compact executive brief with the export-integrity check, family/trial counts and the main benchmark highlights.
 - Advanced Tools — dataset exploration, data quality, model advisor, explainability, anomaly detection, prediction, clustering and performance/monitoring utilities remain available in a separate selector.
 

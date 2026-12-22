@@ -14,7 +14,7 @@ The sidebar presents three primary destinations: Overview, Algorithm Results, an
 
 1. Overview — project summary and a benchmark executive brief showing report integrity, family/trial counts, classification quality/speed trade-offs, regression performance and clustering stability.
 2. Algorithm Results — choose one of the seven algorithms to inspect its held-out results, model-family comparison, best family configurations, final selected hyperparameters, and the parameter trials that were actually evaluated. Up to three tested configurations can be compared side-by-side.
-3. All Algorithms Comparison — compare all eligible Full-run classifiers on the shared test set. Regression and clustering are available as separate leaderboards with task-appropriate metrics and ranking direction. Classification adds a Macro-F1 versus inference-latency plot, paired bootstrap/McNemar results, and a downloadable leaderboard.
+3. All Algorithms Comparison — compare all eligible Full-run classifiers on the shared test set. Regression and clustering are available as separate leaderboards with task-appropriate metrics and ranking direction. The Selected Hyperparameter Comparison expander builds a side-by-side parameter matrix from the actual selected configurations and exposes the full parameter dictionaries with a CSV download. Classification adds a Macro-F1 versus inference-latency plot, paired bootstrap/McNemar results, and a downloadable leaderboard.
 ## Advanced tools
 
 1. Dataset Explorer — dataset preview, distributions, correlations and CSV export.
@@ -39,7 +39,7 @@ The Algorithm Results dashboard shows every recorded configuration actually samp
 
 ### Configuration comparison
 
-The Parameter Trials tab compares up to three configurations from the currently filtered family. Classification configurations show mean cross-validation Macro F1 and its fold variation; regression configurations show CV RMSE (lower is better); clustering configurations show mean CV Silhouette (higher is better) and cluster diagnostics. The full parameter dictionary is displayed for each selection. The parameter guide explains commonly used settings such as C, alpha, n_neighbors, max_depth, n_estimators, n_clusters, PCA and scaling.
+The All Algorithms Comparison page presents selected configurations across algorithm families in one parameter matrix. Empty cells mean a parameter was not part of that algorithm's configuration; identical parameter names can also have estimator-specific meanings. The Algorithm Results page provides the deeper trial comparison: the Parameter Trials tab compares up to three configurations from the currently filtered family. Classification configurations show mean cross-validation Macro F1 and its fold variation; regression configurations show CV RMSE (lower is better); clustering configurations show mean CV Silhouette (higher is better) and cluster diagnostics. The full parameter dictionary is displayed for each selection. The parameter guide explains commonly used settings such as C, alpha, n_neighbors, max_depth, n_estimators, n_clusters, PCA and scaling.
 
 ### Paired-comparison validation
 

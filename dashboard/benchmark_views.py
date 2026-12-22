@@ -1005,6 +1005,73 @@ def render_cross_algorithm_benchmark(metrics: pd.DataFrame, metrics_dir: Path) -
             ],
         )
     st.dataframe(leaderboard_table, use_container_width=True, hide_index=True)
+
+    with st.expander("Selected hyperparameter comparison", expanded=False):
+        parameter_records: list[dict[str, str]] = []
+        full_configurations: list[tuple[str, str, Any]] = []
+        for _, model_row in view.iterrows():
+            algorithm_name = str(model_row.get("algorithm", "Algorithm"))
+            selected_name = str(model_row.get("selected_variant", "Not recorded"))
+            parameter_records.append({
+                "Parameter": "Selected model family",
+                "Algorithm": algorithm_name,
+                "Value": selected_name,
+            })
+            parsed_params = _parse_json_value(model_row.get("best_params"))
+            full_configurations.append((algorithm_name, selected_name, parsed_params))
+            flattened_params = _flatten_parameter_items(parsed_params)
+            for parameter_name, parameter_value in flattened_params:
+                display_value = (
+                    json.dumps(parameter_value, ensure_ascii=False, sort_keys=True)
+                    if isinstance(parameter_value, (dict, list))
+                    else str(parameter_value)
+                )
+                display_value = display_value.replace("\n", " ")
+                if len(display_value) > 100:
+                    display_value = display_value[:97] + "..."
+                parameter_records.append({
+                    "Parameter": parameter_name,
+                    "Algorithm": algorithm_name,
+                    "Value": display_value,
+                })
+
+        if parameter_records:
+            parameter_long = pd.DataFrame(parameter_records)
+            parameter_matrix = (
+                parameter_long.pivot_table(
+                    index="Parameter",
+                    columns="Algorithm",
+                    values="Value",
+                    aggfunc="first",
+                    sort=True,
+                )
+                .reset_index()
+                .fillna("—")
+            )
+            st.caption(
+                "Each column is the selected configuration for one algorithm. A dash means the "
+                "parameter was not part of that model's configuration. Parameter meanings can "
+                "differ between estimator families even when the key name is the same."
+            )
+            st.dataframe(parameter_matrix, use_container_width=True, hide_index=True)
+            st.download_button(
+                "Download selected configurations",
+                parameter_matrix.to_csv(index=False),
+                file_name=f"{task}_selected_hyperparameters.csv",
+                mime="text/csv",
+                key=f"download_hyperparameters_{task}",
+            )
+            st.markdown("**Full parameter dictionaries**")
+            for algorithm_name, selected_name, configuration in full_configurations:
+                st.markdown(f"**{algorithm_name} · {selected_name}**")
+                st.json(
+                    configuration
+                    if configuration
+                    else {"note": "No parameter dictionary was exported."}
+                )
+        else:
+            st.info("No selected hyperparameter configurations were exported for this task.")
+
     st.download_button(
         "Download leaderboard CSV",
         view[table_cols].to_csv(index=False),
