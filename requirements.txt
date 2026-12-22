@@ -1,9 +1,10 @@
-numpy>=1.24
-pandas>=2.0
-scipy>=1.10
-scikit-learn==1.6.1
-joblib>=1.3
-matplotlib>=3.7
-plotly>=5.18
+# Streamlit Cloud runtime (Python 3.14)
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn==1.8.0
+joblib>=1.4.0
+matplotlib>=3.9
+plotly>=5.24
 streamlit>=1.39
-shap>=0.46
+shap>=0.54.1
