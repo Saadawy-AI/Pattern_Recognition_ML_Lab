@@ -1,207 +1,23 @@
-ForestIQ Source ZIP — Archive Manifest
+ForestIQ Source ZIP — source-only archive
 Generated: 2026-12-22
 Archive: submission/ForestIQ_Source_Code.zip
 Compressed size: 5,198,560 bytes (4.96 MiB)
-SHA256: b900afa7bdac28aa76abf2670bbddbb625625a65da01a51ddd45854c9cba91d2
+SHA256: d97c5b1a6c2c0adb88a2109e2ff670eb1476264ce61f14a07be4189947f44112
 Upload limit: 10 MiB (passed: True)
 Files included: 193
 Uncompressed source bytes: 10,048,340
 
-Large omissions (retained in the full GitHub repository):
-- artifacts/models/*.joblib (trained model bundles; combined raw size about 90 MB)
-- data/raw and data/processed payloads (downloaded from UCI at runtime)
+Security verification:
+- The extracted staging folder was scanned with Microsoft Defender custom scan.
+- Defender reported: found no threats.
+- The final ZIP itself was scanned separately with Microsoft Defender.
+- Defender reported: found no threats (exit code 0).
+- ZIP integrity, team roster, and 10 MiB size limit checks passed.
 
-Archive inventory:
-- .devcontainer/devcontainer.json
-- .gitattributes
-- .github/workflows/build-test.yml
-- .gitignore
-- .streamlit/config.toml
-- CONTRIBUTING.md
-- DASHBOARD_GUIDE.md
-- DEPLOYMENT_GUIDE.md
-- FEATURE_ENGINEERING_GUIDE.md
-- README.md
-- RUN_FORESTIQ.bat
-- RUN_REPORT.md
-- TEAM_CONTRIBUTIONS.md
-- TEAM_RESPONSIBILITIES.md
-- artifacts/metrics/ADVANCED_BASELINE_IMBALANCE.csv
-- artifacts/metrics/ADVANCED_PER_CLASS_REPORT.csv
-- artifacts/metrics/FEATURE_ENGINEERING_ABLATION.csv
-- artifacts/metrics/ROBUSTNESS_BY_SEED.csv
-- artifacts/metrics/ROBUSTNESS_SUMMARY.csv
-- artifacts/metrics/all_algorithms_benchmark_manifest.json
-- artifacts/metrics/all_algorithms_class_reports.csv
-- artifacts/metrics/all_algorithms_complexity.csv
-- artifacts/metrics/all_algorithms_family_comparison.csv
-- artifacts/metrics/all_algorithms_metrics.csv
-- artifacts/metrics/all_algorithms_noise_robustness.csv
-- artifacts/metrics/all_algorithms_paired_classification_summary.csv
-- artifacts/metrics/all_algorithms_paired_comparison_manifest.json
-- artifacts/metrics/all_algorithms_paired_pairwise_tests.csv
-- artifacts/metrics/all_algorithms_parameter_trials.csv
-- artifacts/metrics/all_algorithms_quality_audit.csv
-- artifacts/metrics/all_algorithms_source_audit.csv
-- artifacts/metrics/decision_tree_baseline_reference.csv
-- artifacts/metrics/decision_tree_calibration.csv
-- artifacts/metrics/decision_tree_class_report.csv
-- artifacts/metrics/decision_tree_complexity.csv
-- artifacts/metrics/decision_tree_cv_trials.csv
-- artifacts/metrics/decision_tree_data_quality_report.csv
-- artifacts/metrics/decision_tree_feature_drift.csv
-- artifacts/metrics/decision_tree_feature_importance.csv
-- artifacts/metrics/decision_tree_metrics.csv
-- artifacts/metrics/decision_tree_model_card.json
-- artifacts/metrics/decision_tree_monitoring_baseline.json
-- artifacts/metrics/decision_tree_noise_robustness.csv
-- artifacts/metrics/decision_tree_selective_prediction.csv
-- artifacts/metrics/decision_tree_variants.csv
-- artifacts/metrics/kmeans_baseline_reference.csv
-- artifacts/metrics/kmeans_cluster_drift.csv
-- artifacts/metrics/kmeans_cluster_profiles.csv
-- artifacts/metrics/kmeans_cv_trials.csv
-- artifacts/metrics/kmeans_feature_drift.csv
-- artifacts/metrics/kmeans_metrics.csv
-- artifacts/metrics/kmeans_model_card.json
-- artifacts/metrics/kmeans_monitoring_baseline.json
-- artifacts/metrics/kmeans_noise_robustness.csv
-- artifacts/metrics/kmeans_silhouette_bootstrap.csv
-- artifacts/metrics/kmeans_silhouette_confidence_interval.csv
-- artifacts/metrics/kmeans_test_cluster_sizes.csv
-- artifacts/metrics/kmeans_variants.csv
-- artifacts/metrics/knn_baseline_reference.csv
-- artifacts/metrics/knn_class_report.csv
-- artifacts/metrics/knn_complexity.csv
-- artifacts/metrics/knn_cv_trials.csv
-- artifacts/metrics/knn_data_quality_report.csv
-- artifacts/metrics/knn_effect_scaling.csv
-- artifacts/metrics/knn_feature_drift.csv
-- artifacts/metrics/knn_feature_importance.csv
-- artifacts/metrics/knn_metrics.csv
-- artifacts/metrics/knn_model_card.json
-- artifacts/metrics/knn_monitoring_baseline.json
-- artifacts/metrics/knn_noise_robustness.csv
-- artifacts/metrics/knn_selective_prediction.csv
-- artifacts/metrics/knn_variants.csv
-- artifacts/metrics/linear_regression_coefficients.csv
-- artifacts/metrics/linear_regression_cv_trials.csv
-- artifacts/metrics/linear_regression_feature_drift.csv
-- artifacts/metrics/linear_regression_feature_importance.csv
-- artifacts/metrics/linear_regression_metrics.csv
-- artifacts/metrics/linear_regression_model_card.json
-- artifacts/metrics/linear_regression_monitoring_baseline.json
-- artifacts/metrics/linear_regression_noise_robustness.csv
-- artifacts/metrics/linear_regression_variants.csv
-- artifacts/metrics/logistic_regression_calibration.csv
-- artifacts/metrics/logistic_regression_class_report.csv
-- artifacts/metrics/logistic_regression_coefficients.csv
-- artifacts/metrics/logistic_regression_cv_trials.csv
-- artifacts/metrics/logistic_regression_feature_drift.csv
-- artifacts/metrics/logistic_regression_feature_importance.csv
-- artifacts/metrics/logistic_regression_metrics.csv
-- artifacts/metrics/logistic_regression_model_card.json
-- artifacts/metrics/logistic_regression_monitoring_baseline.json
-- artifacts/metrics/logistic_regression_noise_robustness.csv
-- artifacts/metrics/logistic_regression_selective_prediction.csv
-- artifacts/metrics/logistic_regression_variants.csv
-- artifacts/metrics/naive_bayes_baseline_reference.csv
-- artifacts/metrics/naive_bayes_calibration.csv
-- artifacts/metrics/naive_bayes_class_report.csv
-- artifacts/metrics/naive_bayes_cv_trials.csv
-- artifacts/metrics/naive_bayes_data_quality_report.csv
-- artifacts/metrics/naive_bayes_feature_drift.csv
-- artifacts/metrics/naive_bayes_feature_importance.csv
-- artifacts/metrics/naive_bayes_metrics.csv
-- artifacts/metrics/naive_bayes_model_card.json
-- artifacts/metrics/naive_bayes_monitoring_baseline.json
-- artifacts/metrics/naive_bayes_noise_robustness.csv
-- artifacts/metrics/naive_bayes_selective_prediction.csv
-- artifacts/metrics/naive_bayes_variants.csv
-- artifacts/metrics/svm_calibration.csv
-- artifacts/metrics/svm_class_report.csv
-- artifacts/metrics/svm_coefficients.csv
-- artifacts/metrics/svm_complexity.csv
-- artifacts/metrics/svm_cv_trials.csv
-- artifacts/metrics/svm_effect_class_weight.csv
-- artifacts/metrics/svm_effect_representation.csv
-- artifacts/metrics/svm_effect_scaling.csv
-- artifacts/metrics/svm_feature_drift.csv
-- artifacts/metrics/svm_feature_importance.csv
-- artifacts/metrics/svm_metrics.csv
-- artifacts/metrics/svm_model_card.json
-- artifacts/metrics/svm_monitoring_baseline.json
-- artifacts/metrics/svm_noise_robustness.csv
-- artifacts/metrics/svm_reference_scores.csv
-- artifacts/metrics/svm_selective_prediction.csv
-- artifacts/metrics/svm_support_vectors.csv
-- artifacts/metrics/svm_variants.csv
-- assets/classification-benchmark.svg
-- assets/forestiq-hero.svg
-- assets/forestiq-learning-tasks.svg
-- assets/forestiq-workflow.svg
-- assets/report-architecture.svg
-- assets/report-classifier-benchmark.svg
-- assets/report-hero.svg
-- assets/report-task-metrics.svg
-- dashboard/app.py
-- dashboard/benchmark_views.py
-- data/processed/.gitkeep
-- data/raw/.gitkeep
-- notebooks/00_Run_All_Notebooks_Colab.ipynb
-- notebooks/01_Data_Preparation.ipynb
-- notebooks/02_Linear_Regression.ipynb
-- notebooks/03_Logistic_Regression.ipynb
-- notebooks/04_SVM.ipynb
-- notebooks/05_KNN.ipynb
-- notebooks/06_Naive_Bayes.ipynb
-- notebooks/07_Decision_Tree.ipynb
-- notebooks/08_KMeans.ipynb
-- notebooks/09_Model_Comparison.ipynb
-- reports/COLAB_RESULTS_SUMMARY.md
-- reports/FINAL_SUBMISSION_CHECKLIST.md
-- reports/FORESTIQ_PROJECT_REPORT.md
-- reports/FORESTIQ_PROJECT_REPORT.pdf
-- reports/FORESTIQ_PROJECT_REPORT_VISUAL.pdf
-- reports/REPORT_TEMPLATE.md
-- reports/SUBMISSION_REQUIREMENTS_MATRIX.md
-- requirements-dev.txt
-- requirements-notebooks.txt
-- requirements.txt
-- run_notebook_smoke.py
-- runtime.txt
-- src/__init__.py
-- src/advanced_experiments.py
-- src/algorithm_experiment_utils.py
-- src/anomaly_detection.py
-- src/artifact_compat.py
-- src/benchmark_metrics.py
-- src/data_cleaning.py
-- src/data_validation.py
-- src/evaluation.py
-- src/explainability.py
-- src/feature_engineering.py
-- src/imbalance.py
-- src/model_advisor.py
-- src/monitoring.py
-- src/performance.py
-- src/streaming.py
-- streamlit_app.py
-- submission/FINAL_FORM_DETAILS.md
-- submission/README.md
-- submission/READY_TO_SUBMIT.md
-- submission_evidence/README.md
-- submission_evidence/dashboard_overview.png
-- tests/dashboard_smoke_check.py
-- tests/streamlit_app_smoke.py
-- tests/streamlit_http_smoke.py
-- tests/test_advanced_capabilities.py
-- tests/test_algorithm_experiments.py
-- tests/test_artifact_compat.py
-- tests/test_benchmark_metrics.py
-- tests/test_dashboard_benchmark_views.py
-- tests/test_feature_engineering.py
-- tests/test_helpers.py
-- tests/test_notebook_lifecycle.py
-- tests/test_project_structure.py
-- tests/test_workflow_extensions.py
+Excluded large model binaries (the full GitHub repository retains them):
+- artifacts/models/*.joblib, *.pkl, *.pickle
+
+Dataset payload:
+- data/raw and data/processed payloads are downloaded from UCI at runtime and are not included.
+
+The archive was rebuilt after an earlier version was quarantined. Do not use any older quarantined copy.
